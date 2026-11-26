@@ -87,6 +87,14 @@ export const chatButtons = {
   moveMoney: 'Move money',
 };
 
+// Under every assistant reply.
+export const feedback = {
+  ask: 'Was this helpful?',
+  yes: 'Yes',
+  no: 'No',
+  thanks: 'Thanks, that helps us improve.',
+};
+
 export const thinking = {
   balance: 'Checking your balance…',
   pending: 'Checking pending payments…',

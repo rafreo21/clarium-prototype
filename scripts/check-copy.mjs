@@ -24,6 +24,7 @@ const lines = {
   E1: C.errors.E1, E2: C.errors.E2, E3: C.errors.E3, handover: C.handover.text,
   canSee: C.settings.canSee, fraudAsk: C.backup.fraudAsk(d), fraudYes: C.backup.fraudYes, fraudNo: C.backup.fraudNo,
   ruleAsk: C.backup.ruleAsk, ruleActed: C.backup.ruleActed(d, 25),
+  feedback: `${C.feedback.ask} ${C.feedback.yes} · ${C.feedback.no}`, feedbackThanks: C.feedback.thanks,
 };
 let bad = 0;
 for (const [k, v] of Object.entries(lines)) if (!script.includes(v)) { bad++; process.exitCode = 1; console.log('NOT IN SCRIPT', k, '|', v); }

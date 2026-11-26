@@ -110,6 +110,14 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 *Buttons: Why was it declined? · Will it cost me? · Talk to a person*
 
+**Under every assistant reply**
+
+> Was this helpful? Yes · No
+
+*Small text buttons, no emoji. After a tap, in their place:*
+
+> Thanks, that helps us improve.
+
 **C1. Why ("Why? I have money!")**
 
 > You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. The quickest fix is to move €25 from Savings. It's free and instant.

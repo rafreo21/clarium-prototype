@@ -126,6 +126,8 @@ Rules every reply follows: the fact first in one sentence, then one best next st
 
 **Thinking lines:** "Checking your balance…" before C1, C12 and C13. "Checking pending payments…" as a second line before C1. None before C6 or C7.
 
+**Was this helpful?** Under every assistant reply: "Was this helpful? Yes · No" as small text buttons, no emoji. After a tap, show "Thanks, that helps us improve." in place of the buttons, and record it in the logic trace.
+
 ## 7. Scenarios (demo panel switches)
 
 | Key | Scenario | What changes |
@@ -156,7 +158,7 @@ Escalation: none
 Checks:     numbers match data ✓ · no credit pushed ✓
 ```
 
-For fraud words: "Escalation: fraud → person, AI skipped". For the second unclear message: "Escalation: unsure twice → offer a person".
+For fraud words: "Escalation: fraud → person, AI skipped". For the second unclear message: "Escalation: unsure twice → offer a person". After a "Was this helpful?" tap, the card for that reply adds a line: "Feedback: yes" or "Feedback: no".
 
 ## 8. Errors
 
@@ -181,6 +183,7 @@ For fraud words: "Escalation: fraud → person, AI skipped". For the second uncl
 - [ ] Assistant off still lets Ama fix it with buttons.
 - [ ] Readable over Teams at 100% zoom; demo panel hidden by default (D key).
 - [ ] Logic trace shows for every assistant reply when the panel is open, matches what the rules did, and is hidden when the panel is closed.
+- [ ] "Was this helpful? Yes · No" sits under every assistant reply; a tap shows "Thanks, that helps us improve." and adds "Feedback: yes" or "Feedback: no" to the logic trace.
 - [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
 - [ ] Runs offline from localhost.
 

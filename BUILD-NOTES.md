@@ -26,6 +26,8 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | 18 | Demo panel | Tabs: Scenarios / Errors / Backup. Keys 1–9 and 0 only work while the panel is open, and are ignored while typing. |
 | 19 | Modal | Not used. |
 | 20 | Logic trace (new, step 4) | With the demo panel open, each assistant reply shows a card beside the phone: Intent, Context, Guidance, Action, Escalation, Checks. Read straight from the chat rules and `data.js`. Hidden when the panel is closed. Added to build spec section 7 and the done checklist. |
+| 21 | "Was this helpful?" (new, step 3) | Under every assistant reply: "Was this helpful? Yes · No" as small text buttons, no emoji. After a tap: "Thanks, that helps us improve." The logic trace adds "Feedback: yes" or "Feedback: no". Added to build spec sections 6, 7 and 9, and the script. |
+| 22 | C6 after-freeze line (docs sync) | Already done under decision 4: "Your card is frozen. Our fraud team has the details and will contact you within 2 hours. A new card is on its way. If you need us now, call 0800 000 000." |
 
 ### Small calls made while writing these up (calmest, simplest option)
 
@@ -45,7 +47,7 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - `src/format.js`: €30 / €48.20 style, plus French "18,20 €" for C10.
 - Phone frame 390 × 844 on a grey page, status bar showing 11:42 from `payment.time`, placeholder lock screen. The frame keeps its design size and only scales down when the window is shorter than the phone (checked: 1280 × 720 window shows the whole phone at about 80%), so nothing is cut off on a laptop screen-share.
 - Inter is bundled with `@fontsource/inter` (no web font requests). Body text 17px.
-- `npm run check:copy`: renders all 54 copy lines with the data and confirms each appears word for word in the script. Result: 54/54, numbers add up.
+- `npm run check:copy`: renders all 54 copy lines with the data and confirms each appears word for word in the script. Result: 56/56 (incl. the "Was this helpful?" lines added later), numbers add up.
 
 **Checked in Chromium:** frame measures exactly 390 × 844, Inter loaded, body 17px, zero requests to anything but localhost, no console errors.
 
@@ -62,5 +64,6 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - [ ] Assistant off still lets Ama fix it with buttons.
 - [ ] Readable over Teams at 100% zoom; demo panel hidden by default (D key).
 - [ ] Logic trace shows for every assistant reply when the panel is open, matches what the rules did, and is hidden when the panel is closed.
+- [ ] "Was this helpful? Yes · No" sits under every assistant reply; a tap shows "Thanks, that helps us improve." and adds "Feedback: yes" or "Feedback: no" to the logic trace.
 - [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
 - [ ] Runs offline from localhost.
