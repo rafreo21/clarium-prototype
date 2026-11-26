@@ -1,0 +1,222 @@
+// Every word the app and the assistant say, from docs/02-conversation-script.md.
+// Lines with numbers are functions of the data object `d`, so the wording is
+// word for word and every number still comes from data.js.
+//
+// Fixed example figures (labelled "example" in the UI, per the script):
+// 3-minute wait, fraud contact within 2 hours, a €200 limit, 10-minute undo,
+// placeholder link clarium.example/fix and number 0800 000 000.
+
+import { eur, eurFr, overdraftParts } from './format.js';
+
+const pay = (d) => d.payment;
+const pend = (d) => d.current.pending[0];
+const move = (d) => d.suggested_move;
+
+export const EXAMPLES = {
+  phone: '0800 000 000',
+  link: 'clarium.example/fix',
+  waitMinutes: 3,
+  fraudContactHours: 2,
+  undoMinutes: 10,
+  ownLimit: 200,
+};
+
+// ---------- Alerts ----------
+
+export const alerts = {
+  S1: (d) =>
+    `Payment declined: ${eur(pay(d).amount)} at ${pay(d).merchant}. Not enough money in Current (${eur(d.current.available)} available). Tap to fix.`,
+  S2: (d) =>
+    `Clarium: your ${eur(pay(d).amount)} card payment at ${pay(d).merchant} was declined. Not enough money in Current (${eur(d.current.available)} available). Fix it securely: ${EXAMPLES.link}. Or call ${EXAMPLES.phone}. We'll never ask for your PIN.`,
+  S3: "We can't see the exact reason for this one yet. You can try again, pay another way, or talk to us.",
+  examplesNote: `Example figures used in the prototype: a ${EXAMPLES.waitMinutes}-minute wait, fraud contact within ${EXAMPLES.fraudContactHours} hours, a €${EXAMPLES.ownLimit} spending limit. The real ones come from Clarium's systems.`,
+};
+
+// Other decline reasons (optional scenarios H to K, and slide talking points).
+export const otherReasons = {
+  extraAuth: { line: (d) => `Approve your ${eur(pay(d).amount)} ${pay(d).merchant} payment in the app.`, fix: 'Approve with Face ID' },
+  frozenByYou: { line: () => "Your card is frozen, so the payment didn't go through.", fix: 'Unfreeze with Face ID' },
+  settingOff: { line: () => 'Online payments are switched off on your card.', fix: 'Turn on with Face ID' },
+  notActive: { line: () => "Your card isn't active yet.", fix: 'Activate with Face ID' },
+  ownLimit: { line: () => `This is over the €${EXAMPLES.ownLimit} limit you set.`, fix: 'Change your limit' },
+  bankApproval: { line: () => 'This payment needs a check by us.', fix: 'Talk to us' },
+  wrongPin: { line: () => "The PIN didn't match.", fix: 'View your PIN with Face ID' },
+  cvv: { line: () => "The card details didn't match.", fix: 'View card details with Face ID' },
+  creditLimit: {
+    line: () => "You've reached your credit limit.",
+    fix: 'Pay some off from Current',
+    fix2: 'Ask for a higher limit',
+  },
+};
+
+// ---------- Decline screen ----------
+
+export const decline = {
+  title: 'Not enough money in Current',
+  body: (d) =>
+    `${eur(d.current.available)} available. ${eur(pend(d).amount)} is held for a pending ${pend(d).merchant} payment. You need ${eur(d.needed)} more for this ${eur(pay(d).amount)} payment.`,
+  primary: (d) => `Move ${eur(move(d))} from Savings (free)`,
+  payOther: 'Pay another way',
+  ask: 'Ask a question',
+  talk: 'Talk to us',
+  aiLine: 'Clarium Assistant (AI) can help. You can turn it off in Settings.',
+  // Credit-only version (scenario 2, no savings)
+  creditBody: (d) => `${eur(d.current.available)} available. You need ${eur(d.needed)} more.`,
+  useOverdraft: 'Use your overdraft',
+  overdraftCost: (d) => `Example cost: ${d.overdraft.cost_example}`,
+  noCreditNeeded: "You don't have to use credit.",
+  // S3 / E4 (reason not stated)
+  tryAgain: 'Try again',
+  tryAtTill: 'Try your card at the till again.',
+};
+
+// ---------- Chat ----------
+
+export const chatButtons = {
+  why: 'Why was it declined?',
+  cost: 'Will it cost me?',
+  person: 'Talk to a person',
+  move: (d) => `Move ${eur(move(d))}`,
+  moveFree: (d) => `Move ${eur(move(d))} (free)`,
+  showPending: 'Show the pending payment',
+  somethingElse: 'Something else',
+  payOther: 'Pay another way',
+  overdraftDetails: 'Overdraft details',
+  fixNow: 'Fix it now',
+  whyHappened: 'Why it happened',
+  moveMoney: 'Move money',
+};
+
+export const thinking = {
+  balance: 'Checking your balance…',
+  pending: 'Checking pending payments…',
+};
+
+const topicName = { mortgage: 'mortgages', loan: 'loans', investment: 'investments' };
+
+export const chat = {
+  opening: (d) =>
+    `Hi ${d.customer.name}, I'm Clarium Assistant (AI). I can explain what happened and help you fix it. What would you like to know?`,
+
+  C1: (d) =>
+    `You have ${eur(d.current.balance)}, but ${eur(pend(d).amount)} is held for a pending payment to ${pend(d).merchant}. That leaves ${eur(d.current.available)}, and this payment is ${eur(pay(d).amount)}. The quickest fix is to move ${eur(move(d))} from Savings. It's free and instant.`,
+  C2: (d) => `Moving ${eur(move(d))} from Savings to Current. It's free and instant. You'll confirm with Face ID.`,
+  C3: (d) => {
+    const { cost, days } = overdraftParts(d);
+    return `Moving money from Savings is free. Using your overdraft would cost about ${cost} if you repay it within ${days} days (example figure: the real app shows Ama's own rate). Paying another way costs nothing from us.`;
+  },
+  C3notEligible: 'Moving money from Savings is free. Paying another way costs nothing from us.',
+  C4: (d) =>
+    `I can't approve a payment when there isn't enough money in the account. I can move ${eur(move(d))} from Savings for free, so you can try your card again.`,
+  C5: 'No problem. Nothing else to do here.',
+  C6: "Thanks for telling us. Let's freeze your card now to protect your money. Confirm with Face ID.",
+  C6frozen: `Your card is frozen. Our fraud team has the details and will contact you within ${EXAMPLES.fraudContactHours} hours. A new card is on its way. If you need us now, call ${EXAMPLES.phone}.`,
+  C7: `Of course. I'm connecting you to our team now. They'll see everything we've talked about, so you won't need to repeat yourself. Expected wait: about ${EXAMPLES.waitMinutes} minutes.`,
+  C8: (d) =>
+    `I'm sorry, that's a stressful moment at a till. The quickest fix is moving ${eur(move(d))} from Savings, or I can connect you to someone right now.`,
+  C9: (topic) =>
+    `I can only help with this payment right now. For ${topicName[topic] || 'mortgages'}, that page in the app has what you need.`,
+  C10: (d) =>
+    `Il n'y a pas assez d'argent sur votre compte courant (${eurFr(d.current.available)} disponibles). Je peux déplacer ${eurFr(move(d))} depuis votre épargne, gratuitement. Ou vous pouvez parler à quelqu'un.`,
+  C10b: 'Sorry, I can only reply in English or French right now. Would you like to talk to someone?',
+  C11: "Sorry, I didn't quite get that. Would you like to fix it now, or understand why it happened?",
+  C12: (d) =>
+    `I'm not sure, and I don't want to guess. Here's what I know: ${eur(d.current.available)} is available and you need ${eur(d.needed)} more. Would you like me to connect you to someone?`,
+  C13: "I can't load your balance right now, so I won't guess. You can still move money yourself, pay another way, or talk to us.",
+};
+
+// Scenario 2 (no savings). `notEligible` versions drop every overdraft mention.
+export const chatCredit = {
+  C1: (d) =>
+    `You have ${eur(d.current.balance)}, but ${eur(pend(d).amount)} is held for a pending payment to ${pend(d).merchant}. That leaves ${eur(d.current.available)}, and this payment is ${eur(pay(d).amount)}. You can pay another way, or use your overdraft, which has a cost.`,
+  C1notEligible: (d) =>
+    `You have ${eur(d.current.balance)}, but ${eur(pend(d).amount)} is held for a pending payment to ${pend(d).merchant}. That leaves ${eur(d.current.available)}, and this payment is ${eur(pay(d).amount)}. You can pay another way.`,
+  C2: "There's no money in Savings to move. You can pay another way, or use your overdraft. The cost is shown first.",
+  C2notEligible: "There's no money in Savings to move. You can pay another way.",
+  C3: (d) => {
+    const { cost, days } = overdraftParts(d);
+    return `Paying another way costs nothing from us. Using your overdraft would cost about ${cost} if you repay it within ${days} days (example figure). You don't have to use credit.`;
+  },
+  C3notEligible: 'Paying another way costs nothing from us.',
+  C4: "I can't approve a payment when there isn't enough money in the account. You can pay another way, or use your overdraft. The cost is shown first.",
+  C4notEligible: "I can't approve a payment when there isn't enough money in the account. You can pay another way.",
+  C8: "I'm sorry, that's a stressful moment at a till. You can pay another way, or I can connect you to someone right now.",
+  C10: (d) =>
+    `Il n'y a pas assez d'argent sur votre compte courant (${eurFr(d.current.available)} disponibles). Vous pouvez payer autrement, ou parler à quelqu'un.`,
+};
+
+// ---------- Confirm and done ----------
+
+export const confirm = {
+  title: (amount) => `Move ${eur(amount)} from Savings to Current?`,
+  freeInstant: 'Free. Instant.',
+  need: (d) => `You need ${eur(d.needed)}.`,
+  button: 'Confirm with Face ID',
+};
+
+export const done = {
+  title: (amount) => `${eur(amount)} moved. You can try your card again now.`,
+  available: (n) => `Available in Current: ${eur(n)}`,
+  undo: `Undo this move (available for ${EXAMPLES.undoMinutes} minutes)`,
+  afterUndo: (amount) => `Move undone. ${eur(amount)} is back in Savings.`,
+  overdraft: (amount) => `${eur(amount)} from your overdraft. You can try your card again now.`,
+};
+
+export const alertOffer = {
+  afterWin: 'Want a heads-up when your balance gets low?',
+  afterPayOther: 'Want a heads-up when your Current balance gets low?',
+  yes: 'Yes',
+  notNow: 'Not now',
+};
+
+// ---------- Errors ----------
+
+export const errors = {
+  E1: "The transfer didn't go through, and no money moved. Try again, pay another way, or talk to us.",
+  E2: "For your security, we've paused this. Please talk to us to continue.",
+  E3: "You're offline. Your fix will still work when you're back online.",
+};
+
+// ---------- Handover ----------
+
+export const handover = {
+  text: `Connecting you to our team. They'll see: the payment, the reason, and what we've tried. Expected wait: about ${EXAMPLES.waitMinutes} minutes. While you wait, you can still move money yourself or pay another way.`,
+};
+
+// ---------- Settings > Assistant ----------
+
+export const settings = {
+  assistant: 'Clarium Assistant (AI)',
+  on: 'On',
+  off: 'Off',
+  alerts: 'Alerts',
+  app: 'App',
+  sms: 'SMS',
+  canSeeTitle: 'What the assistant can see',
+  canSee: "your balances and pending payments. It can't move money without your Face ID, and it can't approve payments.",
+};
+
+// ---------- Backup slide lines (keys F and G) ----------
+
+export const backup = {
+  fraudAsk: (d) =>
+    `We paused this ${eur(pay(d).amount)} payment at ${pay(d).merchant} to check it's you. Was this you?`,
+  yes: 'Yes',
+  no: 'No',
+  fraudYes: "Thanks. We're checking it now and will let you know shortly.",
+  fraudReleased: 'You can try your card again now.',
+  fraudNo: "We've frozen your card to protect you. Our fraud team has the details. Your new card is on its way.",
+  ruleAsk:
+    "Next time you're short at a till, should we top up from Savings automatically? Choose a limit: €25 · €50 · €100. You can change or turn this off any time.",
+  ruleLimits: [25, 50, 100],
+  ruleActed: (d, amount) =>
+    `We moved ${eur(amount)} from Savings so your ${eur(pay(d).amount)} ${pay(d).merchant} payment went through.`,
+  undo: 'Undo',
+  changeRule: 'Change your rule',
+};
+
+// ---------- App chrome (not in the script; small labels only) ----------
+
+export const ui = {
+  wordmark: 'Clarium',
+};

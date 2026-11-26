@@ -1,0 +1,220 @@
+# Clarium Prototype: Build Spec for Claude Code
+
+Hand this whole doc to Claude Code. It builds one key moment for the Visa case: **Ama's card is declined at a Lidl till because there isn't enough money in her current account.** The words the AI says live in the companion doc, **02-conversation-script.md**. The why behind it is in **00-project-brief.md**.
+
+**Time budget: about 2 hours.** Thinking over polish (the brief says so). Clean and clear beats pretty.
+
+## 1. What we're building
+
+- A clickable phone prototype of Clarium Bank's app, showing the moment after a card decline.
+- The AI is **simulated**: scripted replies chosen by simple rules. No real AI, no network calls. The brief allows this.
+- It must show **how the experience responds to different inputs, not only the happy path**. That's why there is a hidden demo panel to switch scenarios live.
+- Presented over Microsoft Teams screen-share, so it must run locally and be readable when shared.
+
+## 2. Tech
+
+- React + Vite, single page. No backend. All data is a local JSON object.
+- Phone frame 390 x 844 in the centre of the screen. Grey page around it.
+- Demo panel on the right, hidden by default, toggled with the **D** key (so it doesn't show when presenting unless you want it).
+- One plain colour theme. Font: Inter, bundled locally with the `@fontsource/inter` npm package so it works offline, falling back to the system font. Body 17px, buttons at least 48px tall.
+- Bank name: **Clarium**. A simple word mark, no logo. Don't imitate any real bank's branding.
+- Accessible: real buttons, labels on icons, contrast at least 4.5:1, works with keyboard.
+
+## 2b. Motion: transitions.dev
+
+All motion comes from [transitions.dev](https://transitions.dev/library.html), using its React versions. Install the skill first, in the project folder:
+
+```
+npx skills add Jakubantalik/transitions.dev
+```
+
+Use **free transitions only**. Pro ones (confetti, spinner-to-check) need a paid plan and aren't needed. Don't use Modal either.
+
+**Which transition goes where**
+
+| Moment | Transition | Why |
+| --- | --- | --- |
+| Lock screen push arrives | Toast open/close | Rises in calmly, no jump |
+| Push → decline screen, screen to screen | Page side-by-side | Clear forward and back |
+| Decline screen title and reason | Texts reveal | The reason lands first, the numbers after |
+| Reason loading (and E5 data can't load) | Skeleton loader and reveal | Honest: shows it's checking, never a fake answer |
+| "Move €25" → "Moving…" → "€25 moved" | Text states swap | The button tells her what's happening |
+| Balance updates after the move (€18.20 → €43.20) | Number subtle change | She sees the money arrive |
+| Amount stepper on Confirm | Number pop-in | Each tap is visible |
+| Face ID success, and Done | Success check | Calm confirmation |
+| Chat sheet opens (Ask a question) | Panel reveal | Slides up over the decline screen |
+| Assistant is looking at her data | Thinking states ("Checking your balance…", "Checking pending payments…") | Shows what it reads, which builds trust |
+| Assistant reply | Streaming text | Feels like a reply, not a wall of text |
+| "Overdraft details" and cost breakdown | Accordion | Cost is one tap away, never hidden |
+| Card frozen (fraud) | Icon swap (card → lock) | The state change is obvious |
+| Offline banner (E3), example labels | Banner stacking, Tooltip open/close | Light, out of the way |
+| Settings › Assistant on/off | Toggle | Clear on and off |
+| Demo panel scenario tabs | Tabs sliding | For the presenter, not Ama |
+| Wrong PIN in the Face ID fallback | Error state shake | The only shake, and only on the PIN field |
+
+**Motion rules (this is a stressful moment at a till)**
+
+- Calm, not celebratory. No confetti, no like-button bursts, no bounce on money.
+- Nothing over about 300ms, and motion never delays the fix. The happy path still clicks through in under 30 seconds.
+- No shake on the decline itself. A shake says "you did something wrong", and the copy rule is no blame.
+- Respect `prefers-reduced-motion`: swap every transition for a simple fade.
+- One thing moves at a time, so her eye goes to the reason, then the fix.
+
+## 3. Fake data (one place, easy to change)
+
+```json
+{
+  "customer": { "name": "Ama", "language": "en" },
+  "payment": { "merchant": "Lidl", "amount": 42.60, "time": "Sat 11:42", "channel": "in-store" },
+  "current": { "balance": 48.20, "pending": [ { "merchant": "Netflix", "amount": 30.00 } ], "available": 18.20 },
+  "savings": { "balance": 620.00 },
+  "overdraft": { "eligible": true, "limit": 500, "rate_text": "19.9% a year", "cost_example": "about €0.40 if repaid in 30 days" },
+  "needed": 24.40,
+  "suggested_move": 25.00,
+  "settings": { "assistant_on": true, "alerts": "push" }
+}
+```
+
+The numbers must add up: €48.20 minus €30 pending = €18.20 available. €42.60 minus €18.20 = €24.40 needed. Suggest €25. The overdraft cost is a made-up example (€24.40 at 19.9% for 30 days is about €0.40): label it "example" in the UI. If eligible is false, the overdraft option doesn't appear at all.
+
+## 4. Screens, happy path (6)
+
+1. **Lock screen push.** Copy: script S1. Tap opens screen 2. (If the scenario is SMS-only, show screen 7 instead.)
+2. **Decline screen.** Title: the reason in plain words. Shows available balance, the pending Netflix payment, and how much is needed. Options, cheapest first: **Move €25 from Savings (free)** (primary), Pay another way, Ask a question, Talk to us. Small line: "Clarium Assistant (AI) can help. You can turn it off in Settings."
+3. **Confirm.** "Move €25 from Savings to Current?" Amount editable with a stepper: €5 steps, from €25 to €620 (the Savings balance). Shows "You need €24.40". "Free. Instant." Button: Confirm with Face ID.
+4. **Face ID.** Simulated scan, about 1 second, then success.
+5. **Done.** Big and clear: "€25 moved. You can try your card again now." (the amount is whatever she chose). Below it: "Available in Current: €43.20" (available + amount moved), with the number subtle change animation. The bank can't finish the purchase; Ama has to retry. Secondary: Undo (within 10 minutes, an assumption we'd check). Undo shows "Move undone. €25 is back in Savings." and returns to the decline screen with the balances reset.
+6. **After the win (optional).** "Want a heads-up when your balance gets low?" Yes / Not now. Asked once in total, only after success. It shares one flag with the offer after C5, so Ama never sees it twice.
+
+**Other taps on the decline screen**
+
+- **Pay another way** (button, outside the chat): shows the C5 line and the alert offer.
+- **Use your overdraft** (scenario 2, only if eligible): Confirm (cost shown, fixed at €25) → Face ID → Done with "€25 from your overdraft. You can try your card again now." No Undo.
+
+## 5. Extra screens
+
+7. **SMS-only.** A phone SMS view with script S2 (reason, available balance, a secure link, a number to call). The link opens the decline screen. The number in the message is the "Talk to us" route on this screen.
+8. **Chat (Ask a question).** Bottom sheet over the decline screen. Quick-reply buttons always visible, plus a text box. The customer never has to type.
+9. **Handover.** "Connecting you to our team" with what they'll see, expected wait, and the safe options that still work.
+10. **Card frozen.** For "I didn't make this": freeze confirmed, fraud team contacted, replacement card.
+11. **Settings > Assistant.** Turn the AI on or off, choose push or SMS, "What the assistant can see".
+
+## 6. Chat rules (how the simulated AI picks a reply)
+
+Only **typed text** runs the matching. Quick-reply **buttons go straight to their action** (for example "Show the pending payment" shows it, "Overdraft details" opens the accordion, "Something else" goes to C11).
+
+Match typed text, lower-cased, against **whole words and phrases** (not substrings, so "freeze" doesn't match "free" and "frustrated" doesn't match "rate"). Checked in this order, first match wins:
+
+| Order | Intent | Trigger words or button | Reply (script) | Then |
+| --- | --- | --- | --- | --- |
+| 1 | Fraud | "didn't make", "not me", "stolen", "hacked", "fraud" | C6 | Freeze flow, screen 10 |
+| 2 | Wants a person | "person", "human", "agent", "call", "talk to" | C7 | Handover, screen 9 |
+| 3 | Distress | "embarrass", "ridiculous", swearing, "!!!", "stressed" | C8 | Offer person + fix |
+| 4 | Why | "why", "have money", "enough", "balance" | C1 | Show pending item + Move button |
+| 5 | Cost | "cost", "free", "fee", "charge", "interest" | C3 | Options with costs |
+| 6 | Override | "let it through", "approve", "anyway", "just pay" | C4 | Move button |
+| 7 | Fix | "fix", "sort", "move", "transfer" | C2 | Go to screen 3 |
+| 8 | Other way | "another card", "cash", "other way" | C5 | Close, alert offer later |
+| 9 | Off topic | "mortgage", "loan", "rate", "investment" | C9 | Link out, naming the topic (mortgages / loans / investments) |
+| 10 | Other language | input has non-Latin letters or common words in French/Spanish/Portuguese (short word lists in the code) | C10 (French) or C10b (anything else) | Only French gets the French reply. Spanish, Portuguese or non-Latin input gets C10b |
+| 11 | Unclear | anything else, first time | C11 | Two buttons |
+| 12 | Unclear again | anything else, second time in a row | C12 | Handover offer |
+
+Rules every reply follows: the fact first in one sentence, then one best next step, at most 3 options. Numbers come from the data object only. The AI never approves, overrides or unblocks a payment.
+
+**Scenario 2 (no savings):** use the credit-only versions of C1, C2, C3, C4, C8, C10 and C12 from the script. If `overdraft.eligible` is false, use their not-eligible versions, which drop every overdraft mention and button. In the normal scenario, C3 also drops its overdraft sentence and "Overdraft details" button when `eligible` is false.
+
+**Thinking lines:** "Checking your balance…" before C1, C12 and C13. "Checking pending payments…" as a second line before C1. None before C6 or C7.
+
+## 7. Scenarios (demo panel switches)
+
+| Key | Scenario | What changes |
+| --- | --- | --- |
+| 1 | Happy path | As above |
+| 2 | Credit only | Savings = €0. Options: Pay another way (first), Use overdraft (cost shown, never pre-selected), Talk to us. Line: "You don't have to use credit." |
+| 3 | "Why? I have money!" | Opens chat and sends that message automatically; reply C1 |
+| 4 | "I didn't make this" | Opens chat; reply C6, freeze flow |
+| 5 | AI unsure | Opens chat and sends two unclear messages one after another; C11 then C12 |
+| 6 | Transfer fails | Screen 4 then error E1 |
+| 7 | Face ID fails | One Face ID failure goes to the PIN screen; after 3 wrong PINs, E2. Correct PIN 1234 (hint shown in the demo panel only) |
+| 8 | Reason not stated | Decline screen uses S3 copy and the three safe options |
+| 9 | SMS-only | Starts at screen 7 |
+| 0 | Reset | Back to the lock screen, data reset |
+
+The panel also has a toggle **Assistant on/off**. When off: no "Ask a question", no chat, the same buttons and fixes still work.
+
+**Panel layout:** tabs Scenarios / Errors / Backup (tabs sliding). Switches: Assistant on/off, overdraft eligible, offline (E3), data can't load (E5). PIN hint for scenario 7. Keys 1–9 and 0 work only while the panel is open, and are ignored while typing in the chat.
+
+**Logic trace.** When the panel is open, every assistant reply shows a small card beside the phone, using the Intent → Context → Guidance → Action → Escalation model, plus Checks. It reads straight from the chat rules and the data object, and never shows anything the rules didn't do. Hidden when the panel is closed. Example for C1:
+
+```
+Intent:     Why ("I have money")
+Context:    balance €48.20 · pending Netflix €30 · reason: not enough money
+Guidance:   fact first: €18.20 available
+Action:     Move €25 (needs Face ID)
+Escalation: none
+Checks:     numbers match data ✓ · no credit pushed ✓
+```
+
+For fraud words: "Escalation: fraud → person, AI skipped". For the second unclear message: "Escalation: unsure twice → offer a person".
+
+## 8. Errors
+
+- **E1 transfer fails:** script E1. Try again / Pay another way / Talk to us. No money moved. Try again succeeds the second time.
+- **E2 Face ID fails:** one Face ID failure goes to the PIN screen; after 3 wrong PINs, lock and offer a person.
+- **E3 no signal:** banner "You're offline. Your fix will still work when you're back online." Banner only; the fix still goes through.
+- **E4 Reason not stated:** never guess. Script S3. "Try again" goes back to the lock screen with the line "Try your card at the till again."
+- **E5 data can't load:** the assistant says so (script C13) and never guesses; the move-money button still works.
+
+**Fit with Clarium's app:** reuse the bank's existing transfer, Face ID and card-control screens. New pieces are only the decline screen, the chat sheet and the handover screen, so engineering builds less and customers see familiar patterns.
+
+## 9. Done checklist
+
+- [ ] All 6 happy-path screens click through in under 30 seconds.
+- [ ] All numbers match the data object and add up.
+- [ ] Every scenario 1 to 9 works from the demo panel, and 0 resets.
+- [ ] Chat buttons always visible; typing is optional.
+- [ ] The AI never invents a number or a reason.
+- [ ] No credit option is ever pre-selected or shown first.
+- [ ] The overdraft only shows when eligible is true, and every option shows its cost before she taps.
+- [ ] "Talk to us" is reachable from every screen.
+- [ ] Assistant off still lets Ama fix it with buttons.
+- [ ] Readable over Teams at 100% zoom; demo panel hidden by default (D key).
+- [ ] Logic trace shows for every assistant reply when the panel is open, matches what the rules did, and is hidden when the panel is closed.
+- [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
+- [ ] Runs offline from localhost.
+
+## 9b. The other two moments (backup slides, 3 screens each)
+
+Only shown if the panel asks. Build them as simple extra screens reached from the demo panel (keys **F** and **G**), or just make them as SVG frames for the deck. Copy is in the Conversation Script, "Backup slide lines".
+
+**Moment 2: suspected fraud block (key F)**
+
+1. **"Was this you?"** Push and screen: "We paused this €42.60 payment at Lidl to check it's you. Was this you?" Yes / No. No detail on why it was paused.
+2. **Yes:** Face ID, then "Thanks. We're checking it now and will let you know shortly." The risk rules decide, not the AI. If released: "You can try your card again now."
+3. **No:** "We've frozen your card to protect you. Our fraud team has the details. Your new card is on its way." Call number shown.
+
+The AI may only explain the steps ("How long does a new card take?"). It never says what triggered the check, never unblocks, never says the payment is safe.
+
+**Moment 3: delegated recovery (key G)**
+
+1. **Set the rule once** (offered after a successful fix): "Next time you're short at a till, top up from Savings automatically?" Limit: €25 / €50 / €100. Face ID to switch on.
+2. **It acts:** notification after a payment goes through: "We moved €25 from Savings so your €42.60 Lidl payment went through." Undo / Change your rule.
+3. **Your rules:** Settings › Automatic top-ups: the rule, its limit, a list of every automatic move, and a switch to turn it off.
+
+Limits shown in the UI: never over the cap, never from credit, never twice in a day without asking.
+
+## 9c. Rules every version must follow (from the brief)
+
+- **Eligibility:** only show overdraft or credit if Ama is eligible. If not, leave it out completely.
+- **Costs first:** every option shows "Free" or its fee and interest in euros before she taps. Free, instant fixes come first.
+- **Other decline reasons:** use the table "Other decline reasons" in the Conversation Script (extra authentication, frozen card, payment setting off, first use, own limit, bank approval amount, PIN, CVV, credit card at its limit). If time allows, add four as demo scenarios: H extra authentication, I frozen card (unfreeze), J online payments switched off, K credit card at its limit. If there's no time, they're a slide talking point.
+- **Credit cards:** "not enough money" on a credit card means the credit limit. Fix: pay some off from Current, or ask for a higher limit only if eligible. Not built; covered in the Q&A.
+- **Website (24% of customers prefer it):** the same decline screen and fix should work on online banking as a responsive page. Not built for the demo; say so if asked.
+- **Branch and ATM (8% together):** out of scope. Staff and phone teams see the same context if Ama contacts them.
+
+## 10. Not in scope
+
+- Real AI, real banking APIs, logins.
+- Online checkout, subscriptions (talked about, not built).
+- Full builds of the fraud block and delegated recovery: optional (section 9b). If time is short, SVG frames on the backup slides are enough.

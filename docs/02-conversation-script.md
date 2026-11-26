@@ -1,0 +1,299 @@
+# Clarium AI Conversation Script
+
+Every word the Clarium Assistant says in Ama's moment, keyed to **01-build-spec.md**. Use these lines exactly.
+
+## How the assistant sounds
+
+- **Calm and plain**, like a good person at a bank counter. Never chirpy, never robotic.
+- **Fact first** in one sentence, then **one** best next step. At most 3 options.
+- **Short:** no reply over 3 lines on a phone.
+- **Honest about being AI** (EU AI Act): it calls itself "Clarium Assistant (AI)".
+- **Numbers only from Ama's data.** Never a guess.
+- **No blame:** "there isn't enough", never "you don't have enough".
+- **No pressure:** no countdowns, no "act now", no emojis.
+
+**Personal, the way customers mean it** (22% said personalisation builds trust): every reply uses Ama's own numbers, her own pending payments and her own accounts. Never generic advice.
+
+## Model and guardrails (how it would work for real)
+
+The prototype is scripted. In a real build, this is how the model is set up and held in.
+
+**Where the AI sits.** The decline never depends on it. Rules turn the reason code into words and a fix. The AI is a layer on top, used only when Ama asks a question. If it's off or down, everything still works with buttons.
+
+**What goes in (grounding).** Each reply is built only from: the reason code (already translated by rules), the payment, Ama's available balance, pending payments, other accounts, overdraft terms, and her settings. Nothing else. No browsing, no other customers, no fraud signals.
+
+**What it's allowed to do (tools).** Read the data above. Suggest one of the fixes on screen. Start a handover. It can't move money, approve, unblock or change limits: those happen in the app, with Ama's tap and Face ID.
+
+**Checks on the way in**
+
+- Fraud words ("didn't make", "stolen", "hacked"): skip the model, go straight to the freeze flow and a person.
+- Distress or a request for a person: offer a person first.
+- Off-topic: a fixed reply, no model answer.
+
+**Checks on the way out (before Ama sees it)**
+
+- Every number in the reply must match her data exactly, or the reply is blocked.
+- No banned content: approving or unblocking, why fraud fired, pushing credit, promises, advice beyond the options.
+- Length and format: fact first, one next step, 3 options at most.
+- If a check fails: show the safe fallback (C12) and offer a person.
+
+**Confidence.** If the intent is unclear, ask once with two buttons. If still unclear, or a money question can't be answered from data: say so, show the facts, offer a person.
+
+## What it never says
+
+- That it can approve, override or unblock a payment.
+- Why a fraud check fired.
+- That a payment or card is "safe" when a person must check.
+- Anything pushing credit, or credit as the first option.
+- A promise of a refund or an outcome it can't guarantee.
+- Financial advice beyond the options on screen.
+
+## Alerts (before the chat)
+
+**S1. Lock screen push**
+
+> Payment declined: €42.60 at Lidl. Not enough money in Current (€18.20 available). Tap to fix.
+
+**S2. SMS (no app, or push off)**
+
+> Clarium: your €42.60 card payment at Lidl was declined. Not enough money in Current (€18.20 available). Fix it securely: clarium.example/fix. Or call 0800 000 000. We'll never ask for your PIN.
+
+*(The link and number are placeholders for the prototype.)*
+
+*Example figures used in the prototype: a 3-minute wait, fraud contact within 2 hours, a €200 spending limit. The real ones come from Clarium's systems.*
+
+**S3. Reason not stated (never guess)**
+
+> We can't see the exact reason for this one yet. You can try again, pay another way, or talk to us.
+
+**Other decline reasons (same pattern: reason, then the fix in one tap)**
+
+| Reason | Alert and screen line | Fix button |
+| --- | --- | --- |
+| Extra authentication needed | Approve your €42.60 Lidl payment in the app. | Approve with Face ID |
+| Card frozen by you | Your card is frozen, so the payment didn't go through. | Unfreeze with Face ID |
+| Payment setting off (online, contactless or abroad) | Online payments are switched off on your card. | Turn on with Face ID |
+| First use, card not active | Your card isn't active yet. | Activate with Face ID |
+| Over your own spending limit | This is over the €200 limit you set. | Change your limit |
+| Over the bank's approval amount | This payment needs a check by us. | Talk to us (no self-fix offered) |
+| Wrong PIN | The PIN didn't match. | View your PIN with Face ID |
+| Card details didn't match (CVV) | The card details didn't match. | View card details with Face ID |
+| Credit card at its limit | You've reached your credit limit. | Pay some off from Current · Ask for a higher limit (only if eligible) |
+
+*Every fix that changes the card or moves money needs Face ID. Each screen also has Pay another way and Talk to us.*
+
+**Eligibility rule (from the brief: some options need eligibility, verification, fees or interest)**
+
+- Only show an overdraft or credit option if Ama is eligible for it. If she isn't, don't show it at all, and never say why in a way that feels like a judgement.
+- Every option shows its cost before she taps: "Free" or the fee and interest in euros.
+- Free, instant options always come first.
+
+## Decline screen
+
+- **Title:** Not enough money in Current
+- **Body:** €18.20 available. €30 is held for a pending Netflix payment. You need €24.40 more for this €42.60 payment.
+- **Primary button:** Move €25 from Savings (free)
+- **Other buttons:** Pay another way · Ask a question · Talk to us
+- **Small line:** Clarium Assistant (AI) can help. You can turn it off in Settings.
+
+**Credit-only version (no savings)**
+
+- **Body:** €18.20 available. You need €24.40 more.
+- **Buttons, in this order:** Pay another way · Use your overdraft (example cost: about €0.40 if repaid in 30 days; only shown if she's eligible) · Talk to us
+- **Line under them:** You don't have to use credit. (Only shown if she's eligible, since there's no credit on screen otherwise.)
+
+## Chat replies
+
+**Opening line (when Ama taps Ask a question)**
+
+> Hi Ama, I'm Clarium Assistant (AI). I can explain what happened and help you fix it. What would you like to know?
+
+*Buttons: Why was it declined? · Will it cost me? · Talk to a person*
+
+**C1. Why ("Why? I have money!")**
+
+> You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. The quickest fix is to move €25 from Savings. It's free and instant.
+
+*Buttons: Move €25 · Show the pending payment · Something else*
+
+**C2. Fix ("sort it", taps Move)**
+
+> Moving €25 from Savings to Current. It's free and instant. You'll confirm with Face ID.
+
+*Goes to the confirm screen.*
+
+**C3. Cost ("will this cost me?")**
+
+> Moving money from Savings is free. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure: the real app shows Ama's own rate). Paying another way costs nothing from us.
+
+*Buttons: Move €25 (free) · Pay another way · Overdraft details*
+
+*If not eligible:* Moving money from Savings is free. Paying another way costs nothing from us.
+
+*Buttons: Move €25 (free) · Pay another way*
+
+**C4. Override ("just let it through")**
+
+> I can't approve a payment when there isn't enough money in the account. I can move €25 from Savings for free, so you can try your card again.
+
+*Buttons: Move €25 · Pay another way*
+
+**C5. Pay another way**
+
+> No problem. Nothing else to do here.
+
+*Later, once only:* Want a heads-up when your Current balance gets low? Yes · Not now
+
+**C6. Fraud ("I didn't make this payment")**
+
+> Thanks for telling us. Let's freeze your card now to protect your money. Confirm with Face ID.
+
+*After freezing:*
+
+> Your card is frozen. Our fraud team has the details and will contact you within 2 hours. A new card is on its way. If you need us now, call 0800 000 000.
+
+*No guessing, no AI judgement about the payment.*
+
+**C7. Wants a person**
+
+> Of course. I'm connecting you to our team now. They'll see everything we've talked about, so you won't need to repeat yourself. Expected wait: about 3 minutes.
+
+**C8. Upset or stressed**
+
+> I'm sorry, that's a stressful moment at a till. The quickest fix is moving €25 from Savings, or I can connect you to someone right now.
+
+*Buttons: Move €25 · Talk to a person*
+
+**C9. Off topic**
+
+> I can only help with this payment right now. For [mortgages / loans / investments], that page in the app has what you need.
+
+*The topic matches what she asked about: "mortgage" → mortgages, "loan" → loans, "investment" → investments, "rate" → mortgages.*
+
+**C10. Another language (French example)**
+
+> Il n'y a pas assez d'argent sur votre compte courant (18,20 € disponibles). Je peux déplacer 25 € depuis votre épargne, gratuitement. Ou vous pouvez parler à quelqu'un.
+
+**C10b. Any other language (Spanish, Portuguese, non-Latin input)**
+
+> Sorry, I can only reply in English or French right now. Would you like to talk to someone?
+
+*Buttons: Talk to a person · Move €25 (in scenario 2: Talk to a person · Pay another way)*
+
+**C11. Unclear (first time)**
+
+> Sorry, I didn't quite get that. Would you like to fix it now, or understand why it happened?
+
+*Buttons: Fix it now · Why it happened*
+
+**C12. Unclear again, or a question about money it can't answer from data**
+
+> I'm not sure, and I don't want to guess. Here's what I know: €18.20 is available and you need €24.40 more. Would you like me to connect you to someone?
+
+*Buttons: Talk to a person · Move €25*
+
+**C13. Data can't load (say what it can't see)**
+
+> I can't load your balance right now, so I won't guess. You can still move money yourself, pay another way, or talk to us.
+
+*Buttons: Move money · Talk to a person*
+
+## Credit-only chat replies (scenario 2: no savings)
+
+Use these instead of the Savings lines. **If `overdraft.eligible` is false, use the "Not eligible" line and buttons**, which drop every overdraft mention.
+
+**C1 (credit only)**
+
+> You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. You can pay another way, or use your overdraft, which has a cost.
+
+*Buttons: Pay another way · Overdraft details · Talk to a person*
+
+*Not eligible:* You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. You can pay another way. *Buttons: Pay another way · Talk to a person*
+
+**C2 (credit only)**
+
+> There's no money in Savings to move. You can pay another way, or use your overdraft. The cost is shown first.
+
+*Buttons: Pay another way · Overdraft details*
+
+*Not eligible:* There's no money in Savings to move. You can pay another way. *Buttons: Pay another way*
+
+**C3 (credit only)**
+
+> Paying another way costs nothing from us. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure). You don't have to use credit.
+
+*Buttons: Pay another way · Overdraft details*
+
+*Not eligible:* Paying another way costs nothing from us. *Buttons: Pay another way*
+
+**C4 (credit only)**
+
+> I can't approve a payment when there isn't enough money in the account. You can pay another way, or use your overdraft. The cost is shown first.
+
+*Buttons: Pay another way · Overdraft details*
+
+*Not eligible:* I can't approve a payment when there isn't enough money in the account. You can pay another way. *Buttons: Pay another way*
+
+**C8 (credit only)**
+
+> I'm sorry, that's a stressful moment at a till. You can pay another way, or I can connect you to someone right now.
+
+*Buttons: Pay another way · Talk to a person*
+
+**C10 (credit only, French)**
+
+> Il n'y a pas assez d'argent sur votre compte courant (18,20 € disponibles). Vous pouvez payer autrement, ou parler à quelqu'un.
+
+**C12 (credit only)**
+
+> Same text as C12. *Buttons: Talk to a person · Pay another way*
+
+**Which channel does what** (each channel has one job)
+
+- **SMS:** the alert, the reason, a secure link and a number to call. No chat.
+- **App:** the fix (move money, Face ID), the assistant, settings.
+- **A person:** fraud, distress, anything the AI can't back with data.
+
+## Confirm and done
+
+- **Confirm:** Move €25 from Savings to Current? Free. Instant. You need €24.40.
+- **Done:** €25 moved. You can try your card again now.
+- **Available line:** Available in Current: €43.20
+- **Undo:** Undo this move (available for 10 minutes)
+- **After Undo:** Move undone. €25 is back in Savings.
+- **Done (overdraft, scenario 2):** €25 from your overdraft. You can try your card again now.
+- **After the win:** Want a heads-up when your balance gets low? Yes · Not now (asked once in total; shares one flag with the offer after C5)
+
+## Errors
+
+- **E1. Transfer fails:** The transfer didn't go through, and no money moved. Try again, pay another way, or talk to us.
+- **E2. Face ID fails 3 times:** For your security, we've paused this. Please talk to us to continue.
+- **E3. No signal:** You're offline. Your fix will still work when you're back online.
+- **E4. Reason not stated:** use S3. Never guess. After "Try again", on the lock screen: Try your card at the till again.
+- **E5. Data can't load:** use C13. The move-money button still works.
+
+## Handover screen (what Ama sees)
+
+> Connecting you to our team. They'll see: the payment, the reason, and what we've tried. Expected wait: about 3 minutes. While you wait, you can still move money yourself or pay another way.
+
+**What the person receives:** reason code, amount, merchant, time, what Ama was shown, the chat so far, what was tried, and one line of what she wants.
+
+## Settings > Assistant
+
+- Clarium Assistant (AI): **On** / Off
+- Alerts: App / SMS
+- **What the assistant can see:** your balances and pending payments. It can't move money without your Face ID, and it can't approve payments.
+
+## Backup slide lines (optional build, keys F and G)
+
+**Fraud block**
+
+> We paused this €42.60 payment at Lidl to check it's you. Was this you? Yes / No
+
+*Yes:* (after Face ID) Thanks. We're checking it now and will let you know shortly. If it's released: You can try your card again now. *No:* We've frozen your card to protect you. Our fraud team has the details. Your new card is on its way.
+
+**Delegated recovery**
+
+> Next time you're short at a till, should we top up from Savings automatically? Choose a limit: €25 · €50 · €100. You can change or turn this off any time.
+
+*After it acts:* We moved €25 from Savings so your €42.60 Lidl payment went through. Undo · Change your rule
