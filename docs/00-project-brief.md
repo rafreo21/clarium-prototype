@@ -14,6 +14,11 @@ Ama, Saturday, at the Lidl till. €42.60 of shopping, a queue behind her. Her c
 
 Why this moment: "not enough money" is 54.7% of all declines, it's the most stressful (a queue, embarrassment), and it shows every AI rule.
 
+## Problem and job
+
+- **Problem statement:** Ama needs to know why her card failed and fix it at the till, because there's a queue and she has money in savings, yet nothing connects the decline to the fix.
+- **Job to be done:** When my card is declined, I want to know why and fix it in seconds, so I can finish paying without embarrassment.
+
 ## The recommendation, in one line
 
 **Rules for facts. AI for judgement. Start with trust, then earn the right to act.**
@@ -44,6 +49,24 @@ Every assistant reply follows: **Intent → Context → Guidance → Action → 
 - **Guidance:** the fact first, in one sentence.
 - **Action:** one best next step, with her tap and Face ID.
 - **Escalation:** fraud, distress, or when it isn't sure: a person, with the context passed on.
+
+## How the ideas were prioritised
+
+Each idea scored on reach (share of declines), impact on recovery, effort and risk to trust.
+- **Now (built in this prototype):** reason + one-tap fix, the "I have money" explainer, cost first with credit only if eligible, SMS with the reason, handover with context, logic trace + "was this helpful?".
+- **Next:** delegated top-up rules, website version, finding the 15.4%.
+- **Later:** prevention alerts, other decline reasons, more languages.
+- **Not now:** AI-led chat for every decline (the reason is a fact, and chat is slower at a till).
+
+## Metrics the prototype must make visible
+
+- **Main:** declined purchases that succeed within 10 minutes (per purchase).
+- **Inputs:** knew why · opened the push · fix done · time to fix (under 30 seconds).
+- **Bank:** support contacts, purchases given up. **Visa:** card still used in the next 30 days.
+- **AI quality:** helpful rate, wrong numbers (zero), handovers.
+- **Guardrails:** overdraft use, complaints, fraud, results by group.
+
+Early signal in week one: push opened within 60 seconds, and fix completed. The demo panel's Events tab logs the events behind these (build spec 7b).
 
 ## Feel
 

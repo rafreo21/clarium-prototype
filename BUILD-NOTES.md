@@ -23,16 +23,39 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | 15 | E1 and E3 | E1 "Try again" succeeds the second time. E3 offline is a banner only; the fix still goes through. |
 | 16 | S3 / E4 "Try again" | Goes back to the lock screen with the line "Try your card at the till again." |
 | 17 | Talk to us on lock and SMS screens | Lock screen: tapping the push is the route in. SMS screen: the phone number is in the message. Every in-app screen has Talk to us. |
-| 18 | Demo panel | Tabs: Scenarios / Errors / Backup. Keys 1–9 and 0 only work while the panel is open, and are ignored while typing. |
+| 18 | Demo panel | Tabs: Scenarios / Errors / Events / Backup (Events added by decision 23). Keys 1–9 and 0 only work while the panel is open, and are ignored while typing. |
 | 19 | Modal | Not used. |
 | 20 | Logic trace (new, step 4) | With the demo panel open, each assistant reply shows a card beside the phone: Intent, Context, Guidance, Action, Escalation, Checks. Read straight from the chat rules and `data.js`. Hidden when the panel is closed. Added to build spec section 7 and the done checklist. |
 | 21 | "Was this helpful?" (new, step 3) | Under every assistant reply: "Was this helpful? Yes · No" as small text buttons, no emoji. After a tap: "Thanks, that helps us improve." The logic trace adds "Feedback: yes" or "Feedback: no". Added to build spec sections 6, 7 and 9, and the script. |
 | 22 | C6 after-freeze line (docs sync) | Already done under decision 4: "Your card is frozen. Our fraud team has the details and will contact you within 2 hours. A new card is on its way. If you need us now, call 0800 000 000." |
+| 23 | Events tab (new, step 4) | Build spec section 7b. Live log in the demo panel, each event with seconds since the decline: decline_shown, push_opened, fix_tapped (move / unfreeze / activate / overdraft / pay_another_way), faceid_ok / faceid_fail, fix_done / fix_failed, retry_success (simulated, on Done), time_to_fix (on Done), chat_opened, intent (name), helpful_yes / helpful_no, handover_started, overdraft_viewed / overdraft_used, card_frozen, undo. Top of the tab: "Time to fix: Xs" and "Fixed: yes/no". Reset (0) clears it. Shows how the main metric (declined purchases that succeed within 10 minutes) and the week-one signal (push opened within 60 seconds, fix completed) would be measured. Event log in `src/events.js`, tested by `npm run test:events`. |
+| 24 | Docs replaced (26 Nov, late) | CLAUDE.md, PROMPTS.md and all three docs replaced with the user's updated kit. Build spec now has 7b (events) and 9d (decisions). Where the new docs state a rule instead of a written-out line, the app derives the line from the script's own wording: the not-eligible scenario 2 lines (overdraft clause dropped), C3 not-eligible, and "Available in Current: €43.20" (build spec 2b). The script's C3 now carries a note for the builder inside its brackets ("this sentence and the Overdraft details button only appear if she's eligible"); the app shows C3 without that note. `npm run check:copy` checks the 49 word-for-word lines and the 7 derived ones. |
+
+### Build spec 9d checked against the build (26 Nov)
+
+| 9d item | Status |
+| --- | --- |
+| Font: Inter, bundled, system fallback | Built (step 1) |
+| Chat matching: buttons act directly, typed text whole words | Matches decisions 8–9; built in step 3 |
+| Scenario 2 chat keeps Ask a question | Copy in `copy.js` (chatCredit); built in steps 3–4 |
+| Face ID → PIN, 3 wrong → E2, PIN 1234 in panel | Matches decision 3; built in step 5 |
+| Stepper €5, €25–€620, "€X moved" follows amount | Matches decision 14; `copy.js` done line takes the amount; built in step 2 |
+| Undo line and return to decline | Copy in `copy.js`; built in step 2 |
+| Use your overdraft: Confirm → Face ID → Done | Copy in `copy.js`; built in step 4 |
+| E1 retry succeeds; E3 banner only | Matches decision 15; built in step 5 |
+| S3/E4 Try again → lock screen line | Copy in `copy.js`; built in step 5 |
+| Alert offer asked once | Matches decision 5; built in step 2 |
+| Demo panel tabs, eligible switch, keys | Matches decisions 18 and 23; built in step 4 |
+| Logic trace (7), Events log (7b) | Event log built and tested; tab and trace built in step 4 |
+| No Modal | Not used |
+| Repo: private GitHub repo, .claude/skills/ gitignored | Gitignore done. **Not pushed yet**: this session can't see the repo. The project is on the Mac at Documents/clarium-prototype. |
 
 ### Small calls made while writing these up (calmest, simplest option)
 
-- Not-eligible versions of the credit-only lines are the user's lines with the overdraft parts removed, word for word otherwise. They're written out in the script so nothing is improvised at runtime.
+- Not-eligible versions of the credit-only lines are the user's lines with the overdraft parts removed, word for word otherwise. They're written out in `copy.js` (the script now gives them as a rule), so nothing is improvised at runtime.
 - When `eligible` is false in scenario 2, the decline screen line "You don't have to use credit." is also dropped (there's no credit on screen to refer to).
+- Events: `decline_shown` (second 0) is when the alert appears. A wrong PIN logs `faceid_fail` with type `pin`. `fix_done` sets Fixed to yes; `time_to_fix` is logged with `retry_success` when the Done screen shows (7b). After `undo`, Fixed goes back to no. Switching scenario also clears the log, not only Reset (0), since each scenario has its own decline. `handover_started` carries where it came from (`talk_to_us` or `person`).
+- Details agreed earlier that the new docs no longer spell out, kept here as the record: thinking lines (balance before C1, C12, C13; pending as a second line before C1; none before C6, C7); scenario 3 sends its message automatically, scenario 5 sends two unclear messages; SMS link opens the decline screen; Pay another way (button) shows C5 and the alert offer; overdraft Done has no Undo; C9 topic: "rate" → mortgages.
 - Overdraft Done screen has no Undo (Undo is defined only for a move from Savings). To confirm.
 - The overdraft amount on its Confirm screen is fixed at €25 (no stepper), so the cost shown matches the example figure.
 
@@ -47,7 +70,7 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - `src/format.js`: €30 / €48.20 style, plus French "18,20 €" for C10.
 - Phone frame 390 × 844 on a grey page, status bar showing 11:42 from `payment.time`, placeholder lock screen. The frame keeps its design size and only scales down when the window is shorter than the phone (checked: 1280 × 720 window shows the whole phone at about 80%), so nothing is cut off on a laptop screen-share.
 - Inter is bundled with `@fontsource/inter` (no web font requests). Body text 17px.
-- `npm run check:copy`: renders all 54 copy lines with the data and confirms each appears word for word in the script. Result: 56/56 (incl. the "Was this helpful?" lines added later), numbers add up.
+- `npm run check:copy`: renders all 54 copy lines with the data and confirms each appears word for word in the script. Result after the 26 Nov doc update: 49/49 word for word, 7/7 derived lines use only doc wording, numbers add up.
 
 **Checked in Chromium:** frame measures exactly 390 × 844, Inter loaded, body 17px, zero requests to anything but localhost, no console errors.
 
@@ -63,7 +86,8 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - [ ] "Talk to us" is reachable from every screen.
 - [ ] Assistant off still lets Ama fix it with buttons.
 - [ ] Readable over Teams at 100% zoom; demo panel hidden by default (D key).
-- [ ] Logic trace shows for every assistant reply when the panel is open, matches what the rules did, and is hidden when the panel is closed.
-- [ ] "Was this helpful? Yes · No" sits under every assistant reply; a tap shows "Thanks, that helps us improve." and adds "Feedback: yes" or "Feedback: no" to the logic trace.
+- [ ] The Events tab logs every event in section 7b, with seconds since the decline, and shows time to fix. (Event log tested: `npm run test:events`, 11/11. The tab itself comes in step 4.)
+- [ ] Every assistant reply has "Was this helpful? Yes · No", and the tap shows in the logic trace. (Copy in place; buttons come in step 3, trace line in step 4.)
+- [ ] With the demo panel open, every assistant reply shows its logic trace (intent, context, guidance, action, escalation, checks).
 - [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
 - [ ] Runs offline from localhost.

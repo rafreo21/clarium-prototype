@@ -52,14 +52,14 @@ Step 3. Build the chat as a bottom sheet over the decline screen (screen 8), ope
 
 Start with the opening line and its three buttons. Quick-reply buttons are always visible; typing is optional.
 
-Implement the 12 intents from build spec section 6 exactly, in that order, first match wins, on lower-cased input. Each intent shows its reply (C1 to C12 from the conversation script) and does its "Then" action. C12 fires on the second unclear message in a row.
+Implement the 12 intents from build spec section 6 exactly, in that order, first match wins, on lower-cased input. Each intent shows its reply (C1 to C12 from the conversation script) and does its "Then" action. C12 fires on the second unclear message in a row. Under every assistant reply add "Was this helpful? Yes · No" (text buttons).
 
 Build the handover screen (9), the card frozen screen (10) and Settings > Assistant (11).
 
 Test every intent by typing a trigger word, and list the results in BUILD-NOTES.md. Confirm the assistant never shows a number that isn't in data.js.
 ```
 
-## Prompt 4: demo panel, scenarios and logic trace
+## Prompt 4: demo panel and scenarios
 
 ```
 Step 4. Build the demo panel on the right, hidden by default and toggled with the D key.
@@ -70,9 +70,11 @@ Scenario 2 (credit only): savings = 0. Pay another way comes first, the overdraf
 
 Scenario 9 starts on the SMS screen (7) with copy S2.
 
-Also build the logic trace from build spec section 7: when the panel is open, each assistant reply shows a card beside the phone with Intent, Context, Guidance, Action, Escalation and Checks, read straight from the chat rules and data.js. For fraud it says "Escalation: fraud → person, AI skipped". For the second unclear message: "Escalation: unsure twice → offer a person". Hidden when the panel is closed.
+Also build the logic trace from build spec section 7: when the panel is open, each assistant reply shows a card beside the phone with Intent, Context, Guidance, Action, Escalation and Checks, read straight from the chat rules and data. For fraud it says "Escalation: fraud → person, AI skipped". Hidden when the panel is closed.
 
-Test all 10 scenarios and the trace, and write the results in BUILD-NOTES.md.
+Also add an Events tab to the panel that logs every event in build spec section 7b live, with seconds since the decline, and shows time to fix at the top.
+
+Test all 10 scenarios, the trace and the events log, and write the results in BUILD-NOTES.md.
 ```
 
 ## Prompt 5: errors

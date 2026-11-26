@@ -64,7 +64,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **S3. Reason not stated (never guess)**
 
-> We can't see the exact reason for this one yet. You can try again, pay another way, or talk to us.
+> We can't see the exact reason for this one yet. You can try again, pay another way, or talk to us. (Try again shows: "Try your card at the till again.")
 
 **Other decline reasons (same pattern: reason, then the fix in one tap)**
 
@@ -100,23 +100,28 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 - **Body:** €18.20 available. You need €24.40 more.
 - **Buttons, in this order:** Pay another way · Use your overdraft (example cost: about €0.40 if repaid in 30 days; only shown if she's eligible) · Talk to us
-- **Line under them:** You don't have to use credit. (Only shown if she's eligible, since there's no credit on screen otherwise.)
+- **Line under them:** You don't have to use credit.
+
+**Chat lines when there are no savings (scenario 2).** The assistant still helps here, because guiding a costly choice is where AI adds value. If she isn't eligible, drop every overdraft mention and button.
+
+- **C1:** You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. You can pay another way, or use your overdraft, which has a cost. *Buttons: Pay another way · Overdraft details · Talk to a person*
+- **C2:** There's no money in Savings to move. You can pay another way, or use your overdraft. The cost is shown first. *Buttons: Pay another way · Overdraft details*
+- **C3:** Paying another way costs nothing from us. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure). You don't have to use credit. *Buttons: Pay another way · Overdraft details*
+- **C4:** I can't approve a payment when there isn't enough money in the account. You can pay another way, or use your overdraft. The cost is shown first. *Buttons: Pay another way · Overdraft details*
+- **C8:** I'm sorry, that's a stressful moment at a till. You can pay another way, or I can connect you to someone right now. *Buttons: Pay another way · Talk to a person*
+- **C12:** same text. *Buttons: Talk to a person · Pay another way*
+- **C10:** Il n'y a pas assez d'argent sur votre compte courant (18,20 € disponibles). Vous pouvez payer autrement, ou parler à quelqu'un.
+- **Overdraft used, Done screen:** €25 from your overdraft. You can try your card again now.
 
 ## Chat replies
+
+*Under every assistant reply:* "Was this helpful? Yes · No". *After a tap:* "Thanks, that helps us improve." *This is the "was this helpful?" loop from ColdTrace: in production, the misses are reviewed weekly.*
 
 **Opening line (when Ama taps Ask a question)**
 
 > Hi Ama, I'm Clarium Assistant (AI). I can explain what happened and help you fix it. What would you like to know?
 
 *Buttons: Why was it declined? · Will it cost me? · Talk to a person*
-
-**Under every assistant reply**
-
-> Was this helpful? Yes · No
-
-*Small text buttons, no emoji. After a tap, in their place:*
-
-> Thanks, that helps us improve.
 
 **C1. Why ("Why? I have money!")**
 
@@ -132,13 +137,9 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **C3. Cost ("will this cost me?")**
 
-> Moving money from Savings is free. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure: the real app shows Ama's own rate). Paying another way costs nothing from us.
+> Moving money from Savings is free. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure: the real app shows Ama's own rate; this sentence and the Overdraft details button only appear if she's eligible). Paying another way costs nothing from us.
 
 *Buttons: Move €25 (free) · Pay another way · Overdraft details*
-
-*If not eligible:* Moving money from Savings is free. Paying another way costs nothing from us.
-
-*Buttons: Move €25 (free) · Pay another way*
 
 **C4. Override ("just let it through")**
 
@@ -176,17 +177,11 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 > I can only help with this payment right now. For [mortgages / loans / investments], that page in the app has what you need.
 
-*The topic matches what she asked about: "mortgage" → mortgages, "loan" → loans, "investment" → investments, "rate" → mortgages.*
-
 **C10. Another language (French example)**
 
 > Il n'y a pas assez d'argent sur votre compte courant (18,20 € disponibles). Je peux déplacer 25 € depuis votre épargne, gratuitement. Ou vous pouvez parler à quelqu'un.
 
-**C10b. Any other language (Spanish, Portuguese, non-Latin input)**
-
-> Sorry, I can only reply in English or French right now. Would you like to talk to someone?
-
-*Buttons: Talk to a person · Move €25 (in scenario 2: Talk to a person · Pay another way)*
+*Only French gets a French reply. Spanish, Portuguese or non-Latin input gets:* "Sorry, I can only reply in English or French right now. Would you like to talk to someone?" *Buttons: Talk to a person · Move €25*
 
 **C11. Unclear (first time)**
 
@@ -206,56 +201,6 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 *Buttons: Move money · Talk to a person*
 
-## Credit-only chat replies (scenario 2: no savings)
-
-Use these instead of the Savings lines. **If `overdraft.eligible` is false, use the "Not eligible" line and buttons**, which drop every overdraft mention.
-
-**C1 (credit only)**
-
-> You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. You can pay another way, or use your overdraft, which has a cost.
-
-*Buttons: Pay another way · Overdraft details · Talk to a person*
-
-*Not eligible:* You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. You can pay another way. *Buttons: Pay another way · Talk to a person*
-
-**C2 (credit only)**
-
-> There's no money in Savings to move. You can pay another way, or use your overdraft. The cost is shown first.
-
-*Buttons: Pay another way · Overdraft details*
-
-*Not eligible:* There's no money in Savings to move. You can pay another way. *Buttons: Pay another way*
-
-**C3 (credit only)**
-
-> Paying another way costs nothing from us. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure). You don't have to use credit.
-
-*Buttons: Pay another way · Overdraft details*
-
-*Not eligible:* Paying another way costs nothing from us. *Buttons: Pay another way*
-
-**C4 (credit only)**
-
-> I can't approve a payment when there isn't enough money in the account. You can pay another way, or use your overdraft. The cost is shown first.
-
-*Buttons: Pay another way · Overdraft details*
-
-*Not eligible:* I can't approve a payment when there isn't enough money in the account. You can pay another way. *Buttons: Pay another way*
-
-**C8 (credit only)**
-
-> I'm sorry, that's a stressful moment at a till. You can pay another way, or I can connect you to someone right now.
-
-*Buttons: Pay another way · Talk to a person*
-
-**C10 (credit only, French)**
-
-> Il n'y a pas assez d'argent sur votre compte courant (18,20 € disponibles). Vous pouvez payer autrement, ou parler à quelqu'un.
-
-**C12 (credit only)**
-
-> Same text as C12. *Buttons: Talk to a person · Pay another way*
-
 **Which channel does what** (each channel has one job)
 
 - **SMS:** the alert, the reason, a secure link and a number to call. No chat.
@@ -266,18 +211,15 @@ Use these instead of the Savings lines. **If `overdraft.eligible` is false, use 
 
 - **Confirm:** Move €25 from Savings to Current? Free. Instant. You need €24.40.
 - **Done:** €25 moved. You can try your card again now.
-- **Available line:** Available in Current: €43.20
-- **Undo:** Undo this move (available for 10 minutes)
-- **After Undo:** Move undone. €25 is back in Savings.
-- **Done (overdraft, scenario 2):** €25 from your overdraft. You can try your card again now.
-- **After the win:** Want a heads-up when your balance gets low? Yes · Not now (asked once in total; shares one flag with the offer after C5)
+- **Undo:** Undo this move (available for 10 minutes). After undo: "Move undone. €25 is back in Savings." Back to the decline screen.
+- **After the win:** Want a heads-up when your balance gets low? Yes · Not now
 
 ## Errors
 
 - **E1. Transfer fails:** The transfer didn't go through, and no money moved. Try again, pay another way, or talk to us.
 - **E2. Face ID fails 3 times:** For your security, we've paused this. Please talk to us to continue.
 - **E3. No signal:** You're offline. Your fix will still work when you're back online.
-- **E4. Reason not stated:** use S3. Never guess. After "Try again", on the lock screen: Try your card at the till again.
+- **E4. Reason not stated:** use S3. Never guess.
 - **E5. Data can't load:** use C13. The move-money button still works.
 
 ## Handover screen (what Ama sees)
