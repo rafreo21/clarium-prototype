@@ -2,7 +2,9 @@
 # into self-contained animated SVGs, a PNG fallback of each end state, and
 # frames/index.html.
 #
-# Each SVG: viewBox 0 0 390 844, captures embedded as base64 PNG, CSS keyframes
+# Each SVG: viewBox 0 0 390 844, captures embedded as base64 WebP at about
+# 560px wide (so each SVG stays under 120 KB: the deck allows 240 KB a slide,
+# and slide 8 holds three frames), CSS keyframes
 # inside the SVG, rounded screen corners (radius 40), no device frame, no
 # external fonts, images or scripts. Each change takes 300 ms or less, the end
 # state holds at least 1.5 s, the loop is 4 to 6 s, calm (no bounce). With
@@ -21,7 +23,9 @@ CHANGE = 300       # ms per change
 START_PAUSE = 400  # ms before anything moves (layers declare their own times)
 HOLD = 1500        # ms the end state holds, at least
 END_FADE = 300     # ms to return to the start state before the loop restarts
-LIMIT = 1_000_000  # bytes per SVG
+LIMIT = 120_000    # bytes per SVG
+EMBED_W = 560      # px width of the embedded screenshots (full phone width)
+QUALITIES = (82, 76, 70, 64, 58, 52, 46)
 
 FRAMES = [
     ('04-moment', '4 The moment', 'Lock screen, the push slides in (S1)'),
@@ -42,11 +46,13 @@ FRAMES = [
 BACKUP = []  # all 14 are made from the prototype now
 
 
-def encode(img, colors):
-    """PNG, quantised to `colors` (keeps text crisp, keeps the file small)."""
-    q = img.convert('RGB').quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+def encode(img, quality):
+    """WebP at about 560px for the full phone width (crops scaled the same)."""
+    k = EMBED_W / (390 * SCALE)
+    w, h = img.size
+    small = img.convert('RGB').resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
     buf = io.BytesIO()
-    q.save(buf, 'PNG', optimize=True)
+    small.save(buf, 'WEBP', quality=quality, method=6)
     return buf.getvalue()
 
 
@@ -83,7 +89,7 @@ def opacity_track(layer, total):
     return pts, end_visible
 
 
-def svg_for(name, spec, frame_dir, colors):
+def svg_for(name, spec, frame_dir, quality):
     layers = spec['layers']
     last = 0
     for l in layers:
@@ -103,7 +109,7 @@ def svg_for(name, spec, frame_dir, colors):
     end_state = None
     for i, l in enumerate(layers):
         img, (x, y, w, h) = layer_image(frame_dir, l)
-        data = base64.b64encode(encode(img, colors)).decode('ascii')
+        data = base64.b64encode(encode(img, quality)).decode('ascii')
         track = opacity_track(l, total)
         cls = f'l l{i}'
         if track:
@@ -118,7 +124,7 @@ def svg_for(name, spec, frame_dir, colors):
             css.append(f'@media (prefers-reduced-motion: reduce){{.l{i}{{animation:none;opacity:{end_visible};transform:none;}}}}')
         body.append(
             f'<image class="{cls}" x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" '
-            f'preserveAspectRatio="none" href="data:image/png;base64,{data}"/>'
+            f'preserveAspectRatio="none" href="data:image/webp;base64,{data}"/>'
         )
     for j, tap in enumerate(taps):
         t0 = tap['at']
@@ -174,7 +180,7 @@ def main():
             print(f'missing capture: {name}', file=sys.stderr)
             sys.exit(1)
         spec = json.load(open(spec_path))
-        for colors in (256, 192, 128):
+        for colors in QUALITIES:  # WebP quality, highest that fits
             svg, total = svg_for(name, spec, frame_dir, colors)
             if len(svg.encode()) < LIMIT:
                 break
@@ -183,7 +189,7 @@ def main():
         open(os.path.join(OUT, f'{name}.svg'), 'w').write(svg)
         end_state_png(spec, frame_dir).save(os.path.join(PNG_OUT, f'{name}.png'), optimize=True)
         report.append((name, size, total, colors))
-        print(f'{name}.svg  {size/1024:.0f} KB  loop {total/1000:.1f} s  {colors} colours')
+        print(f'{name}.svg  {size/1024:.0f} KB  loop {total/1000:.1f} s  WebP q{colors}')
     write_index()
     return report
 
@@ -221,7 +227,7 @@ figcaption span {{ color:var(--body); }}
 <body>
 <h1>Clarium deck frames (build spec 9e)</h1>
 <p>14 phone slots, all made from the running prototype (the 6 backup frames from the F and G screens).
-Each SVG loops; with reduced motion it shows its end state.</p>
+Each SVG loops (screenshots embedded as WebP, under 120 KB each); with reduced motion it shows its end state.</p>
 <div class="grid">{''.join(cards)}</div>
 </body></html>
 '''

@@ -1,0 +1,300 @@
+/* Our tuning of the transitions.dev snippets (src/transitions.css), through
+   their own variables, plus the glue that fits them to Clarium's layout.
+   Rules (build spec 2b): calm, nothing over about 300ms, no bounce on money,
+   one thing moves at a time, reduced motion becomes a simple fade. */
+
+:root {
+  /* Page side-by-side: as shipped (250ms, 8px, blur 3px). */
+  --page-slide-dur: 250ms;
+  --page-fade-dur: 250ms;
+
+  /* Toast (the push, the Face ID card): a little quicker in. */
+  --toast-open: 300ms;
+  --toast-close: 200ms;
+
+  /* Texts reveal: the reason first, the numbers 120ms later. */
+  --stagger-dur: 300ms;
+  --stagger-stagger: 120ms;
+
+  /* Skeleton (E5): one pulse while "loading" (SKELETON_MS is 800), quick reveal. */
+  --pulse-dur: 800ms;
+  --reveal-dur: 300ms;
+
+  /* Number pop-in (stepper): no bounce on money, no overshoot, no lift. */
+  --digit-dur: 300ms;
+  --digit-exit-dur: 150ms;
+  --digit-enter-delay: 0ms;
+  --digit-lift: 0em;
+  --digit-peak: 1;
+  --digit-start-scale: 0.9;
+
+  /* Number subtle change (Available in Current on Done). */
+  --subtle-dur: 300ms;
+
+  /* Success check: calm, 300ms, no bob overshoot, small rotate. */
+  --check-opacity-dur: 300ms;
+  --check-rotate-dur: 300ms;
+  --check-rotate-from: 20deg;
+  --check-bob-dur: 300ms;
+  --check-y-amount: 8px;
+  --check-blur-dur: 300ms;
+  --check-blur-from: 4px;
+  --check-path-dur: 300ms;
+  --check-path-delay: 60ms;
+  --check-ease-bob: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Panel reveal (chat sheet). */
+  --panel-open-dur: 300ms;
+  --panel-close-dur: 250ms;
+  --panel-translate-y: 120px;
+
+  /* Thinking states: our colours (base passes 4.5:1 on the background). */
+  --think-base: #5b5b61;
+  --think-highlight: #1c1c1e;
+  --think-shimmer: 1600ms;
+
+  /* Streaming text: quick, so the reply is readable at once. */
+  --stream-gap: 25ms;
+  --stream-fade: 250ms;
+
+  /* Icon swap (card → lock). */
+  --icon-swap-start-scale: 0.6;
+
+  /* Banner stacking (E3): a short rise. */
+  --stack-open: 300ms;
+  --stack-rise: 16px;
+
+  /* Toggle: no double bounce; travel fits our 52 x 32 switch. */
+  --toggle-dur: 250ms;
+  --toggle-ov1: 0px;
+  --toggle-ov2: 0px;
+  --toggle-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --toggle-travel: 20px;
+  --toggle-track: 200ms;
+
+  /* Tabs sliding (demo panel): our colours. */
+  --tabs-bar-bg: #f0efeb;
+  --tabs-pill-bg: #ffffff;
+  --tabs-text-muted: #1c1c1e;
+  --tabs-text-active: #1c1c1e;
+}
+
+/* ---------- Glue: page slide ---------- */
+
+.screen {
+  padding-top: 0; /* each page holds the status-bar room itself */
+}
+
+.page-stage {
+  flex: 1;
+  min-height: 0;
+}
+
+.page-stage .page {
+  display: flex;
+  flex-direction: column;
+  padding-top: 54px;
+}
+
+/* ---------- Glue: Face ID as an overlay ---------- */
+
+.faceid {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(28, 28, 30, 0.72);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: clarium-fade 200ms ease both;
+}
+
+.faceid-hud {
+  width: 208px;
+  padding: 24px 16px;
+  border-radius: 28px;
+  background: #1c1c1e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.faceid-glyph {
+  background: transparent;
+}
+
+/* Success check: the length of our tick path, rounded up. */
+.t-success-check svg path {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+}
+
+.done-check .t-success-check,
+.faceid-glyph.is-ok .t-success-check {
+  color: inherit;
+}
+
+/* ---------- Glue: chat sheet ---------- */
+
+.sheet-backdrop {
+  opacity: 0;
+  transition: opacity var(--panel-close-dur) var(--panel-ease);
+}
+
+.sheet-layer[data-open='true'] .sheet-backdrop {
+  opacity: 1;
+  transition-duration: var(--panel-open-dur);
+}
+
+.bubble .t-stream {
+  margin: 0;
+}
+
+.chat-thinking .t-think {
+  display: block;
+  text-align: left;
+}
+
+.unfold {
+  align-self: flex-start;
+  min-width: 70%;
+}
+
+.unfold .chat-card {
+  width: 100%;
+}
+
+/* ---------- Glue: E5 skeleton reveal ---------- */
+
+.skel-stage {
+  flex: 1;
+  min-height: 0;
+}
+
+.skel-stage .t-skel-skeleton,
+.skel-stage .t-skel-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.skel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- Glue: offline banner (banner stacking) ---------- */
+
+.offline-stack {
+  position: absolute;
+  top: 58px;
+  left: 12px;
+  right: 12px;
+  z-index: 20;
+}
+
+.offline-stack .offline-banner {
+  position: relative;
+  inset: auto;
+  width: 100%;
+}
+
+/* ---------- Glue: toggle ---------- */
+
+.switch-thumb::after {
+  display: none;
+}
+
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* ---------- Glue: demo panel tabs ---------- */
+
+.panel-tabs.t-tabs {
+  display: flex;
+  border-radius: 12px;
+  background: var(--tabs-bar-bg);
+}
+
+.panel-tab.t-tab {
+  height: auto;
+  min-height: 40px;
+  border-radius: 9px;
+}
+
+.panel-tab[aria-selected='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.panel-tabs .t-tabs-pill {
+  top: 3px;
+  height: calc(100% - 6px);
+  border-radius: 9px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------- Glue: PIN shake ---------- */
+
+.pin .t-input-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+@keyframes clarium-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Reduced motion: every transition becomes a simple fade ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .t-page-slide .t-page,
+  .t-toast,
+  .t-panel-slide,
+  .t-stagger-line,
+  .t-icon-swap .t-icon,
+  .t-text-swap {
+    transition: opacity 200ms ease !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .t-skel-skeleton,
+  .t-skel-content,
+  .t-acc-panel-inner,
+  .t-stack-banner {
+    transition: opacity 200ms ease !important;
+    filter: none !important;
+  }
+  .t-success-check[data-state='in'] {
+    animation: clarium-fade 200ms ease both !important;
+  }
+  .t-think-text::before {
+    display: none !important;
+  }
+}
+
+/* Face ID overlay: its Talk to us sits under the scan card, not over the
+   screen's own link underneath. */
+.faceid {
+  flex-direction: column;
+  gap: 24px;
+}
+
+.faceid .faceid-talk {
+  position: static;
+  width: auto;
+}

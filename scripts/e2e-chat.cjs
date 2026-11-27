@@ -24,7 +24,9 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
 
   const phone = () => p.locator('.phone');
-  const has = async (s) => (await phone().innerText()).replace(/\s+/g, ' ').includes(s);
+  // Wait for any page slide to finish (the outgoing snapshot is gone).
+  const settle = () => p.locator('.page[aria-hidden]').waitFor({ state: 'detached', timeout: 3000 });
+  const has = async (s) => (await settle(), await phone().innerText()).replace(/\s+/g, ' ').includes(s);
   const shot = (n) => phone().screenshot({ path: `${out}/${n}.png` });
   const events = () => p.evaluate(() => window.__clariumEvents.entries().map((e) => e.name + (e.detail ? ':' + e.detail : '')));
   const lastAi = () => p.locator('.bubble-ai').last();
@@ -179,7 +181,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
 
   // ---- Escape closes the sheet ----
   await freshChat();
-  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  await p.waitForTimeout(400); // the sheet slides down first
   check('Escape closes the chat', (await p.getByRole('dialog').count()) === 0);
 
   // ---- Settings > Assistant ----
@@ -199,7 +202,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('Assistant off: no "Ask a question", no AI line', !(await has('Ask a question')) && !(await has('Clarium Assistant (AI) can help')));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
-  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   check('Assistant off: the fix still works with buttons', await has('€25 moved. You can try your card again now.'));
 
   // ---- Regression (27 Nov): after a move, nothing leads back to the decline screen ----
@@ -207,12 +210,12 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
-  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   await p.getByRole('button', { name: 'Talk to us' }).click();
   check('After a move, handover offers no second move', !(await has('Move €25 from Savings (free)')));
   await p.getByRole('button', { name: 'Pay another way' }).click();
   await p.getByRole('button', { name: 'Back' }).click();
-  check('Done → Talk to us → Pay another way → Back returns to Talk to us, not the decline', (await p.locator('h1').innerText()) === 'Talk to us');
+  check('Done → Talk to us → Pay another way → Back returns to Talk to us, not the decline', (await (await settle(), p.locator('h1').innerText())) === 'Talk to us');
   await p.getByRole('button', { name: 'Back' }).click();
   check('…and Back again returns to Done', await has('€25 moved. You can try your card again now.') && !(await has('Not enough money in Current')));
   await p.getByRole('button', { name: /Undo this move/ }).click();

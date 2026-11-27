@@ -57,7 +57,7 @@ export const decline = {
     `${eur(d.current.available)} available. ${eur(pend(d).amount)} is held for a pending ${pend(d).merchant} payment. You need ${eur(d.needed)} more for this ${eur(pay(d).amount)} payment.`,
   primary: (d) => `Move ${eur(move(d))} from Savings (free)`,
   payOther: 'Pay another way',
-  payOtherCost: 'No cost from us',
+  payOtherWithCost: 'Pay another way (no cost from us)', // the button on every decline screen
   ask: 'Ask a question',
   talk: 'Talk to us',
   aiLine: 'Clarium Assistant (AI) can help. You can turn it off in Settings.',
@@ -175,6 +175,9 @@ export const confirm = {
   freeInstant: 'Free. Instant.',
   need: (d) => `You need ${eur(d.needed)}.`,
   button: 'Confirm with Face ID',
+  // The button after Face ID (text states swap, build spec 2b).
+  moving: 'Moving…',
+  moved: (amount) => `${eur(amount)} moved`,
 };
 
 export const done = {

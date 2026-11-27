@@ -1,4 +1,5 @@
 import AppScreen from '../components/AppScreen.jsx';
+import { SwitchTrack } from '../components/Motion.jsx';
 import { decline, settings, ui } from '../copy.js';
 
 // Screen 11: Settings > Assistant. Turn the AI on or off, choose App or SMS
@@ -27,7 +28,7 @@ export default function SettingsScreen({ assistantOn, alerts, onAssistant, onAle
           className="switch"
           onClick={() => onAssistant(!assistantOn)}
         >
-          <span className="switch-thumb" aria-hidden="true" />
+          <SwitchTrack on={assistantOn} />
           <span className="switch-text">{assistantOn ? settings.on : settings.off}</span>
         </button>
       </div>

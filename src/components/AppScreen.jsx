@@ -1,12 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { BackIcon, SettingsIcon } from './Icons.jsx';
+import { useOpened } from './Motion.jsx';
 import { ui } from '../copy.js';
 
 // One in-app screen: word mark header, optional Back, a heading that takes
 // focus when the screen opens, then the screen's content. `footer` holds the
 // actions: pinned to the bottom, in thumb reach, above the home indicator.
-export default function AppScreen({ title, titleId, onBack, onSettings, children, footer, hero, variant, label, inert }) {
+export default function AppScreen({ title, titleId, onBack, onSettings, children, footer, hero, variant, reveal, label, inert }) {
   const headingRef = useRef(null);
+  // Texts reveal (18): with `reveal`, the title lands first, then the lines
+  // marked .t-stagger-line--2 (the numbers) a moment later.
+  const bodyRef = useRef(null);
+  const shown = useOpened(bodyRef);
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
@@ -30,10 +35,13 @@ export default function AppScreen({ title, titleId, onBack, onSettings, children
           <span className="icon-button-spacer" aria-hidden="true" />
         )}
       </header>
-      <div className={`app-body${variant ? ` app-body--${variant}` : ''}`}>
+      <div
+        ref={bodyRef}
+        className={`app-body${variant ? ` app-body--${variant}` : ''}${reveal ? ` t-stagger${shown ? ' is-shown' : ''}` : ''}`}
+      >
         {hero}
         {title && (
-          <h1 id={titleId} className={`title${variant ? ` title--${variant}` : ''}`} tabIndex={-1} ref={headingRef}>
+          <h1 id={titleId} className={`title${variant ? ` title--${variant}` : ''}${reveal ? ' t-stagger-line t-stagger-line--1' : ''}`} tabIndex={-1} ref={headingRef}>
             {title}
           </h1>
         )}

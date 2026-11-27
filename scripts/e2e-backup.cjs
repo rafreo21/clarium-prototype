@@ -22,7 +22,9 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
 
   const phone = () => p.locator('.phone');
-  const has = async (s) => (await phone().innerText()).replace(/\s+/g, ' ').includes(s);
+  // Wait for any page slide to finish (the outgoing snapshot is gone).
+  const settle = () => p.locator('.page[aria-hidden]').waitFor({ state: 'detached', timeout: 3000 });
+  const has = async (s) => (await settle(), await phone().innerText()).replace(/\s+/g, ' ').includes(s);
   const shot = (n) => phone().screenshot({ path: `${out}/${n}.png` });
   const events = () => p.evaluate(() => window.__clariumEvents.entries().map((e) => e.name + (e.detail ? ':' + e.detail : '')));
   const key = async (k) => { await p.locator('body').click({ position: { x: 5, y: 5 } }); await p.keyboard.press(k); await p.waitForTimeout(150); };
@@ -44,7 +46,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('F1 push: "We paused this €42.60 payment at Lidl to check it\'s you. Was this you?"', await has(C.backup.fraudAsk(d)));
   await shot('b-f1-push');
   await p.getByRole('button', { name: /Clarium notification/ }).click();
-  check('F1 screen: "Was this you?" heading, the line, Yes / No', (await p.locator('h1').innerText()) === 'Was this you?' && await has("We paused this €42.60 payment at Lidl to check it's you."));
+  check('F1 screen: "Was this you?" heading, the line, Yes / No', (await (await settle(), p.locator('h1').innerText())) === 'Was this you?' && await has("We paused this €42.60 payment at Lidl to check it's you."));
   const yn = await p.locator('.actions-row button').allInnerTexts();
   check('F1 Yes and No, neither pre-selected (same style)', yn.join(' / ') === 'Yes / No' && (await p.locator('.actions-row .btn-primary').count()) === 0, yn.join(' / '));
   check('F1 no detail on why it was paused', !(await has('because')) && !(await has('suspicious')) && !(await has('unusual')));
@@ -62,7 +64,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await key('f');
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   await p.getByRole('button', { name: 'No', exact: true }).click();
-  check('F3 No → "We\'ve frozen your card to protect you." + fraud team + new card', (await p.locator('h1').innerText()) === "We've frozen your card to protect you." && await has('Our fraud team has the details. Your new card is on its way.'));
+  check('F3 No → "We\'ve frozen your card to protect you." + fraud team + new card', (await (await settle(), p.locator('h1').innerText())) === "We've frozen your card to protect you." && await has('Our fraud team has the details. Your new card is on its way.'));
   check('F3 call number shown', await has('If you need us now, call 0800 000 000.'));
   check('F3 card_frozen logged', (await events()).includes('card_frozen'));
   reach.F3 = await talkVisible();
@@ -70,7 +72,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
 
   // ---- G: delegated recovery ----
   await key('g');
-  check('G1 "Next time you\'re short at a till, should we top up from Savings automatically?"', (await p.locator('h1').innerText()) === C.ruleParts.question);
+  check('G1 "Next time you\'re short at a till, should we top up from Savings automatically?"', (await (await settle(), p.locator('h1').innerText())) === C.ruleParts.question);
   const limits = await p.getByRole('radio').allInnerTexts();
   check('G1 limits €25 / €50 / €100', limits.join(' / ') === '€25 / €50 / €100', limits.join(' / '));
   check('G1 "You can change or turn this off any time." + the three limits', await has(C.ruleParts.note) && await has(C.backup.guardrails));
@@ -89,7 +91,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   reach.G2 = await talkVisible();
   await shot('b-g2-acted');
   await p.getByRole('button', { name: 'Change your rule' }).click();
-  check('G3 Settings › Automatic top-ups: switch On, limit €50', (await p.locator('h1').innerText()) === 'Automatic top-ups' && (await p.getByRole('switch', { name: 'Automatic top-ups' }).getAttribute('aria-checked')) === 'true' && await has('Limit €50'));
+  check('G3 Settings › Automatic top-ups: switch On, limit €50', (await (await settle(), p.locator('h1').innerText())) === 'Automatic top-ups' && (await p.getByRole('switch', { name: 'Automatic top-ups' }).getAttribute('aria-checked')) === 'true' && await has('Limit €50'));
   check('G3 every automatic move listed', await has('Sat 11:42 · Lidl €42.60 €25 from Savings'));
   check('G3 the three limits shown', await has(C.backup.guardrails));
   reach.G3 = await talkVisible();

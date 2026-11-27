@@ -1,5 +1,6 @@
 import AppScreen from '../components/AppScreen.jsx';
-import { CheckCircleIcon } from '../components/Icons.jsx';
+import { SubtleNumber, SuccessCheck } from '../components/Motion.jsx';
+import { eur } from '../format.js';
 import AlertOffer from '../components/AlertOffer.jsx';
 import ButtonWithNote from '../components/ButtonWithNote.jsx';
 import { decline, done } from '../copy.js';
@@ -13,7 +14,7 @@ const split = (line) => {
 // Success is the hero: a large tick, "€25 moved." large, the line under it,
 // then what's available now. Undo sits at the bottom, in thumb reach.
 // The bank can't finish the purchase: Ama tries her card again at the till.
-export default function DoneScreen({ amount, available, viaOverdraft, showOffer, onOffer, onUndo, onTalk }) {
+export default function DoneScreen({ amount, available, availableBefore, viaOverdraft, showOffer, onOffer, onUndo, onTalk }) {
   // "Undo this move (available for 10 minutes)": the label on the button, the
   // time limit as its caption, so the button stays on one line.
   const cut = done.undo.indexOf(' (');
@@ -26,7 +27,7 @@ export default function DoneScreen({ amount, available, viaOverdraft, showOffer,
       variant="hero"
       hero={
         <div className="done-check" aria-hidden="true">
-          <CheckCircleIcon size={88} />
+          <SuccessCheck size={88} />
         </div>
       }
       footer={
@@ -41,7 +42,13 @@ export default function DoneScreen({ amount, available, viaOverdraft, showOffer,
       }
     >
       <p className="hero-line">{line}</p>
-      {available != null && <p className="available-card">{done.available(available)}</p>}
+      {available != null && (
+        <p className="available-card">
+          {/* "Available in Current: €43.20": the figure changes from the balance at the decline (number subtle change) */}
+          {done.available(available).replace(eur(available), '')}
+          <SubtleNumber from={eur(availableBefore ?? available)} to={eur(available)} />
+        </p>
+      )}
       {showOffer && <AlertOffer variant="afterWin" onAnswer={onOffer} />}
     </AppScreen>
   );

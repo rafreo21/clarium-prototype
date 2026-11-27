@@ -9,6 +9,8 @@ import LockScreen from './screens/LockScreen.jsx';
 import DeclineScreen from './screens/DeclineScreen.jsx';
 import ConfirmScreen, { stepperRange } from './screens/ConfirmScreen.jsx';
 import OverdraftConfirmScreen from './screens/OverdraftConfirmScreen.jsx';
+import PageStage from './components/PageStage.jsx';
+import { cssMs, OfflineBanner } from './components/Motion.jsx';
 import FaceIdScreen from './screens/FaceIdScreen.jsx';
 import PinScreen from './screens/PinScreen.jsx';
 import DoneScreen from './screens/DoneScreen.jsx';
@@ -111,6 +113,9 @@ export default function Prototype({
   const [offerAsked, setOfferAsked] = useState(false);
   const [lowBalanceAlert, setLowBalanceAlert] = useState(false);
   const [backStack, setBackStack] = useState([]);
+  const [navBack, setNavBack] = useState(false); // the last screen change was a step back
+  const [scanning, setScanning] = useState(false); // Face ID overlay on the current screen
+  const [movePhase, setMovePhase] = useState(null); // Confirm button: null | 'moving' | 'moved'
   const [chatOpen, setChatOpen] = useState(false);
   const [faceIdFor, setFaceIdFor] = useState('move'); // 'move' | 'overdraft' | 'freeze'
   const [faceIdRun, setFaceIdRun] = useState(0); // remounts Face ID for each attempt
@@ -140,9 +145,12 @@ export default function Prototype({
     events.log('decline_shown', scenario.start === 'sms' ? 'sms' : 'push');
   }, [events, scenario.start]);
 
-  const go = (next, force = false) => {
+  const go = (next, force = false, back = false) => {
     // After money has moved (and isn't undone), only Undo leads back to the decline.
     if (next === 'decline' && moved && !force) next = 'done';
+    setNavBack(back);
+    setScanning(false);
+    setMovePhase(null);
     setScreen(next);
     const name = SHOWN[next];
     if (name) setShown((list) => (list[list.length - 1] === name ? list : [...list, name]));
@@ -154,7 +162,7 @@ export default function Prototype({
   const goBack = () => {
     const prev = backStack[backStack.length - 1] || 'decline';
     setBackStack((stack) => stack.slice(0, -1));
-    go(prev);
+    go(prev, false, true);
   };
 
   const openDecline = (via) => {
@@ -180,7 +188,8 @@ export default function Prototype({
   const scanFor = (what) => {
     setFaceIdFor(what);
     setFaceIdRun((n) => n + 1);
-    go('faceid');
+    setScanning(true);
+    setShown((list) => (list[list.length - 1] === SHOWN.faceid ? list : [...list, SHOWN.faceid]));
   };
 
   // Face ID (or the correct PIN) confirmed: do what it was for.
@@ -220,9 +229,26 @@ export default function Prototype({
     events.log('retry_success', 'simulated');
   };
 
+  // On Confirm, after Face ID the button says what's happening: "Moving…",
+  // then "€25 moved" (text states swap), then Done. Each step is short, so
+  // the fix is never held up. A failed transfer goes straight to E1.
   const faceIdOk = () => {
     events.log('faceid_ok');
-    verified();
+    if (screen !== 'confirm' && screen !== 'odconfirm') {
+      verified();
+      return;
+    }
+    setScanning(false);
+    setMovePhase('moving');
+    const step = cssMs('--text-swap-dur', 150) * 2 + 100;
+    setTimeout(() => {
+      if (transferFailsLeft > 0) {
+        verified();
+        return;
+      }
+      setMovePhase('moved');
+      setTimeout(verified, step + 100);
+    }, step);
   };
   const faceIdFail = () => {
     events.log('faceid_fail', 'face');
@@ -248,7 +274,7 @@ export default function Prototype({
     setData(moved.before);
     setNotice(doneCopy.afterUndo(moved.amount));
     setMoved(null);
-    go('decline', true);
+    go('decline', true, true);
   };
 
   const payOther = () => {
@@ -481,7 +507,8 @@ export default function Prototype({
           amount={amount}
           setAmount={setAmount}
           onConfirm={() => scanFor('move')}
-          onBack={() => go('decline')}
+          onBack={() => go('decline', false, true)}
+          phase={movePhase}
           onTalk={() => talk('confirm')}
           dataDown={dataDown}
         />
@@ -492,19 +519,9 @@ export default function Prototype({
         <OverdraftConfirmScreen
           data={data}
           onConfirm={() => scanFor('overdraft')}
-          onBack={() => go('decline')}
+          onBack={() => go('decline', false, true)}
+          phase={movePhase}
           onTalk={() => talk('odconfirm')}
-        />
-      );
-      break;
-    case 'faceid':
-      content = (
-        <FaceIdScreen
-          key={faceIdRun}
-          fail={faceIdFailsLeft > 0}
-          onSuccess={faceIdOk}
-          onFail={faceIdFail}
-          onTalk={() => talk(faceIdFor === 'freeze' ? 'decline' : faceIdFor === 'overdraft' ? 'odconfirm' : 'confirm')}
         />
       );
       break;
@@ -536,6 +553,7 @@ export default function Prototype({
         <DoneScreen
           amount={moved.amount}
           available={dataDown ? null : availableAfter(moved.before, moved.amount)}
+          availableBefore={moved.before.current.available}
           viaOverdraft={moved.via === 'overdraft'}
           showOffer={!offerAsked}
           onOffer={answerOffer}
@@ -581,7 +599,7 @@ export default function Prototype({
       content = null;
   }
 
-  const dark = ['lock', 'faceid', 'pin', 'fpush', 'glock', 'gnone'].includes(screen);
+  const dark = scanning || ['lock', 'pin', 'fpush', 'glock', 'gnone'].includes(screen);
   return (
     <div className="phone-slot" data-low-balance-alert={lowBalanceAlert ? 'on' : 'off'} data-screen={screen}>
       <PhoneFrame
@@ -589,14 +607,21 @@ export default function Prototype({
         darkStatus={dark}
         reserveWidth={reserveWidth}
         banner={
-          offline ? (
-            <p className="offline-banner" role="status">
-              {errorCopy.E3}
-            </p>
-          ) : null
+          offline ? <OfflineBanner text={errorCopy.E3} /> : null
         }
       >
-        {content}
+        <PageStage screenKey={screen} back={navBack} inert={scanning}>
+          {content}
+        </PageStage>
+        {scanning && (
+          <FaceIdScreen
+            key={faceIdRun}
+            fail={faceIdFailsLeft > 0}
+            onSuccess={faceIdOk}
+            onFail={faceIdFail}
+            onTalk={() => talk(screen)}
+          />
+        )}
       </PhoneFrame>
     </div>
   );

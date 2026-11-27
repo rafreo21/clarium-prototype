@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { decline, otherReasons, ui } from '../copy.js';
+import { cssMs } from '../components/Motion.jsx';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
 
@@ -10,7 +11,18 @@ export default function PinScreen({ pin, onOk, onWrong, onTalk }) {
   const [entry, setEntry] = useState('');
   const [wrong, setWrong] = useState(false);
   const ref = useRef(null);
+  const dotsRef = useRef(null);
   useEffect(() => ref.current?.focus(), []);
+
+  // Error state shake (12): the only shake in the app, on the PIN dots.
+  const shake = () => {
+    const el = dotsRef.current;
+    el.classList.remove('is-shaking');
+    void el.offsetWidth; // force reflow
+    el.classList.add('is-shaking');
+    const ms = cssMs('--shake-dur-a', 80) * 2 + cssMs('--shake-dur-b', 60) * 2;
+    setTimeout(() => el.classList.remove('is-shaking'), ms + 20);
+  };
 
   const press = (k) => {
     if (k === 'del') {
@@ -25,6 +37,7 @@ export default function PinScreen({ pin, onOk, onWrong, onTalk }) {
       else {
         setWrong(true);
         setEntry('');
+        shake();
         onWrong();
       }
     }
@@ -45,10 +58,17 @@ export default function PinScreen({ pin, onOk, onWrong, onTalk }) {
       <h1 id="pin-title" className="pin-title" tabIndex={-1} ref={ref}>
         {ui.enterPin}
       </h1>
-      <div className={`pin-dots${wrong ? ' is-error' : ''}`} role="status" aria-label={ui.pinEntered(entry.length)}>
+      <div className={`t-input-wrap${wrong ? ' is-error' : ''}`}>
+      <div
+        ref={dotsRef}
+        className={`pin-dots t-input${wrong ? ' is-error' : ''}`}
+        role="status"
+        aria-label={ui.pinEntered(entry.length)}
+      >
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className={`pin-dot${i < entry.length ? ' is-filled' : ''}`} aria-hidden="true" />
         ))}
+      </div>
       </div>
       <p className="pin-message" role="alert">
         {wrong ? otherReasons.wrongPin.line() : ''}

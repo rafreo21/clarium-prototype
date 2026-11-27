@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { SCENARIOS, DEMO_PIN } from '../scenarios.js';
 import { panel } from '../copy.js';
 
@@ -20,6 +20,28 @@ export default function DemoPanel({
   onDataDown,
   events,
 }) {
+  // Tabs sliding (16): the pill moves to the selected tab. First paint
+  // snaps it into place without a transition.
+  const tabsRef = useRef(null);
+  const pillRef = useRef(null);
+  const placed = useRef(false);
+  useLayoutEffect(() => {
+    const pill = pillRef.current;
+    const active = tabsRef.current.querySelector('[aria-selected="true"]');
+    if (!active) return;
+    const write = () => {
+      pill.style.transform = `translateX(${active.offsetLeft}px)`;
+      pill.style.width = `${active.offsetWidth}px`;
+    };
+    if (!placed.current) {
+      placed.current = true;
+      const prev = pill.style.transition;
+      pill.style.transition = 'none';
+      write();
+      void pill.offsetWidth;
+      pill.style.transition = prev;
+    } else write();
+  }, [tab]);
   return (
     <aside className="panel" aria-label={panel.title}>
       <header className="panel-header">
@@ -27,7 +49,8 @@ export default function DemoPanel({
         <p className="panel-hint">{panel.hint}</p>
       </header>
 
-      <div className="panel-tabs" role="tablist" aria-label={panel.title}>
+      <div className="panel-tabs t-tabs" role="tablist" aria-label={panel.title} ref={tabsRef}>
+        <span className="t-tabs-pill" aria-hidden="true" ref={pillRef} />
         {TABS.map((t) => (
           <button
             key={t}
@@ -36,7 +59,7 @@ export default function DemoPanel({
             id={`tab-${t}`}
             aria-selected={tab === t}
             aria-controls={`tabpanel-${t}`}
-            className="panel-tab"
+            className="panel-tab t-tab"
             onClick={() => onTab(t)}
           >
             {panel.tabs[t]}

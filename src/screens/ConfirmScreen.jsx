@@ -1,4 +1,5 @@
 import AppScreen from '../components/AppScreen.jsx';
+import { PopNumber, SwapText } from '../components/Motion.jsx';
 import { MinusIcon, PlusIcon } from '../components/Icons.jsx';
 import { confirm, decline, ui } from '../copy.js';
 import { eur } from '../format.js';
@@ -18,8 +19,9 @@ export function stepperRange(d, dataDown = false) {
 }
 
 // Screen 3: confirm the move, with the amount stepper.
-export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBack, onTalk, dataDown = false }) {
+export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBack, onTalk, dataDown = false, phase = null }) {
   const { min, max } = stepperRange(data, dataDown);
+  const movedAmount = amount;
   const down = () => setAmount(Math.max(min, amount - STEP));
   const up = () => setAmount(Math.min(max, amount + STEP));
 
@@ -30,8 +32,13 @@ export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBa
       onBack={onBack}
       footer={
         <>
-          <button type="button" className="btn btn-primary" onClick={onConfirm}>
-            {confirm.button}
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={phase ? undefined : onConfirm}
+            aria-busy={phase === 'moving' ? 'true' : undefined}
+          >
+            <SwapText text={phase === 'moving' ? confirm.moving : phase === 'moved' ? confirm.moved(movedAmount) : confirm.button} />
           </button>
           <button type="button" className="btn btn-quiet" onClick={onTalk}>
             {decline.talk}
@@ -44,7 +51,7 @@ export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBa
           <MinusIcon />
         </button>
         <output className="step-value" aria-live="polite">
-          {eur(amount)}
+          <PopNumber text={eur(amount)} />
         </output>
         <button type="button" className="step-btn" onClick={up} disabled={amount >= max} aria-label={ui.stepUp(STEP)}>
           <PlusIcon />

@@ -1598,3 +1598,38 @@ body {
   outline: 3px solid #1d4ed8;
   outline-offset: 2px;
 }
+
+/* Chat quick replies: smaller pills (36px drawn), the tap area stays 48px. */
+.chip {
+  position: relative;
+  z-index: 0;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+}
+
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.chip:disabled {
+  background: transparent;
+  border: 0;
+}
+
+.chip:disabled::before {
+  background: transparent;
+  border: 1px dashed var(--outline);
+}
+
+.quick {
+  gap: 6px;
+}

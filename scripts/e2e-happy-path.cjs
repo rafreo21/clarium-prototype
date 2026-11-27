@@ -15,13 +15,15 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.goto(url, { waitUntil: 'networkidle' });
   const shot = (n) => p.locator('.phone').screenshot({ path: `${out}/${n}.png` });
   const text = () => p.locator('.phone').innerText();
-  const has = async (s) => (await text()).replace(/\s+/g, ' ').includes(s);
+  // Wait for any page slide to finish (the outgoing snapshot is gone).
+  const settle = () => p.locator('.page[aria-hidden]').waitFor({ state: 'detached', timeout: 3000 });
+  const has = async (s) => (await settle(), await text()).replace(/\s+/g, ' ').includes(s);
   // Each action button's label, with its caption (cost, undo time) after " / ".
-  const actionLabels = () => p.$$eval('.actions button', (bs) => bs.map((b) => {
+  const actionLabels = async () => (await settle(), p.$$eval('.actions button', (bs) => bs.map((b) => {
     const n = b.getAttribute('aria-describedby');
     const t = b.innerText.trim();
     return n ? `${t} / ${document.getElementById(n).innerText.trim()}` : t;
-  }));
+  })));
 
   // --- Timed happy path, clicking like a person (short human pauses) ---
   const pause = () => p.waitForTimeout(600);
@@ -35,7 +37,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('Primary button', await has('Move €25 from Savings (free)'));
   check('Small AI line', await has('Clarium Assistant (AI) can help. You can turn it off in Settings.'));
   const btns = await actionLabels();
-  check('Options cheapest first, each with its cost', JSON.stringify(btns) === JSON.stringify(['Move €25 from Savings (free)', 'Pay another way / No cost from us', 'Ask a question', 'Talk to us']), JSON.stringify(btns));
+  check('Options cheapest first, each with its cost', JSON.stringify(btns) === JSON.stringify(['Move €25 from Savings (free)', 'Pay another way (no cost from us)', 'Ask a question', 'Talk to us']), JSON.stringify(btns));
   check('Heading has focus on arrival', await p.evaluate(() => document.activeElement?.id === 'decline-title'));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
   await shot('3-confirm');
@@ -46,7 +48,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await p.waitForTimeout(300); await shot('4-faceid');
   check('Face ID shows scanning', await has('Face ID'));
-  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   const faceMs = Date.now();
   await shot('5-done');
   const elapsed = (Date.now() - t0) / 1000;
@@ -81,7 +83,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   for (let i = 0; i < 3; i++) await p.getByRole('button', { name: '€5 more' }).click();
   check('Stepper €5 steps → €40', await has('Move €40 from Savings to Current?'));
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
-  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   check('Done follows amount', await has('€40 moved. You can try your card again now.'));
   check('Available after €40 = €58.20', await has('Available in Current: €58.20'));
   check('Offer asked only once', !(await has('Want a heads-up')));
@@ -108,8 +110,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   }
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await p.waitForTimeout(200);
-  talkFrom.faceid = await p.getByRole('button', { name: 'Talk to us' }).isVisible();
-  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  talkFrom.faceid = await p.locator('.faceid').getByRole('button', { name: 'Talk to us' }).isVisible();
+  await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   await p.getByRole('button', { name: 'Talk to us' }).click();
   talkFrom.done = await has('Connecting you to our team.');
   await shot('8-handover');

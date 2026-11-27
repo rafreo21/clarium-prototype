@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { cssMs } from '../components/Motion.jsx';
 import AppScreen from '../components/AppScreen.jsx';
 import ButtonWithNote from '../components/ButtonWithNote.jsx';
 import { alerts, chat, chatButtons, decline, moneyCard } from '../copy.js';
@@ -6,15 +7,12 @@ import { eurCents } from '../format.js';
 
 export const SKELETON_MS = 800; // E5: how long the reason "loads" before the screen shows what it can
 
-// "Pay another way" with its cost under it (decision 28): on every decline screen.
+// "Pay another way (no cost from us)": its cost in the label, like "(free)" (decision 33): on every decline screen.
 function PayOtherButton({ primary, onClick }) {
   return (
-    <ButtonWithNote
-      className={primary ? 'btn-primary' : 'btn-secondary'}
-      onClick={onClick}
-      label={decline.payOther}
-      note={decline.payOtherCost}
-    />
+    <button type="button" className={`btn ${primary ? 'btn-primary' : 'btn-secondary'}`} onClick={onClick}>
+      {decline.payOtherWithCost}
+    </button>
   );
 }
 
@@ -86,12 +84,24 @@ export default function DeclineScreen({
 }) {
   const noSavings = data.savings.balance <= 0;
   const eligible = data.overdraft.eligible === true;
-  const [loading, setLoading] = useState(Boolean(dataDown));
+  // E5: skeleton loader and reveal (14). 'loading' → 'revealing' (skeleton
+  // fades out as the screen fades in) → 'done'.
+  const [phase, setPhase] = useState(dataDown ? 'loading' : 'done');
+  const [revealed, setRevealed] = useState(false);
+  const skelRef = useRef(null);
   useEffect(() => {
     if (!dataDown) return undefined;
-    const t = setTimeout(() => setLoading(false), SKELETON_MS);
+    const t = setTimeout(() => setPhase('revealing'), SKELETON_MS);
     return () => clearTimeout(t);
   }, [dataDown]);
+  useLayoutEffect(() => {
+    if (phase !== 'revealing') return undefined;
+    void skelRef.current?.offsetWidth; // flush before the reveal
+    setRevealed(true);
+    const t = setTimeout(() => setPhase('done'), cssMs('--reveal-dur', 300));
+    return () => clearTimeout(t);
+  }, [phase]);
+  const loading = phase === 'loading';
 
   const askButton = assistantOn && (
     <button type="button" className="btn btn-secondary" onClick={onAsk}>
@@ -130,25 +140,42 @@ export default function DeclineScreen({
     );
   }
 
+  const skeleton = (
+    <section className="app" aria-busy="true" aria-label={decline.title}>
+      <div className="app-header" aria-hidden="true" />
+      <div className="app-body">
+        <div className="skel skel-title" />
+        <div className="skel skel-title skel-short" />
+        <div className="skel skel-card" />
+      </div>
+      <div className="app-footer skel-actions">
+        <div className="skel skel-button" />
+        <div className="skel skel-button" />
+        {talkButton}
+      </div>
+    </section>
+  );
+
   if (dataDown && loading) {
     return (
-      <section className="app" aria-busy="true" aria-label={decline.title}>
-        <div className="app-header" aria-hidden="true" />
-        <div className="app-body">
-          <div className="skel skel-title" />
-          <div className="skel skel-title skel-short" />
-          <div className="skel skel-card" />
-        </div>
-        <div className="app-footer actions">
-          <div className="skel skel-button" />
-          <div className="skel skel-button" />
-          {talkButton}
-        </div>
-      </section>
+      <div className="t-skel skel-stage">
+        <div className="t-skel-skeleton is-pulsing">{skeleton}</div>
+      </div>
     );
   }
 
-  if (dataDown) {
+  if (dataDown && phase === 'revealing') {
+    return (
+      <div ref={skelRef} className={`t-skel skel-stage${revealed ? ' is-revealed' : ''}`}>
+        <div className="t-skel-skeleton" aria-hidden="true" inert="">
+          {skeleton}
+        </div>
+        <div className="t-skel-content">{dataDownScreen()}</div>
+      </div>
+    );
+  }
+
+  function dataDownScreen() {
     return (
       <AppScreen
         title={decline.title}
@@ -175,12 +202,15 @@ export default function DeclineScreen({
     );
   }
 
+  if (dataDown) return dataDownScreen();
+
   return (
     <AppScreen
       title={decline.title}
       titleId="decline-title"
       onSettings={onSettings}
       inert={inert}
+      reveal
       footer={
         noSavings ? (
           <>
@@ -214,7 +244,9 @@ export default function DeclineScreen({
           {notice}
         </p>
       )}
-      <MoneyCard data={data} />
+      <div className="t-stagger-line t-stagger-line--2">
+        <MoneyCard data={data} />
+      </div>
       {assistantOn && <p className="small-line">{decline.aiLine}</p>}
     </AppScreen>
   );

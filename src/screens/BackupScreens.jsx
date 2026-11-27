@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import AppScreen from '../components/AppScreen.jsx';
-import { CheckCircleIcon, LockIcon } from '../components/Icons.jsx';
+import { CardIcon, CheckCircleIcon, LockIcon } from '../components/Icons.jsx';
+import { CardToLock, SwitchTrack } from '../components/Motion.jsx';
 import { alertOffer, backup, confirm, decline, done, ruleParts, settings, ui } from '../copy.js';
 import { eur } from '../format.js';
 
@@ -91,9 +92,7 @@ export function FraudFrozenScreen({ onTalk }) {
         </button>
       }
     >
-      <div className="frozen-card" role="img" aria-label={ui.cardFrozen}>
-        <LockIcon />
-      </div>
+      <CardToLock label={ui.cardFrozen} card={<CardIcon />} lock={<LockIcon />} />
       <p className="body-text">{body}</p>
       <p className="body-text">{backup.callLine}</p>
     </AppScreen>
@@ -206,7 +205,7 @@ export function RulesScreen({ data, on, limit, moves, onToggle, onBack, onTalk }
           className="switch"
           onClick={() => onToggle(!on)}
         >
-          <span className="switch-thumb" aria-hidden="true" />
+          <SwitchTrack on={on} />
           <span className="switch-text">{on ? settings.on : settings.off}</span>
         </button>
       </div>

@@ -1,5 +1,6 @@
 import AppScreen from '../components/AppScreen.jsx';
-import { LockIcon } from '../components/Icons.jsx';
+import { CardIcon, LockIcon } from '../components/Icons.jsx';
+import { CardToLock } from '../components/Motion.jsx';
 import { chat, decline, ui } from '../copy.js';
 
 // Screen 10: card frozen, after "I didn't make this" (C6) and Face ID.
@@ -16,9 +17,7 @@ export default function FrozenScreen({ onTalk }) {
         </button>
       }
     >
-      <div className="frozen-card" role="img" aria-label={ui.cardFrozen}>
-        <LockIcon />
-      </div>
+      <CardToLock label={ui.cardFrozen} card={<CardIcon />} lock={<LockIcon />} />
       <p className="body-text">{rest.join(' ')}</p>
     </AppScreen>
   );

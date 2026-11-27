@@ -1,10 +1,12 @@
 import AppScreen from '../components/AppScreen.jsx';
+import { SwapText } from '../components/Motion.jsx';
 import { confirm, decline, ui } from '../copy.js';
 import { eur } from '../format.js';
 
 // Scenario 2, only if eligible: Use your overdraft → this screen (cost shown,
 // amount fixed at the suggested €25) → Face ID → Done (decision 13).
-export default function OverdraftConfirmScreen({ data, onConfirm, onBack, onTalk }) {
+export default function OverdraftConfirmScreen({ data, onConfirm, onBack, onTalk, phase = null }) {
+  const movedAmount = data.suggested_move;
   return (
     <AppScreen
       title={decline.useOverdraft}
@@ -12,8 +14,13 @@ export default function OverdraftConfirmScreen({ data, onConfirm, onBack, onTalk
       onBack={onBack}
       footer={
         <>
-          <button type="button" className="btn btn-primary" onClick={onConfirm}>
-            {confirm.button}
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={phase ? undefined : onConfirm}
+            aria-busy={phase === 'moving' ? 'true' : undefined}
+          >
+            <SwapText text={phase === 'moving' ? confirm.moving : phase === 'moved' ? confirm.moved(movedAmount) : confirm.button} />
           </button>
           <button type="button" className="btn btn-quiet" onClick={onTalk}>
             {decline.talk}

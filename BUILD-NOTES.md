@@ -58,6 +58,8 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | 30 | F and G built now (27 Nov) | The user asked to build the backup moments before motion. Keys F and G and the Backup tab; all 6 screens per spec 9b; new labels in the script under Screen labels. All 14 deck frames now come from the prototype. Details under "Steps 7" below. |
 | 31 | Visual polish pass (27 Nov) | Before motion, per the user: a money card on the decline screen (This payment · In Current · Held for Netflix (pending) · Available · Still needed, new labels in the script, copy.js and the copy check), actions pinned to the bottom with a home indicator, one green primary per screen, type scale (title 28px semibold, body 17px, meta 15px), 8pt spacing, 24px sides, Done as a hero, chat quick replies in one scrolling row. Wording otherwise unchanged. Details and before/after under "Visual polish" below. |
 | 32 | Pills and captions (27 Nov) | The user asked for all buttons to look like the chat chips ("make them look more like pills"). Every button is a one-line, 52px pill; secondaries are soft-fill pills with a fine line (this replaces the 1px outline on the background from the polish brief); "Talk to us" stays a text link. A cost or time limit that made a button wrap ("No cost from us", the overdraft's example cost, "(available for 10 minutes)") is now a caption right under its button, read with it by screen readers (aria-describedby). Disabled: no fill, dashed line, grey text. |
+| 33 | "Pay another way (no cost from us)" (27 Nov) | The user asked for the cost inside the button, like "(free)" on the move button. The button now reads "Pay another way (no cost from us)" on every decline screen; script, copy.js and the copy check updated. The overdraft's example cost and the undo time stay as captions under their buttons (too long for one line). |
+| 34 | Step 6 motion (27 Nov) | transitions.dev free snippets pasted verbatim in `src/transitions.css`, tuned only through their variables in `src/motion.css`. Face ID is now an overlay on the screen that asked for it (no longer its own screen), so Confirm stays live under it and its button swaps "Moving…" → "€25 moved" (new Screen labels in the script). Page slides use a static snapshot of the outgoing screen. Details under "Step 6" below. |
 
 ### Build spec 9d checked against the build (26 Nov)
 
@@ -359,6 +361,39 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 
 - **Tests:** browser suites updated for the card, the captions and the split Done headline (text compared with spaces collapsed; buttons read with their caption). All pass: happy path, chat, panel, errors, backup; `npm test` (copy 63/63 + 6 derived, events 11/11, chat 75/75).
 
+### Step 6: motion (27 Nov)
+
+All motion comes from the transitions.dev skill (free transitions only). The snippets are pasted verbatim into `src/transitions.css` (with `_root.css`); our tuning is in `src/motion.css`, through the snippets' own variables, plus layout glue. Small React wrappers in `src/components/Motion.jsx` follow each snippet's own orchestration (classes, forced reflow, timings read from the CSS variables).
+
+| Moment (build spec 2b) | Transition | Where | Our tuning |
+| --- | --- | --- | --- |
+| Push arrives | Toast | `LockScreen` (S1, F and G pushes) | open 300ms |
+| Screen to screen | Page side-by-side | `PageStage` around every screen; Back and Undo slide the other way | as shipped, 250ms, 8px |
+| Decline title, then the numbers | Texts reveal | Decline: title, then the money card 120ms later | 300ms, stagger 120ms |
+| E5 data can't load | Skeleton loader and reveal | Decline (E5): one 800ms pulse, then reveal | reveal 300ms |
+| Confirm button after Face ID | Text states swap | "Confirm with Face ID" → "Moving…" → "€25 moved" → Done | as shipped, 150ms |
+| Available in Current €18.20 → €43.20 | Number subtle change | Done card | 300ms |
+| Stepper amount | Number pop-in | Confirm | 300ms, **no lift, no overshoot** (no bounce on money) |
+| Face ID success, Done | Success check | Face ID card, Done tick | all 300ms, rotate 20°, no bob overshoot; dash length 36 for our tick |
+| Chat sheet | Panel reveal | Ask a question (and close) | open 300ms, close 250ms |
+| Assistant reading her data | Thinking states | "Checking your balance…" → "Checking pending payments…" | our colours (4.5:1) |
+| Assistant reply | Streaming text | Every assistant reply | 25ms a word, 250ms fade |
+| Pending payment, overdraft details | Accordion | The cards the assistant shows open in place | as shipped, 250ms |
+| Card frozen | Icon swap (card → lock) | Card frozen (C6 and F) | as shipped, 250ms |
+| Offline banner (E3) | Banner stacking | E3 | open 300ms, 16px rise |
+| Settings switches | Toggle | Assistant on/off, Automatic top-ups | 250ms, **no overshoot** |
+| Demo panel tabs | Tabs sliding | Scenarios / Errors / Events / Backup | our colours |
+| Wrong PIN | Error state shake | PIN dots only (the only shake) | as shipped, 280ms |
+
+- **Not used:** Tooltip (the app has no tooltips or example-label hints to open), and every Pro transition.
+- **Static snapshot for page slides:** `PageStage` keeps the last frame of the outgoing screen as plain HTML (ids stripped, `inert`, `aria-hidden`) and slides it out while the new screen slides in, then removes it. Nothing on the snapshot can run, so Face ID never scans twice.
+- **Face ID as an overlay:** a dark card that rises in like a toast over the screen that asked for it (Confirm, overdraft confirm, the chat's Freeze, F's Yes, G's rule, E1's Try again). The screen underneath is `inert`. Its Talk to us sits under the card. On Confirm, after Face ID the button reads "Moving…" then "€25 moved" (about 0.4 s each) before Done; if the transfer fails (scenario 6), "Moving…" goes straight to E1, never "moved".
+- **Reduced motion:** every slide, rise, blur and scale becomes a 200ms opacity fade (`@media (prefers-reduced-motion: reduce)` in `motion.css`, on top of each snippet's own guard). Number swaps, the shake and the toggle are instant. The thinking shimmer is off.
+- **Durations:** nothing runs longer than 300ms except the skeleton's single 800ms pulse (it is the loading time itself, not a transition) and the thinking shimmer loop (ambient, while she waits).
+- **Tests:** the browser suites wait for a page slide to finish before reading the screen (the outgoing snapshot is on screen for 250ms), and for the sheet to slide down after Escape. All pass: happy path 34/34 (**4.7 s** push to Done with human pauses, under 30 s), chat 63/63, panel 74/74, errors 37/37, backup 29/29; `npm test` (copy 64/64 + 6 derived, events 11/11, chat 75/75).
+- **Bug found and fixed:** the demo keys were ignored for a moment after leaving the PIN screen (the outgoing snapshot of the PIN pad counted as "typing"); the check now looks only at the live page.
+- **Chat chips smaller (user ask):** the pills are drawn 36px tall with 15px text; each keeps a 48px tap area.
+
 ## Done checklist (build spec section 9)
 
 - [x] All 6 happy-path screens click through in under 30 seconds. (Step 2: 3.2 s push to Done.)
@@ -374,6 +409,6 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - [x] The Events tab logs every event in section 7b, with seconds since the decline, and shows time to fix. (Step 4: live log, Time to fix and Fixed at the top, Reset clears it; e2e-panel.)
 - [x] Every assistant reply has "Was this helpful? Yes · No", and the tap shows in the logic trace. (Steps 3–4: trace Feedback goes from "–" to "yes"; e2e-panel.)
 - [x] With the demo panel open, every assistant reply shows its logic trace (intent, context, guidance, action, escalation, checks). (Step 4: plus Feedback; fraud and blocked-reply cases tested.)
-- [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
+- [x] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades. (Step 6: 17 free transitions placed as in 2b, table under "Step 6"; every change 300ms or less (the skeleton's single 800ms pulse is the loading time itself); reduced motion: 200ms fades. Happy path 4.7 s.)
 - [ ] Runs offline from localhost.
 - [x] All 14 deck frames in frames/ (section 9e), each under 1 MB, looping, with a PNG fallback and frames/index.html. (All 14, static, 51–224 KB each, PNG fallbacks, index.html. Redo with `npm run frames` after step 6.)

@@ -13,7 +13,7 @@ const GAP = 24;
 const typing = (e) => {
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return true;
-  return Boolean(document.querySelector('.pin')); // the PIN pad takes digits
+  return Boolean(document.querySelector('.page:not([aria-hidden]) .pin')); // the PIN pad takes digits (not the outgoing snapshot of it)
 };
 
 // The page: the phone, plus the presenter's demo panel and logic trace.

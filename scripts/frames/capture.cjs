@@ -32,7 +32,12 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
     await page.keyboard.press('d');
     await page.keyboard.press(scenarioKey);
     await page.keyboard.press('d');
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(600); // the push toast has risen
+  };
+  // After a screen change: the page slide (and any reveal) has finished.
+  const settle = async (extra = 450) => {
+    await page.locator('.page[aria-hidden]').waitFor({ state: 'detached', timeout: 3000 });
+    await page.waitForTimeout(extra);
   };
   const cap = async (name) => {
     await page.mouse.move(0, 0);
@@ -72,55 +77,71 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   // ---- 07a Decline: reason first, then the numbers ----
   await start('07a-decline', '1');
   await push();
-  await page.waitForTimeout(300);
+  await settle();
   await cap('end');
   const t7 = await box(['.title']);
-  const i7 = await box(['.payment-line', '.body-text']);
-  const a7 = await box(['.actions', '.small-line']);
-  await setVis(['.title', '.payment-line', '.body-text', '.actions', '.small-line'], 'hidden');
+  const i7 = await box(['.money-card']);
+  const a7 = await box(['.app-footer', '.app-body > .small-line']);
+  await setVis(['.title', '.money-card', '.app-footer', '.app-body > .small-line'], 'hidden');
   await cap('base');
   write({
     slide: '7 Happy path',
+    // Texts reveal: the reason first, then the numbers, then the fix.
     layers: [
       { img: 'base' },
       { img: 'end', crop: t7, at: 500, rise: 12 },
-      { img: 'end', crop: i7, at: 1000, rise: 12 },
-      { img: 'end', crop: a7, at: 1500, rise: 12 },
+      { img: 'end', crop: i7, at: 900, rise: 12 },
+      { img: 'end', crop: a7, at: 1500, rise: 8 },
     ],
   });
 
   // ---- 07b Confirm at €25, tap, Face ID scan, tick ----
   await start('07b-confirm', '1');
   await push();
+  await settle();
   await page.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
-  await page.waitForTimeout(300);
+  await settle();
   await cap('confirm');
   const tap7 = await center('.btn-primary');
+  const btn7 = await box(['.app-footer .btn-primary']);
   await page.getByRole('button', { name: 'Confirm with Face ID' }).click();
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(400);
   await cap('scan');
   await page.waitForSelector('.faceid-glyph.is-ok');
-  await page.waitForTimeout(50);
+  await page.waitForTimeout(350);
   await cap('tick');
+  // Text states swap on the button: "Moving…", then "€25 moved".
+  await page.locator('.app-footer .btn-primary', { hasText: 'Moving…' }).waitFor({ timeout: 3000 });
+  await page.waitForTimeout(170);
+  await cap('moving');
+  await page.locator('.app-footer .btn-primary', { hasText: '€25 moved' }).waitFor({ timeout: 3000 });
+  await page.waitForTimeout(170);
+  await cap('moved');
   write({
     slide: '7 Happy path',
-    tap: { ...tap7, at: 1000 },
-    layers: [{ img: 'confirm' }, { img: 'scan', at: 1300 }, { img: 'tick', at: 2500 }],
+    tap: { ...tap7, at: 900 },
+    layers: [
+      { img: 'confirm' },
+      { img: 'scan', at: 1100 },
+      { img: 'tick', at: 2000 },
+      { img: 'moving', at: 2600 },
+      { img: 'moved', crop: btn7, at: 3300 },
+    ],
   });
 
   // ---- 07c Done: "€25 moved.", Available goes €18.20 → €43.20 ----
   dir = path.join(buildDir, '07c-done');
   fs.mkdirSync(dir, { recursive: true });
   await page.getByRole('heading', { name: /moved/ }).waitFor();
-  await page.waitForTimeout(200);
+  await settle(600);
   await cap('end');
-  const av = await box(['.available-line']);
+  const av = await box(['.available-card']);
   const ck = await box(['.done-check']);
   await page.evaluate(() => {
-    document.querySelector('.available-line').textContent = 'Available in Current: €18.20';
+    document.querySelector('.available-card').textContent = 'Available in Current: €18.20';
   });
   await cap('before');
-  await setVis(['.available-line', '.done-check'], 'hidden');
+  await setVis(['.available-card', '.done-check'], 'hidden');
   await cap('base');
   write({
     slide: '7 Happy path',
@@ -135,20 +156,20 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   // ---- 08a Credit only: Pay another way first, overdraft cost, "You don't have to use credit." ----
   await start('08a-credit-only', '2');
   await push();
-  await page.waitForTimeout(300);
+  await settle();
   await cap('end');
   const t8 = await box(['.title']);
-  const i8 = await box(['.payment-line', '.body-text']);
-  const a8 = await box(['.actions']);
+  const i8 = await box(['.money-card']);
+  const a8 = await box(['.app-footer']);
   const s8 = await box(['.app-body > .small-line']);
-  await setVis(['.title', '.payment-line', '.body-text', '.actions', '.app-body > .small-line'], 'hidden');
+  await setVis(['.title', '.money-card', '.app-footer', '.app-body > .small-line'], 'hidden');
   await cap('base');
   write({
     slide: '8 Not the happy path',
     layers: [
       { img: 'base' },
       { img: 'end', crop: t8, at: 500, rise: 12 },
-      { img: 'end', crop: i8, at: 1000, rise: 12 },
+      { img: 'end', crop: i8, at: 900, rise: 12 },
       { img: 'end', crop: a8, at: 1500, rise: 12 },
       { img: 'end', crop: s8, at: 1900 },
     ],
@@ -161,21 +182,21 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await page.locator('.chat-thinking', { hasText: 'Checking pending payments…' }).waitFor({ timeout: 5000 });
   await cap('think2');
   await page.waitForSelector('.bubble-ai[data-reply="C1"]');
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(1800); // the reply has streamed in
   await cap('reply');
   write({ slide: '8 Not the happy path', layers: [{ img: 'think1' }, { img: 'think2', at: 1100 }, { img: 'reply', at: 2100 }] });
 
   // ---- 08c "I didn't make this payment", C6, freeze, card → lock ----
   await start('08c-fraud', '4');
   await page.waitForSelector('.bubble-ai[data-reply="C6"]');
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(1200);
   await cap('c6');
   const tapF = await center('.quick .chip:first-child');
   await page.getByRole('button', { name: 'Freeze with Face ID' }).click();
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(400);
   await cap('scan');
   await page.getByRole('heading', { name: 'Your card is frozen.' }).waitFor({ timeout: 5000 });
-  await page.waitForTimeout(150);
+  await settle(500);
   await cap('frozen');
   const icon = await box(['.frozen-card']);
   // The same screen a moment earlier, with the card icon (card → lock).
@@ -193,13 +214,14 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   // ---- 11 Settings › Assistant: toggle, "What the assistant can see" ----
   await start('11-settings', '1');
   await push();
+  await settle();
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.waitForTimeout(300);
+  await settle();
   await cap('on');
   const sw = await box(['.setting-row:has(.switch)']);
   const tapS = await center('.switch');
   await page.getByRole('switch', { name: 'Clarium Assistant (AI)' }).click();
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(350);
   await cap('off');
   const see = await box(['.can-see']);
   await setVis(['.can-see'], 'hidden');
@@ -225,7 +247,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   let pb = await lockPush();
   let tapPush = await center('.push');
   await push();
-  await page.waitForTimeout(300);
+  await settle();
   await cap('ask');
   write({
     slide: 'Backup: fraud',
@@ -236,14 +258,14 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   // b1b Yes → Face ID → "We're checking it now" (then released)
   await start('b1b-checking', 'f');
   await push();
-  await page.waitForTimeout(300);
+  await settle();
   await cap('ask');
   const tapYes = await center('.actions-row .btn:first-child');
   await page.getByRole('button', { name: 'Yes', exact: true }).click();
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(400);
   await cap('scan');
   await page.getByRole('heading', { name: 'Thanks.' }).waitFor({ timeout: 5000 });
-  await page.waitForTimeout(150);
+  await settle(200);
   await cap('checking');
   await page.locator('.released').waitFor({ timeout: 5000 });
   await page.waitForTimeout(100);
@@ -258,11 +280,11 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   // b1c No → card frozen (card → lock), new card on its way
   await start('b1c-frozen', 'f');
   await push();
-  await page.waitForTimeout(300);
+  await settle();
   await cap('ask');
   const tapNo = await center('.actions-row .btn:last-child');
   await page.getByRole('button', { name: 'No', exact: true }).click();
-  await page.waitForTimeout(250);
+  await settle(500);
   await cap('frozen');
   const fIcon = await box(['.frozen-card']);
   await page.evaluate(() => {
@@ -288,7 +310,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await cap('offer50');
   await page.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await page.waitForSelector('.faceid-glyph.is-ok', { timeout: 5000 });
-  await page.waitForTimeout(50);
+  await page.waitForTimeout(350);
   await cap('tick');
   write({
     slide: 'Backup: delegated',
@@ -300,11 +322,11 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   dir = path.join(buildDir, 'b2b-we-moved');
   fs.mkdirSync(dir, { recursive: true });
   await page.getByRole('button', { name: /Clarium notification/ }).waitFor({ timeout: 5000 });
-  await page.waitForTimeout(150);
+  await settle(500);
   pb = await lockPush();
   tapPush = await center('.push');
   await push();
-  await page.waitForTimeout(300);
+  await settle();
   await cap('acted');
   write({
     slide: 'Backup: delegated',
@@ -316,7 +338,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   dir = path.join(buildDir, 'b2c-your-rules');
   fs.mkdirSync(dir, { recursive: true });
   await page.getByRole('button', { name: 'Change your rule' }).click();
-  await page.waitForTimeout(300);
+  await settle();
   await cap('rules');
   const mv = await box(['.moves']);
   await setVis(['.moves'], 'hidden');

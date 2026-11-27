@@ -94,7 +94,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 - **Body:** €18.20 available. €30 is held for a pending Netflix payment. You need €24.40 more for this €42.60 payment.
 - **Primary button:** Move €25 from Savings (free)
 - **Other buttons:** Pay another way · Ask a question · Talk to us
-- **Under "Pay another way" (on every decline screen):** No cost from us
+- **The "Pay another way" button (on every decline screen):** Pay another way (no cost from us)
 - **Small line:** Clarium Assistant (AI) can help. You can turn it off in Settings.
 
 **Credit-only version (no savings)**
@@ -260,6 +260,7 @@ Small labels on screens, not said by the assistant.
 - **Fraud block, "No" (key F):** If you need us now, call 0800 000 000.
 - **Delegated recovery (key G), rule offer and Settings:** Never over your limit. Never from credit. Never twice in a day without asking.
 - **Settings › Automatic top-ups (key G):** Automatic top-ups · Limit · Automatic moves
+- **Confirm button after Face ID:** Moving… then €25 moved (the amount she chose), then the Done screen. Build spec 2b ("Text states swap").
 - **Decline screen, money card:** This payment · In Current · Held for Netflix (pending) · Available · Still needed. The figures beside them come from the data (€42.60 with "Lidl · Sat 11:42" under it, €48.20, −€30.00, €18.20, €24.40) and always show cents, so the column lines up. The credit-only screen uses the same card. When the data can't load (E5) or the reason isn't stated (E4), the card shows only the payment row.
 
 ## Backup slide lines (optional build, keys F and G)

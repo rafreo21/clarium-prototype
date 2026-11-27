@@ -25,13 +25,15 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
 
   const phone = () => p.locator('.phone');
   const text = async () => (await phone().innerText()).replace(/\s+/g, ' ');
-  const has = async (s) => (await text()).replace(/\s+/g, ' ').includes(s);
+  // Wait for any page slide to finish (the outgoing snapshot is gone).
+  const settle = () => p.locator('.page[aria-hidden]').waitFor({ state: 'detached', timeout: 3000 });
+  const has = async (s) => (await settle(), await text()).replace(/\s+/g, ' ').includes(s);
   // Each action button's label, with its caption (cost, undo time) after " / ".
-  const actionLabels = () => p.$$eval('.actions button', (bs) => bs.map((b) => {
+  const actionLabels = async () => (await settle(), p.$$eval('.actions button', (bs) => bs.map((b) => {
     const n = b.getAttribute('aria-describedby');
     const t = b.innerText.trim();
     return n ? `${t} / ${document.getElementById(n).innerText.trim()}` : t;
-  }));
+  })));
   const shot = (n, full) => (full ? p.screenshot({ path: `${out}/${n}.png` }) : phone().screenshot({ path: `${out}/${n}.png` }));
   const events = () => p.evaluate(() => window.__clariumEvents.entries().map((e) => e.name + (e.detail ? ':' + e.detail : '')));
   const key = async (k) => { await p.locator('body').click({ position: { x: 5, y: 5 } }); await p.keyboard.press(k); await p.waitForTimeout(150); };
@@ -49,11 +51,11 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   // ---- "No cost from us" under Pay another way, on every decline screen ----
   const payOtherLabel = async () => (await actionLabels()).find((t) => t.startsWith('Pay another way')).replace(' / ', ' ');
   await key('1'); await push();
-  check('Decline (normal): Pay another way / No cost from us', (await payOtherLabel()) === 'Pay another way No cost from us');
+  check('Decline (normal): Pay another way / No cost from us', (await payOtherLabel()) === 'Pay another way (no cost from us)');
   await key('2'); await push();
-  check('Decline (credit only): Pay another way / No cost from us', (await payOtherLabel()) === 'Pay another way No cost from us');
+  check('Decline (credit only): Pay another way / No cost from us', (await payOtherLabel()) === 'Pay another way (no cost from us)');
   await key('8'); await push();
-  check('Decline (reason not stated): Pay another way / No cost from us', (await payOtherLabel()) === 'Pay another way No cost from us');
+  check('Decline (reason not stated): Pay another way / No cost from us', (await payOtherLabel()) === 'Pay another way (no cost from us)');
 
   // ---- Scenario 8: Ask a question → C14 ----
   check('8 Ask a question is back', await p.getByRole('button', { name: 'Ask a question' }).isVisible());
@@ -97,7 +99,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
   check('E3 banner on Confirm', await has(C.errors.E3));
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
-  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   check('E3 the fix still goes through: "€25 moved"', await has('€25 moved. You can try your card again now.') && await has(C.errors.E3));
   await shot('e-e3-done');
   await sw('E3 Offline').click();
@@ -114,7 +116,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: 'Not enough money in Current' }).waitFor({ timeout: 3000 });
   check('E5 then the title, then C13 inline', await has(C.chat.C13));
   const e5btns = await actionLabels();
-  check('E5 buttons: Move money · Pay another way / No cost from us · Ask a question · Talk to us', e5btns.join(' · ') === 'Move money · Pay another way / No cost from us · Ask a question · Talk to us', e5btns.join(' · '));
+  check('E5 buttons: Move money · Pay another way (no cost from us) · Ask a question · Talk to us', e5btns.join(' · ') === 'Move money · Pay another way (no cost from us) · Ask a question · Talk to us', e5btns.join(' · '));
   const e5nums = await numbersOnPhone();
   check('E5 never a guessed number: only the payment amount shows', e5nums.join() === '€42.60', e5nums.join());
   check('E5 error_shown logged', (await events()).includes('error_shown:E5'));
@@ -125,13 +127,13 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await waitReply('C13');
   check('E5 chat: C13 after its thinking line', (await lastAi()) === C.chat.C13);
   check("E5 chat trace: balance can't load", (await traceRow('context')).startsWith("balance can't load"));
-  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   await p.getByRole('button', { name: 'Move money' }).click();
   check('E5 Confirm: amount editable, starts at €45 (payment rounded up), no "You need"', await has('Move €45 from Savings to Current?') && !(await has('You need')));
   await p.getByRole('button', { name: '€5 more' }).click();
   check('E5 Confirm: stepper works (€50)', await has('Move €50 from Savings to Current?'));
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
-  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   check('E5 Done: "€50 moved", no Available line (unknown)', await has('€50 moved. You can try your card again now.') && !(await has('Available in Current')));
   await sw("E5 Data can't load").click();
 
@@ -161,12 +163,12 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Settings' }).click(); await talkHere('settings');
   await p.getByRole('button', { name: 'Back' }).click();
   await p.getByRole('button', { name: 'Ask a question' }).click(); await talkHere('chat');
-  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   await p.getByRole('button', { name: /Pay another way/ }).click(); await talkHere('payother');
   await p.getByRole('button', { name: 'Back' }).click();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await talkHere('confirm');
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click(); await p.waitForTimeout(200); await talkHere('faceid');
-  await p.getByRole('heading', { name: /moved/ }).waitFor(); await talkHere('done');
+  await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400); await talkHere('done');
   await p.getByRole('button', { name: 'Talk to us' }).click();
   reach.handover = await has('Connecting you to our team.');
   await key('2'); await push(); await talkHere('decline (credit only)');
