@@ -58,6 +58,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await reply.getByRole('button', { name: 'Not what I asked' }).click();
   check('Reason → "Thanks, that helps us improve."', (await reply.innerText()).includes(C.feedback.thanks));
   check('Reason added to helpful_no in the Events log', (await events()).includes('helpful_no:Not what I asked') && (await events()).filter((e) => e.startsWith('helpful_no')).length === 1);
+  // The trace column updates a moment after the tap: wait for it.
+  await p.locator('.trace-card.is-latest', { hasText: 'no: Not what I asked' }).waitFor({ timeout: 2000 }).catch(() => {});
   check('Reason shows in the logic trace', /Feedback:\s*no: Not what I asked/.test(await trace()), (await trace()).replace(/\s+/g, ' ').slice(-60));
   await shot('x-feedback');
 
