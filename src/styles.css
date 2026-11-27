@@ -1685,13 +1685,6 @@ body {
 
 /* ---------- Lock screen wallpaper ---------- */
 
-.lock {
-  background:
-    linear-gradient(180deg, rgba(10, 20, 40, 0.55) 0%, rgba(10, 20, 40, 0.5) 24%, rgba(10, 20, 40, 0) 40%,
-      rgba(10, 20, 40, 0) 75%, rgba(10, 20, 40, 0.35) 100%),
-    url('./assets/wallpaper.jpg') center / cover no-repeat,
-    #1c1c1e;
-}
 
 .lock-date,
 .lock-time {
