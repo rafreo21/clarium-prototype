@@ -197,7 +197,11 @@ def end_state_png(spec, frame_dir):
 def main():
     os.makedirs(PNG_OUT, exist_ok=True)
     report = []
+    # FRAME=<name> rebuilds just that frame (the others are left as they are).
+    only = os.environ.get('FRAME')
     for name, slide, what in FRAMES:
+        if only and name != only:
+            continue
         frame_dir = os.path.join(BUILD, name)
         spec_path = os.path.join(frame_dir, 'spec.json')
         if not os.path.exists(spec_path):
@@ -215,7 +219,7 @@ def main():
         report.append((name, size, total, colors, slide))
         print(f'{name}.svg  {size/1000:.1f} KB  ({data_uri_size(svg)/1000:.1f} KB as a data URI)  loop {total/1000:.1f} s  WebP q{colors}')
     slides = {}
-    for name, size, total, q, slide in report:
+    for name, slide, what in FRAMES:  # every frame on disk, so a one-frame rebuild still checks its slide
         uri = data_uri_size(open(os.path.join(OUT, f'{name}.svg')).read())
         slides[slide] = slides.get(slide, 0) + uri
     for slide, total in slides.items():
