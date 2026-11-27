@@ -70,7 +70,7 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | Demo panel tabs, eligible switch, keys | Matches decisions 18 and 23; built in step 4 |
 | Logic trace (7), Events log (7b) | Event log built and tested; tab and trace built in step 4 |
 | No Modal | Not used |
-| Repo: private GitHub repo, .claude/skills/ gitignored | Done. Private repo github.com/rafreo21/clarium-prototype, pushed from the Mac (Documents/clarium-prototype) after each step. .claude/skills/ gitignored; skills-lock.json committed. |
+| Repo: private GitHub repo, .claude/skills/ gitignored | Done. Private repo github.com/rafreo21/clarium-prototype, pushed after each step (from step 3, straight from the build session; the Mac copy updates with git pull). .claude/skills/ gitignored; skills-lock.json committed. |
 
 ### Small calls made while writing these up (calmest, simplest option)
 
@@ -139,6 +139,8 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - **Settings > Assistant** (screen 11): a Settings button on the decline screen header. Assistant On/Off switch (off: no "Ask a question", no AI line, chat closes, every fix still works), Alerts App / SMS, and "What the assistant can see". Talk to us at the bottom.
 - **Back** from Talk to us and Settings now uses a back stack, so Settings → Talk to us → Back → Back returns to where she started.
 
+**Fix found in testing (27 Nov):** after a move, Done → Talk to us → Pay another way → Back led back to the decline screen, and the chat then explained the decline with the after-move balance ("You have €73.20… That leaves €43.20"). Now (1) once a move has gone through and isn't undone, nothing leads back to the decline screen (Back goes to Done; only Undo returns to it), and (2) the decline screen and the chat always use the balances at the moment of the decline. Covered by 4 new checks in `scripts/e2e-chat.cjs` (58/58).
+
 **UI words that aren't in the script** (all in `ui` in `copy.js`): "Close", "Send", "Type a message" (input label and placeholder), "Settings" (header button and screen heading), "Pending" (on the pending payment card), "Overdraft limit", "Interest", "Example cost" and the "Example" tag (overdraft details), "Card frozen" (lock icon label), the handover labels ("What the person receives" is from the script; "Reason", "Amount", "Merchant", "Time", "What Ama was shown", "The chat so far", "What was tried", "What she wants" follow the script's list), and "Nothing yet". C6's button reuses "Confirm with Face ID". Screen names in "What Ama was shown" (Push, Decline screen, Chat, Confirm, Face ID, Done, Pay another way, Card frozen, Settings).
 
 **Small calls (calmest, simplest option):**
@@ -152,7 +154,7 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 
 **Tests**
 - `npm run test:chat`: 65/65. Every intent by typed trigger, the near-misses, all variants, credit rules, thinking lines, the trace, and the number check (46 numbers across all replies × 4 data variants, all from data.js or the labelled examples; a reply saying €99.99 is blocked and becomes C12).
-- `scripts/e2e-chat.cjs` (Chromium): 54/54. All 12 intents typed in the real chat, the 4 near-misses, C11 then C12, thinking lines, feedback both ways, pending card, overdraft details, C2 → Confirm, C5 → Pay another way, C6 → Face ID → card frozen, C7 → handover with what the person receives, Talk to us from the sheet, card frozen and Settings, Escape closes, Settings on/off and App/SMS, assistant off still fixes with buttons, every number shown is in data.js, all chat controls at least 48 × 48, no requests outside localhost, no console errors.
+- `scripts/e2e-chat.cjs` (Chromium): 58/58 (54 + 4 for the fix below). All 12 intents typed in the real chat, the 4 near-misses, C11 then C12, thinking lines, feedback both ways, pending card, overdraft details, C2 → Confirm, C5 → Pay another way, C6 → Face ID → card frozen, C7 → handover with what the person receives, Talk to us from the sheet, card frozen and Settings, Escape closes, Settings on/off and App/SMS, assistant off still fixes with buttons, every number shown is in data.js, all chat controls at least 48 × 48, no requests outside localhost, no console errors.
 - `scripts/e2e-happy-path.cjs`: still 34/34.
 
 **Every intent, typed (from `npm run test:chat -- --table`)**

@@ -185,6 +185,23 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: /moved/ }).waitFor();
   check('Assistant off: the fix still works with buttons', await has('€25 moved. You can try your card again now.'));
 
+  // ---- Regression (27 Nov): after a move, nothing leads back to the decline screen ----
+  await p.goto(url, { waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: /Clarium notification/ }).click();
+  await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
+  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  await p.getByRole('button', { name: 'Talk to us' }).click();
+  check('After a move, handover offers no second move', !(await has('Move €25 from Savings (free)')));
+  await p.getByRole('button', { name: 'Pay another way' }).click();
+  await p.getByRole('button', { name: 'Back' }).click();
+  check('Done → Talk to us → Pay another way → Back returns to Done, not the decline', await has('€25 moved. You can try your card again now.') && !(await has('Not enough money in Current')));
+  await p.getByRole('button', { name: /Undo this move/ }).click();
+  check('Undo still returns to the decline with the original numbers', await has('Move undone. €25 is back in Savings.') && await has('€18.20 available. €30 is held'));
+  await p.getByRole('button', { name: 'Ask a question' }).click();
+  const afterUndo = await type('Why? I have money!');
+  check('Chat after undo uses the decline numbers (€48.20, €18.20)', afterUndo === C.chat.C1(d), afterUndo);
+
   // ---- Numbers ----
   const bad = [...allNumbersSeen].filter((n) => !allowed.has(n));
   check('Every number the chat showed is in data.js', bad.length === 0, `${allNumbersSeen.size} distinct numbers seen${bad.length ? '; not in data: ' + bad.join(', ') : ''}`);

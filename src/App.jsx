@@ -77,7 +77,10 @@ export default function App() {
     if (import.meta.env.DEV) window.__clariumEvents = events; // for testing only
   }, [events]);
 
-  const go = (next) => {
+  // After a move has gone through (and isn't undone), the decline is fixed:
+  // nothing leads back to the decline screen except Undo (force).
+  const go = (next, force = false) => {
+    if (next === 'decline' && moved && !force) next = 'done';
     setScreen(next);
     const name = SHOWN[next];
     if (name) setShown((list) => (list[list.length - 1] === name ? list : [...list, name]));
@@ -133,7 +136,7 @@ export default function App() {
     setData(moved.before);
     setNotice(doneCopy.afterUndo(moved.amount));
     setMoved(null);
-    go('decline');
+    go('decline', true);
   };
 
   const payOther = () => {
@@ -160,8 +163,12 @@ export default function App() {
     setLowBalanceAlert(yes);
   };
 
+  // The decline screen and the chat describe the decline as it happened
+  // (balances at 11:42), never the balances after a move.
+  const declineData = moved ? { ...moved.before, settings: data.settings } : data;
+
   const chat = useChat({
-    data,
+    data: declineData,
     events,
     actions: {
       startMove,
@@ -220,7 +227,7 @@ export default function App() {
       content = (
         <>
           <DeclineScreen
-            data={data}
+            data={declineData}
             notice={notice}
             assistantOn={data.settings.assistant_on}
             onMove={startMove}
@@ -231,7 +238,7 @@ export default function App() {
             inert={chatOpen}
           />
           {chatOpen && (
-            <ChatSheet data={data} chat={chat} onClose={() => setChatOpen(false)} onTalk={() => talk('decline')} />
+            <ChatSheet data={declineData} chat={chat} onClose={() => setChatOpen(false)} onTalk={() => talk('decline')} />
           )}
         </>
       );
