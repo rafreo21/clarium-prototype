@@ -387,12 +387,38 @@ All motion comes from the transitions.dev skill (free transitions only). The sni
 
 - **Not used:** Tooltip (the app has no tooltips or example-label hints to open), and every Pro transition.
 - **Static snapshot for page slides:** `PageStage` keeps the last frame of the outgoing screen as plain HTML (ids stripped, `inert`, `aria-hidden`) and slides it out while the new screen slides in, then removes it. Nothing on the snapshot can run, so Face ID never scans twice.
-- **Face ID as an overlay:** a dark card that rises in like a toast over the screen that asked for it (Confirm, overdraft confirm, the chat's Freeze, F's Yes, G's rule, E1's Try again). The screen underneath is `inert`. Its Talk to us sits under the card. On Confirm, after Face ID the button reads "Moving…" then "€25 moved" (about 0.4 s each) before Done; if the transfer fails (scenario 6), "Moving…" goes straight to E1, never "moved".
+- **Face ID as an overlay:** a dark card that rises in like a toast over the screen that asked for it (Confirm, overdraft confirm, the chat's Freeze, F's Yes, G's rule, E1's Try again). The screen underneath is `inert`. Its Talk to us sits under the card. On Confirm, after Face ID the button reads "Moving…" then "€25 moved" (about 0.55 s each, so each can be read) before Done; if the transfer fails (scenario 6), "Moving…" goes straight to E1, never "moved".
 - **Reduced motion:** every slide, rise, blur and scale becomes a 200ms opacity fade (`@media (prefers-reduced-motion: reduce)` in `motion.css`, on top of each snippet's own guard). Number swaps, the shake and the toggle are instant. The thinking shimmer is off.
 - **Durations:** nothing runs longer than 300ms except the skeleton's single 800ms pulse (it is the loading time itself, not a transition) and the thinking shimmer loop (ambient, while she waits).
 - **Tests:** the browser suites wait for a page slide to finish before reading the screen (the outgoing snapshot is on screen for 250ms), and for the sheet to slide down after Escape. All pass: happy path 34/34 (**4.7 s** push to Done with human pauses, under 30 s), chat 63/63, panel 74/74, errors 37/37, backup 29/29; `npm test` (copy 64/64 + 6 derived, events 11/11, chat 75/75).
 - **Bug found and fixed:** the demo keys were ignored for a moment after leaving the PIN screen (the outgoing snapshot of the PIN pad counted as "typing"); the check now looks only at the live page.
+- **Yes / No spacing (user ask):** F's Yes and No sit side by side again, equal, with the usual 8px gap (moving them into the footer had stacked them with no gap).
+- **Card frozen hierarchy (user ask):** both card-frozen screens (C6 and F "No") now lead with the icon (card → lock), centred, then the title, then the details, like Done.
 - **Chat chips smaller (user ask):** the pills are drawn 36px tall with 15px text; each keeps a 48px tap area.
+
+### Deck frames with the new look and motion (27 Nov)
+
+- `npm run frames` remade all 14 from the polished, animated prototype. Captures wait for each page slide and reveal to finish. The 07b frame now shows Confirm → tap → Face ID overlay → tick → "Moving…" → "€25 moved". For the capture only, the text swap runs at 300ms and the tick is drawn at once, because these states pass faster than a 2x screenshot. "€25 moved" is written into the button, as its real next label, and only the button is taken.
+- **Size:** screenshots embedded as WebP at 560px wide (full phone width); each SVG is under 120 KB. Slide 8's three frames (08a, 08b, 08c) are capped at 78 KB each, with 08b embedding only the parts that change, so slide 8 is about 202 KB in all (limit 240 KB).
+
+| Frame | KB | Loop |
+| --- | --- | --- |
+| 04-moment | 20 | 4.0 s |
+| 07a-decline | 45 | 4.0 s |
+| 07b-confirm | 81 | 5.5 s |
+| 07c-done | 36 | 4.0 s |
+| 08a-credit-only | 50 | 4.0 s |
+| 08b-have-money | 74 | 4.5 s |
+| 08c-fraud | 73 | 5.5 s |
+| 11-settings | 33 | 4.0 s |
+| b1a-was-this-you | 35 | 4.0 s |
+| b1b-checking | 46 | 5.5 s |
+| b1c-frozen | 41 | 4.0 s |
+| b2a-set-rule | 59 | 4.5 s |
+| b2b-we-moved | 41 | 4.0 s |
+| b2c-your-rules | 35 | 4.0 s |
+
+- **Checked in `frames/index.html`:** all 14 load in `<img>` tags, with no requests outside the file and no scripts. 07b was checked at 1.6 s (scan), 2.9 s ("Moving…") and 4.0 s ("€25 moved").
 
 ## Done checklist (build spec section 9)
 
@@ -411,4 +437,4 @@ All motion comes from the transitions.dev skill (free transitions only). The sni
 - [x] With the demo panel open, every assistant reply shows its logic trace (intent, context, guidance, action, escalation, checks). (Step 4: plus Feedback; fraud and blocked-reply cases tested.)
 - [x] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades. (Step 6: 17 free transitions placed as in 2b, table under "Step 6"; every change 300ms or less (the skeleton's single 800ms pulse is the loading time itself); reduced motion: 200ms fades. Happy path 4.7 s.)
 - [ ] Runs offline from localhost.
-- [x] All 14 deck frames in frames/ (section 9e), each under 1 MB, looping, with a PNG fallback and frames/index.html. (All 14, static, 51–224 KB each, PNG fallbacks, index.html. Redo with `npm run frames` after step 6.)
+- [x] All 14 deck frames in frames/ (section 9e), each under 1 MB, looping, with a PNG fallback and frames/index.html. (Remade after step 6 with the new look and motion: WebP inside, 20–81 KB each, slide 8 about 202 KB in all; PNG fallbacks; index.html checked.)

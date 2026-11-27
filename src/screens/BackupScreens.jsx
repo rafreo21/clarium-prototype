@@ -86,13 +86,14 @@ export function FraudFrozenScreen({ onTalk }) {
     <AppScreen
       title={title}
       titleId="f-frozen-title"
+      variant="status"
+      hero={<CardToLock label={ui.cardFrozen} card={<CardIcon />} lock={<LockIcon />} />}
       footer={
         <button type="button" className="btn btn-secondary" onClick={onTalk}>
           {decline.talk}
         </button>
       }
     >
-      <CardToLock label={ui.cardFrozen} card={<CardIcon />} lock={<LockIcon />} />
       <p className="body-text">{body}</p>
       <p className="body-text">{backup.callLine}</p>
     </AppScreen>

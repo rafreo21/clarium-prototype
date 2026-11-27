@@ -240,7 +240,7 @@ export default function Prototype({
     }
     setScanning(false);
     setMovePhase('moving');
-    const step = cssMs('--text-swap-dur', 150) * 2 + 100;
+    const step = cssMs('--text-swap-dur', 150) * 2 + 250; // each state readable for a moment
     setTimeout(() => {
       if (transferFailsLeft > 0) {
         verified();

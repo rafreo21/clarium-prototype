@@ -11,13 +11,14 @@ export default function FrozenScreen({ onTalk }) {
     <AppScreen
       title={first}
       titleId="frozen-title"
+      variant="status"
+      hero={<CardToLock label={ui.cardFrozen} card={<CardIcon />} lock={<LockIcon />} />}
       footer={
         <button type="button" className="btn btn-secondary" onClick={onTalk}>
           {decline.talk}
         </button>
       }
     >
-      <CardToLock label={ui.cardFrozen} card={<CardIcon />} lock={<LockIcon />} />
       <p className="body-text">{rest.join(' ')}</p>
     </AppScreen>
   );

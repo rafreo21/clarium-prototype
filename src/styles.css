@@ -1633,3 +1633,23 @@ body {
 .quick {
   gap: 6px;
 }
+
+/* Status screens (card frozen): the icon leads, then the title, then the
+   details, centred, like Done. */
+.app-body--status {
+  align-items: center;
+  text-align: center;
+  padding-top: 48px;
+}
+
+.app-body--status .frozen-card {
+  width: 112px;
+  height: 112px;
+  border-radius: 28px;
+}
+
+/* Two equal choices side by side (F: Yes / No), with the usual gap. */
+.actions-row {
+  display: flex;
+  gap: 8px;
+}

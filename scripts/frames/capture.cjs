@@ -104,19 +104,30 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await cap('confirm');
   const tap7 = await center('.btn-primary');
   const btn7 = await box(['.app-footer .btn-primary']);
+  // The button's states pass faster than a 2x screenshot takes, so slow the
+  // text swap for this capture only (the SVG sets its own timing).
+  await page.addStyleTag({
+    content: `:root { --text-swap-dur: 300ms; }
+      .t-success-check[data-state='in'] { animation: none !important; opacity: 1 !important; }
+      .t-success-check svg path { animation: none !important; stroke-dashoffset: 0 !important; }`,
+  });
   await page.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await page.waitForTimeout(400);
   await cap('scan');
   await page.waitForSelector('.faceid-glyph.is-ok');
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(20);
   await cap('tick');
   // Text states swap on the button: "Moving…", then "€25 moved".
   await page.locator('.app-footer .btn-primary', { hasText: 'Moving…' }).waitFor({ timeout: 3000 });
-  await page.waitForTimeout(170);
+  await page.waitForTimeout(330);
   await cap('moving');
-  await page.locator('.app-footer .btn-primary', { hasText: '€25 moved' }).waitFor({ timeout: 3000 });
-  await page.waitForTimeout(170);
-  await cap('moved');
+  // "€25 moved" (the button's next label, copy.js confirm.moved) lasts only a
+  // moment before Done opens, too short to capture reliably: write it into
+  // the button straight after "Moving…" and take just the button.
+  await page.evaluate(() => {
+    document.querySelector('.app-footer .btn-primary .t-text-swap').textContent = '€25 moved';
+  });
+  await page.locator('.app-footer .btn-primary').screenshot({ path: path.join(dir, 'moved-btn.png') });
   write({
     slide: '7 Happy path',
     tap: { ...tap7, at: 900 },
@@ -125,7 +136,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
       { img: 'scan', at: 1100 },
       { img: 'tick', at: 2000 },
       { img: 'moving', at: 2600 },
-      { img: 'moved', crop: btn7, at: 3300 },
+      { img: 'moved-btn', place: btn7, at: 3300 },
     ],
   });
 
@@ -179,12 +190,19 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await start('08b-have-money', '3');
   await page.locator('.chat-thinking', { hasText: 'Checking your balance…' }).waitFor({ timeout: 5000 });
   await cap('think1');
+  const thinkBox = await box(['.chat-thinking']);
   await page.locator('.chat-thinking', { hasText: 'Checking pending payments…' }).waitFor({ timeout: 5000 });
+  await page.waitForTimeout(250);
   await cap('think2');
   await page.waitForSelector('.bubble-ai[data-reply="C1"]');
   await page.waitForTimeout(1800); // the reply has streamed in
   await cap('reply');
-  write({ slide: '8 Not the happy path', layers: [{ img: 'think1' }, { img: 'think2', at: 1100 }, { img: 'reply', at: 2100 }] });
+  // Only the parts that change are embedded again (keeps slide 8 under 240 KB).
+  const replyBox = await box(['.chat-list', '.chat-footer']);
+  write({
+    slide: '8 Not the happy path',
+    layers: [{ img: 'think1' }, { img: 'think2', crop: thinkBox, at: 1100 }, { img: 'reply', crop: replyBox, at: 2100 }],
+  });
 
   // ---- 08c "I didn't make this payment", C6, freeze, card → lock ----
   await start('08c-fraud', '4');

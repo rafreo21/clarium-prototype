@@ -25,7 +25,9 @@ HOLD = 1500        # ms the end state holds, at least
 END_FADE = 300     # ms to return to the start state before the loop restarts
 LIMIT = 120_000    # bytes per SVG
 EMBED_W = 560      # px width of the embedded screenshots (full phone width)
-QUALITIES = (82, 76, 70, 64, 58, 52, 46)
+QUALITIES = (82, 76, 70, 64, 58, 52, 46, 40)
+# Slide 8 holds three frames, and a slide may be 240 KB in all.
+LIMITS = {'08a-credit-only': 78_000, '08b-have-money': 78_000, '08c-fraud': 78_000}
 
 FRAMES = [
     ('04-moment', '4 The moment', 'Lock screen, the push slides in (S1)'),
@@ -58,6 +60,9 @@ def encode(img, quality):
 
 def layer_image(frame_dir, layer):
     img = Image.open(os.path.join(frame_dir, layer['img'] + '.png'))
+    p = layer.get('place')  # an element screenshot, placed at the box of that element
+    if p:
+        return img, (p['x'] + 4, p['y'] + 4, p['w'] - 8, p['h'] - 8)
     c = layer.get('crop')
     if c:
         box = tuple(int(round(v * SCALE)) for v in (c['x'], c['y'], c['x'] + c['w'], c['y'] + c['h']))
@@ -182,10 +187,10 @@ def main():
         spec = json.load(open(spec_path))
         for colors in QUALITIES:  # WebP quality, highest that fits
             svg, total = svg_for(name, spec, frame_dir, colors)
-            if len(svg.encode()) < LIMIT:
+            if len(svg.encode()) < LIMITS.get(name, LIMIT):
                 break
         size = len(svg.encode())
-        assert size < LIMIT, f'{name} is {size} bytes'
+        assert size < LIMITS.get(name, LIMIT), f'{name} is {size} bytes'
         open(os.path.join(OUT, f'{name}.svg'), 'w').write(svg)
         end_state_png(spec, frame_dir).save(os.path.join(PNG_OUT, f'{name}.png'), optimize=True)
         report.append((name, size, total, colors))
