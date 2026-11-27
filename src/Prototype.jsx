@@ -1,0 +1,444 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import PhoneFrame from './components/PhoneFrame.jsx';
+import ChatSheet from './components/ChatSheet.jsx';
+import { freshData, checkNumbers, availableAfter } from './data.js';
+import { useChat, REPLY_MS } from './useChat.js';
+import { decline as declineCopy, done as doneCopy } from './copy.js';
+import { DEMO_PIN } from './scenarios.js';
+import LockScreen from './screens/LockScreen.jsx';
+import DeclineScreen from './screens/DeclineScreen.jsx';
+import ConfirmScreen, { stepperRange } from './screens/ConfirmScreen.jsx';
+import OverdraftConfirmScreen from './screens/OverdraftConfirmScreen.jsx';
+import FaceIdScreen from './screens/FaceIdScreen.jsx';
+import PinScreen from './screens/PinScreen.jsx';
+import DoneScreen from './screens/DoneScreen.jsx';
+import PayOtherScreen from './screens/PayOtherScreen.jsx';
+import HandoverScreen from './screens/HandoverScreen.jsx';
+import FrozenScreen from './screens/FrozenScreen.jsx';
+import SettingsScreen from './screens/SettingsScreen.jsx';
+import SmsScreen from './screens/SmsScreen.jsx';
+import ErrorScreen from './screens/ErrorScreen.jsx';
+
+const DAYS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+
+// "Sat 11:42" -> { day: "Saturday", time: "11:42" }
+function splitTime(stamp) {
+  const [day, time] = stamp.split(' ');
+  return { day: DAYS[day] || day, time };
+}
+
+const cents = (n) => Math.round(n * 100);
+
+// Money moves only here, and only after Face ID (or the PIN fallback).
+// The overdraft lends the same amount into Current; Savings is untouched.
+function moveIn(d, amount, from) {
+  const next = structuredClone(d);
+  next.current.balance = (cents(d.current.balance) + cents(amount)) / 100;
+  next.current.available = (cents(d.current.available) + cents(amount)) / 100;
+  if (from === 'savings') next.savings.balance = (cents(d.savings.balance) - cents(amount)) / 100;
+  return next;
+}
+
+// Names for "What Ama was shown" on the handover screen.
+const SHOWN = {
+  lock: 'Push',
+  sms: 'SMS',
+  decline: 'Decline screen',
+  chat: 'Chat',
+  confirm: 'Confirm',
+  odconfirm: 'Use your overdraft',
+  faceid: 'Face ID',
+  pin: 'PIN',
+  done: 'Done',
+  payother: 'Pay another way',
+  frozen: 'Card frozen',
+  settings: 'Settings',
+  e1: 'Transfer failed',
+  e2: 'Paused for security',
+};
+
+// The phone. Remounted (by key) for every scenario, so each starts clean.
+// `assistantOn` and `eligible` come from the demo panel switches.
+export default function Prototype({ scenario, assistantOn, eligible, onAssistant, events, onChat, reserveWidth }) {
+  const [baseData, setData] = useState(() => {
+    const d = freshData();
+    scenario.setup?.(d);
+    return d;
+  });
+  // The panel switches are the source of truth for these two settings.
+  const data = useMemo(
+    () => ({
+      ...baseData,
+      overdraft: { ...baseData.overdraft, eligible },
+      settings: { ...baseData.settings, assistant_on: assistantOn },
+    }),
+    [baseData, eligible, assistantOn]
+  );
+
+  const [screen, setScreen] = useState(scenario.start);
+  const [amount, setAmount] = useState(() => stepperRange(freshData()).min);
+  const [moved, setMoved] = useState(null); // { amount, before, via } after money moved
+  const [notice, setNotice] = useState(null);
+  const [lockNotice, setLockNotice] = useState(null);
+  const [offerAsked, setOfferAsked] = useState(false);
+  const [lowBalanceAlert, setLowBalanceAlert] = useState(false);
+  const [backStack, setBackStack] = useState([]);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [faceIdFor, setFaceIdFor] = useState('move'); // 'move' | 'overdraft' | 'freeze'
+  const [faceIdRun, setFaceIdRun] = useState(0); // remounts Face ID for each attempt
+  const [faceIdFailsLeft, setFaceIdFailsLeft] = useState(scenario.faceIdFails ? 1 : 0);
+  const [wrongPins, setWrongPins] = useState(0);
+  const [transferFailsLeft, setTransferFailsLeft] = useState(scenario.transferFails ? 1 : 0);
+  const [shown, setShown] = useState(() =>
+    scenario.start === 'sms' ? ['SMS'] : scenario.start === 'decline' ? ['Push', 'Decline screen'] : ['Push']
+  );
+
+  const { day, time } = useMemo(() => splitTime(data.payment.time), [data.payment.time]);
+
+  const problems = checkNumbers(freshData());
+  if (problems.length) console.warn('Clarium data does not add up:', problems);
+
+  // The decline happens when the scenario starts.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return; // React dev mode runs effects twice
+    started.current = true;
+    events.log('decline_shown', scenario.start === 'sms' ? 'sms' : 'push');
+  }, [events, scenario.start]);
+
+  const go = (next, force = false) => {
+    // After money has moved (and isn't undone), only Undo leads back to the decline.
+    if (next === 'decline' && moved && !force) next = 'done';
+    setScreen(next);
+    const name = SHOWN[next];
+    if (name) setShown((list) => (list[list.length - 1] === name ? list : [...list, name]));
+  };
+  const goFrom = (from, next) => {
+    setBackStack((stack) => [...stack, from]);
+    go(next);
+  };
+  const goBack = () => {
+    const prev = backStack[backStack.length - 1] || 'decline';
+    setBackStack((stack) => stack.slice(0, -1));
+    go(prev);
+  };
+
+  const openDecline = (via) => {
+    events.log('push_opened', via);
+    setNotice(null);
+    go('decline');
+  };
+
+  const startMove = () => {
+    events.log('fix_tapped', 'move');
+    setNotice(null);
+    setChatOpen(false);
+    go('confirm');
+  };
+
+  const startOverdraft = () => {
+    events.log('fix_tapped', 'overdraft');
+    setChatOpen(false);
+    go('odconfirm');
+  };
+
+  const scanFor = (what) => {
+    setFaceIdFor(what);
+    setFaceIdRun((n) => n + 1);
+    go('faceid');
+  };
+
+  // Face ID (or the correct PIN) confirmed: do what it was for.
+  const verified = () => {
+    if (faceIdFor === 'freeze') {
+      events.log('card_frozen');
+      go('frozen');
+      return;
+    }
+    if (transferFailsLeft > 0) {
+      setTransferFailsLeft((n) => n - 1);
+      events.log('fix_failed', faceIdFor);
+      go('e1');
+      return;
+    }
+    const via = faceIdFor === 'overdraft' ? 'overdraft' : 'savings';
+    const amt = via === 'overdraft' ? data.suggested_move : amount;
+    const before = baseData;
+    setData(moveIn(baseData, amt, via));
+    setMoved({ amount: amt, before, via });
+    events.log('fix_done', faceIdFor);
+    if (via === 'overdraft') events.log('overdraft_used');
+    go('done');
+    events.log('retry_success', 'simulated');
+  };
+
+  const faceIdOk = () => {
+    events.log('faceid_ok');
+    verified();
+  };
+  const faceIdFail = () => {
+    events.log('faceid_fail', 'face');
+    setFaceIdFailsLeft((n) => n - 1);
+    go('pin');
+  };
+  const pinOk = () => {
+    events.log('faceid_ok', 'pin');
+    verified();
+  };
+  const pinWrong = () => {
+    events.log('faceid_fail', 'pin');
+    const n = wrongPins + 1;
+    setWrongPins(n);
+    if (n >= 3) go('e2');
+  };
+
+  const undo = () => {
+    events.log('undo');
+    setData(moved.before);
+    setNotice(doneCopy.afterUndo(moved.amount));
+    setMoved(null);
+    go('decline', true);
+  };
+
+  const payOther = () => {
+    events.log('fix_tapped', 'pay_another_way');
+    setChatOpen(false);
+    goFrom(screen === 'payother' ? 'decline' : screen, 'payother');
+  };
+
+  const talk = (from, via = 'talk_to_us') => {
+    events.log('handover_started', via);
+    goFrom(from, 'handover');
+  };
+
+  const freeze = () => {
+    setChatOpen(false);
+    scanFor('freeze');
+  };
+
+  const answerOffer = (yes) => {
+    setOfferAsked(true);
+    setLowBalanceAlert(yes);
+  };
+
+  // E4 (scenario 8): "Try again" → lock screen, "Try your card at the till again."
+  const tryAtTill = () => {
+    setLockNotice(declineCopy.tryAtTill);
+    go('lock');
+  };
+
+  // The decline screen and the chat describe the decline as it happened.
+  const declineData = moved ? { ...moved.before, overdraft: data.overdraft, settings: data.settings } : data;
+
+  const chat = useChat({
+    data: declineData,
+    events,
+    actions: {
+      startMove,
+      payOther,
+      freeze,
+      closeChat: () => setChatOpen(false),
+      handover: (via) => talk('decline', via),
+      then: (what) => {
+        if (what === 'confirm') startMove();
+        else if (what === 'handover') talk('decline', 'person');
+        else if (what === 'payother') payOther();
+      },
+    },
+  });
+
+  // Report the chat to the page, for the logic trace cards.
+  useEffect(() => {
+    onChat?.(chat.messages);
+  }, [chat.messages, onChat]);
+
+  const openChat = () => {
+    if (!assistantOn) return;
+    chat.open();
+    setChatOpen(true);
+    setShown((list) => (list[list.length - 1] === SHOWN.chat ? list : [...list, SHOWN.chat]));
+  };
+
+  // Assistant switched off (panel or Settings): the chat closes.
+  useEffect(() => {
+    if (!assistantOn) setChatOpen(false);
+  }, [assistantOn]);
+
+  // Scenarios 3, 4, 5: open the chat and send their messages, one after another.
+  const autoSent = useRef(false);
+  useEffect(() => {
+    if (autoSent.current || !scenario.chat || !assistantOn) return;
+    autoSent.current = true;
+    openChat();
+    scenario.chat.forEach((text, i) => {
+      setTimeout(() => chat.send(text), 400 + i * (REPLY_MS + 1100));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const setAlerts = (value) => setData((d) => ({ ...d, settings: { ...d.settings, alerts: value } }));
+
+  const received = useMemo(() => {
+    const chatLines = chat.messages
+      .filter((m) => m.kind === 'user' || m.kind === 'assistant')
+      .map((m) => ({ who: m.kind, text: m.text }));
+    const tried = events
+      .entries()
+      .filter((e) => ['fix_tapped', 'faceid_fail', 'fix_failed', 'fix_done', 'undo', 'card_frozen'].includes(e.name))
+      .map((e) => (e.detail ? `${e.name} (${e.detail})` : e.name));
+    const lastUser = [...chat.messages].reverse().find((m) => m.kind === 'user');
+    return {
+      reason: scenario.reasonUnknown ? '' : declineCopy.title,
+      shown,
+      chat: chatLines,
+      tried,
+      wants: lastUser ? `"${lastUser.text}"` : `"${declineCopy.talk}"`,
+    };
+    // events.entries() changes as events are logged; screen changes re-run this
+  }, [chat.messages, shown, events, screen, scenario.reasonUnknown]);
+
+  let content;
+  switch (screen) {
+    case 'lock':
+      content = <LockScreen data={data} day={day} time={time} notice={lockNotice} onOpen={() => openDecline()} />;
+      break;
+    case 'sms':
+      content = <SmsScreen data={data} onLink={() => openDecline('sms')} />;
+      break;
+    case 'decline':
+      content = (
+        <>
+          <DeclineScreen
+            data={declineData}
+            notice={notice}
+            assistantOn={assistantOn}
+            reasonUnknown={scenario.reasonUnknown}
+            onMove={startMove}
+            onOverdraft={startOverdraft}
+            onPayOther={payOther}
+            onAsk={openChat}
+            onTalk={() => talk('decline')}
+            onTryAgain={tryAtTill}
+            onSettings={() => goFrom('decline', 'settings')}
+            inert={chatOpen}
+          />
+          {chatOpen && (
+            <ChatSheet data={declineData} chat={chat} onClose={() => setChatOpen(false)} onTalk={() => talk('decline')} />
+          )}
+        </>
+      );
+      break;
+    case 'confirm':
+      content = (
+        <ConfirmScreen
+          data={data}
+          amount={amount}
+          setAmount={setAmount}
+          onConfirm={() => scanFor('move')}
+          onBack={() => go('decline')}
+          onTalk={() => talk('confirm')}
+        />
+      );
+      break;
+    case 'odconfirm':
+      content = (
+        <OverdraftConfirmScreen
+          data={data}
+          onConfirm={() => scanFor('overdraft')}
+          onBack={() => go('decline')}
+          onTalk={() => talk('odconfirm')}
+        />
+      );
+      break;
+    case 'faceid':
+      content = (
+        <FaceIdScreen
+          key={faceIdRun}
+          fail={faceIdFailsLeft > 0}
+          onSuccess={faceIdOk}
+          onFail={faceIdFail}
+          onTalk={() => talk(faceIdFor === 'freeze' ? 'decline' : faceIdFor === 'overdraft' ? 'odconfirm' : 'confirm')}
+        />
+      );
+      break;
+    case 'pin':
+      content = (
+        <PinScreen
+          pin={DEMO_PIN}
+          onOk={pinOk}
+          onWrong={pinWrong}
+          onTalk={() => talk(faceIdFor === 'overdraft' ? 'odconfirm' : faceIdFor === 'freeze' ? 'decline' : 'confirm')}
+        />
+      );
+      break;
+    case 'e1':
+      content = (
+        <ErrorScreen
+          code="E1"
+          onTryAgain={() => scanFor(faceIdFor)}
+          onPayOther={payOther}
+          onTalk={() => talk('e1')}
+        />
+      );
+      break;
+    case 'e2':
+      content = <ErrorScreen code="E2" onTalk={() => talk('e2')} />;
+      break;
+    case 'done':
+      content = (
+        <DoneScreen
+          amount={moved.amount}
+          available={availableAfter(moved.before, moved.amount)}
+          viaOverdraft={moved.via === 'overdraft'}
+          showOffer={!offerAsked}
+          onOffer={answerOffer}
+          onUndo={undo}
+          onTalk={() => talk('done')}
+        />
+      );
+      break;
+    case 'payother':
+      content = (
+        <PayOtherScreen showOffer={!offerAsked} onOffer={answerOffer} onBack={goBack} onTalk={() => talk('payother')} />
+      );
+      break;
+    case 'handover':
+      content = (
+        <HandoverScreen
+          data={declineData}
+          received={received}
+          canMove={data.savings.balance > 0 && !moved && !scenario.reasonUnknown}
+          onMove={startMove}
+          onPayOther={payOther}
+          onBack={goBack}
+        />
+      );
+      break;
+    case 'frozen':
+      content = <FrozenScreen onTalk={() => talk('frozen')} />;
+      break;
+    case 'settings':
+      content = (
+        <SettingsScreen
+          assistantOn={assistantOn}
+          alerts={data.settings.alerts}
+          onAssistant={onAssistant}
+          onAlerts={setAlerts}
+          onBack={goBack}
+          onTalk={() => talk('settings')}
+        />
+      );
+      break;
+    default:
+      content = null;
+  }
+
+  const dark = ['lock', 'faceid', 'pin'].includes(screen);
+  return (
+    <div className="phone-slot" data-low-balance-alert={lowBalanceAlert ? 'on' : 'off'} data-screen={screen}>
+      <PhoneFrame time={time} darkStatus={dark} reserveWidth={reserveWidth}>
+        {content}
+      </PhoneFrame>
+    </div>
+  );
+}

@@ -15,6 +15,7 @@ export default function LockScreen({ data, day, time, onOpen, notice }) {
         </p>
       )}
 
+      {!notice && (
       <button type="button" className="push" onClick={onOpen} aria-label={`${ui.pushLabel} ${alerts.S1(data)}`}>
         <span className="push-head">
           <AppIcon />
@@ -22,6 +23,7 @@ export default function LockScreen({ data, day, time, onOpen, notice }) {
         </span>
         <span className="push-text">{alerts.S1(data)}</span>
       </button>
+      )}
     </section>
   );
 }

@@ -264,4 +264,48 @@ export const ui = {
     wants: 'What she wants',
   },
   nothingYet: 'Nothing yet',
+  // Step 4 screens
+  enterPin: 'Enter your PIN',
+  deleteDigit: 'Delete',
+  pinEntered: (n) => `${n} of 4 digits entered`,
+  faceIdFailed: "Face ID didn't recognise you",
+  smsFrom: 'Clarium',
+  overdraftAmount: 'Amount',
+};
+
+// ---------- Demo panel (presenter only, never in the phone) ----------
+
+export const panel = {
+  title: 'Demo panel',
+  hint: 'D hides this panel. Keys 1–9 and 0 switch scenarios while it is open.',
+  tabs: { scenarios: 'Scenarios', errors: 'Errors', events: 'Events', backup: 'Backup' },
+  assistant: 'Assistant',
+  eligible: 'Overdraft eligible',
+  on: 'On',
+  off: 'Off',
+  pin: (pin) => `Demo PIN: ${pin}`,
+  timeToFix: 'Time to fix',
+  fixed: 'Fixed',
+  yes: 'yes',
+  no: 'no',
+  noEvents: 'No events yet.',
+  traceTitle: 'Logic trace',
+  traceEmpty: 'Each assistant reply shows its trace here.',
+  trace: {
+    intent: 'Intent',
+    context: 'Context',
+    guidance: 'Guidance',
+    action: 'Action',
+    escalation: 'Escalation',
+    checks: 'Checks',
+    feedback: 'Feedback',
+  },
+  traceNoFeedback: '–',
+  errorsNote: 'E3 (offline) and E5 (data can\'t load) switches arrive with step 5.',
+  errorRows: [
+    ['E1', 'Transfer fails', '6'],
+    ['E2', 'Face ID fails, 3 wrong PINs', '7'],
+    ['E4', 'Reason not stated', '8'],
+  ],
+  backupNote: 'F (fraud block) and G (delegated recovery) are optional (steps 7–8) and not built yet.',
 };

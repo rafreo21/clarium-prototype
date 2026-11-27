@@ -849,7 +849,454 @@ body {
   font-size: 15px;
 }
 
+/* ---------- Step 4: new phone screens ---------- */
+
+.phone-slot {
+  flex: none;
+}
+
+/* SMS (screen 7) */
+.sms {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.sms-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sms-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #8a8a90;
+  color: #fff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sms-from {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sms-from:focus {
+  outline: none;
+}
+
+.sms-thread {
+  padding: 20px 16px;
+}
+
+.sms-bubble {
+  margin: 0;
+  max-width: 86%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border-bottom-left-radius: 6px;
+  background: #e9e9eb;
+  color: var(--ink);
+}
+
+.sms-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #1d4ed8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* PIN fallback (E2) */
+.pin {
+  position: absolute;
+  inset: 0;
+  background: #1c1c1e;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 110px;
+  gap: 18px;
+}
+
+.pin-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.pin-title:focus {
+  outline: none;
+}
+
+.pin-dots {
+  display: flex;
+  gap: 18px;
+}
+
+.pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+
+.pin-dot.is-filled {
+  background: #fff;
+}
+
+.pin-message {
+  margin: 0;
+  min-height: 24px;
+  color: #fca5a5;
+}
+
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 16px 24px;
+}
+
+.pin-key {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font: inherit;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.pin-talk {
+  position: absolute;
+  bottom: 40px;
+  left: 24px;
+  right: 24px;
+  width: auto;
+  color: #fff;
+}
+
+.faceid-glyph.is-fail {
+  color: #fca5a5;
+}
+
+/* Scenario 2: overdraft option with its cost on the button */
+.btn-with-cost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.btn-cost {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--body);
+}
+
+.credit-line {
+  text-align: center;
+}
+
+.od-facts {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.od-facts div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.od-facts dt {
+  color: var(--body);
+}
+
+.od-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------- Demo panel and logic trace (presenter only) ---------- */
+
+.stage.has-panel {
+  gap: 24px;
+  padding: 0 24px;
+}
+
+.panel,
+.trace-col {
+  flex: none;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.panel {
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  padding: 16px 16px 8px;
+}
+
+.panel-title,
+.trace-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.panel-hint,
+.panel-note {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--body);
+}
+
+.panel-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 8px 16px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.panel-tab {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.panel-tab[aria-selected='true'] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.panel-body {
+  padding: 8px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scenario-list,
+.error-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scenario {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.scenario[aria-current='true'] {
+  border-color: var(--accent);
+  background: #f0fdf4;
+}
+
+.scenario kbd {
+  min-width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panel-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  font-weight: 600;
+}
+
+.panel-pin {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.events-summary {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.events-summary div {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.events-summary dt {
+  font-size: 14px;
+  color: var(--body);
+}
+
+.events-summary dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.events-log {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.events-log li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.ev-t {
+  min-width: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--body);
+}
+
+.ev-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+}
+
+.ev-detail {
+  color: var(--body);
+}
+
+.trace-col {
+  width: 340px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trace-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: #fff;
+}
+
+.trace-card.is-latest {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.trace-reply {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--body);
+}
+
+.trace-card dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.trace-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.trace-row dt {
+  font-weight: 700;
+}
+
+.trace-row dd {
+  margin: 0;
+}
+
+.trace-escalation dd {
+  font-weight: 600;
+}
+
 /* ---------- Shared ---------- */
+
+/* Headings take focus only so screen readers land on them; they aren't
+   controls, so no focus ring (buttons and fields keep theirs). */
+[tabindex='-1']:focus,
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
 
 .visually-hidden {
   position: absolute;

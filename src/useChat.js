@@ -56,7 +56,14 @@ export function useChat({ data, events, actions }) {
 
   // Show thinking lines, then the reply, then do its "Then".
   const respond = (match, said) => {
-    const r = buildReply(match, dataRef.current, said);
+    // Test-only (dev builds): the browser test can force the next reply's text,
+    // to prove a wrong number is blocked and the trace shows why.
+    let forced;
+    if (import.meta.env?.DEV && typeof window !== 'undefined' && window.__clariumForceText) {
+      forced = window.__clariumForceText;
+      window.__clariumForceText = null;
+    }
+    const r = buildReply(match, dataRef.current, said, forced);
     events.log('intent', match.intent);
     setBusy(true);
     let t = 0;

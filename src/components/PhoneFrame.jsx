@@ -4,24 +4,25 @@ const PHONE_H = 844;
 const PHONE_W = 390;
 const MARGIN = 48; // breathing room around the phone, in px
 
-// Scale the phone down (never up) so the whole 390 x 844 frame fits the window.
-function useFit() {
+// Scale the phone down (never up) so the whole 390 x 844 frame fits the window,
+// leaving `reserveWidth` px for the demo panel and trace column when they show.
+function useFit(reserveWidth = 0) {
   const [fit, setFit] = useState(1);
   useEffect(() => {
     const update = () => {
       const h = (window.innerHeight - MARGIN) / PHONE_H;
-      const w = (window.innerWidth - MARGIN) / PHONE_W;
+      const w = (window.innerWidth - MARGIN - reserveWidth) / PHONE_W;
       setFit(Math.min(1, h, w));
     };
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
-  }, []);
+  }, [reserveWidth]);
   return fit;
 }
 
-export default function PhoneFrame({ time, darkStatus = false, children }) {
-  const fit = useFit();
+export default function PhoneFrame({ time, darkStatus = false, reserveWidth = 0, children }) {
+  const fit = useFit(reserveWidth);
   return (
     <div className="phone-fit" style={{ '--fit': fit }}>
       <div className="phone" role="application" aria-label="Clarium app prototype">

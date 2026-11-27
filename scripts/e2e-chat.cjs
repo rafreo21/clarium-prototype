@@ -212,7 +212,9 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('After a move, handover offers no second move', !(await has('Move €25 from Savings (free)')));
   await p.getByRole('button', { name: 'Pay another way' }).click();
   await p.getByRole('button', { name: 'Back' }).click();
-  check('Done → Talk to us → Pay another way → Back returns to Done, not the decline', await has('€25 moved. You can try your card again now.') && !(await has('Not enough money in Current')));
+  check('Done → Talk to us → Pay another way → Back returns to Talk to us, not the decline', (await p.locator('h1').innerText()) === 'Talk to us');
+  await p.getByRole('button', { name: 'Back' }).click();
+  check('…and Back again returns to Done', await has('€25 moved. You can try your card again now.') && !(await has('Not enough money in Current')));
   await p.getByRole('button', { name: /Undo this move/ }).click();
   check('Undo still returns to the decline with the original numbers', await has('Move undone. €25 is back in Savings.') && await has('€18.20 available. €30 is held'));
   await p.getByRole('button', { name: 'Ask a question' }).click();
