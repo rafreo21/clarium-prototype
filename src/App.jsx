@@ -60,6 +60,7 @@ export default function App() {
         return;
       }
       if (panelOpen && /^[0-9]$/.test(e.key)) startScenario(e.key);
+      if (panelOpen && /^[fFgG]$/.test(e.key)) startScenario(e.key.toUpperCase());
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

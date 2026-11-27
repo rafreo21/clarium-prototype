@@ -18,6 +18,15 @@ import FrozenScreen from './screens/FrozenScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
 import SmsScreen from './screens/SmsScreen.jsx';
 import ErrorScreen from './screens/ErrorScreen.jsx';
+import {
+  FraudAskScreen,
+  FraudCheckingScreen,
+  FraudFrozenScreen,
+  RuleOfferScreen,
+  RuleActedScreen,
+  RulesScreen,
+} from './screens/BackupScreens.jsx';
+import { backup as backupCopy } from './copy.js';
 
 const DAYS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
@@ -55,6 +64,14 @@ const SHOWN = {
   settings: 'Settings',
   e1: 'Transfer failed',
   e2: 'Paused for security',
+  fpush: 'Push',
+  fask: 'Was this you?',
+  fchecking: 'Checking',
+  ffrozen: 'Card frozen',
+  goffer: 'Automatic top-up offer',
+  glock: 'Push',
+  gacted: 'We moved €25',
+  grules: 'Automatic top-ups',
 };
 
 // The phone. Remounted (by key) for every scenario, so each starts clean.
@@ -100,6 +117,11 @@ export default function Prototype({
   const [faceIdFailsLeft, setFaceIdFailsLeft] = useState(scenario.faceIdFails ? 1 : 0);
   const [wrongPins, setWrongPins] = useState(0);
   const [transferFailsLeft, setTransferFailsLeft] = useState(scenario.transferFails ? 1 : 0);
+  // Backup G: the top-up rule and its automatic moves.
+  const [ruleLimit, setRuleLimit] = useState(backupCopy.ruleLimits[0]);
+  const [ruleOn, setRuleOn] = useState(false);
+  const [ruleMoves, setRuleMoves] = useState([]);
+  const [ruleUndone, setRuleUndone] = useState(false);
   const [shown, setShown] = useState(() =>
     scenario.start === 'sms' ? ['SMS'] : scenario.start === 'decline' ? ['Push', 'Decline screen'] : ['Push']
   );
@@ -114,6 +136,7 @@ export default function Prototype({
   useEffect(() => {
     if (started.current) return; // React dev mode runs effects twice
     started.current = true;
+    if (scenario.start === 'goffer') return; // G starts after a fix, not with a decline
     events.log('decline_shown', scenario.start === 'sms' ? 'sms' : 'push');
   }, [events, scenario.start]);
 
@@ -162,6 +185,18 @@ export default function Prototype({
 
   // Face ID (or the correct PIN) confirmed: do what it was for.
   const verified = () => {
+    if (faceIdFor === 'fraudYes') {
+      go('fchecking'); // the risk rules decide, not the AI
+      return;
+    }
+    if (faceIdFor === 'rule') {
+      setRuleOn(true);
+      // Next time she's short at a till: the rule acts, within its limit.
+      const amt = Math.min(ruleLimit, data.suggested_move);
+      setRuleMoves([{ time: data.payment.time, merchant: data.payment.merchant, payment: data.payment.amount, amount: amt }]);
+      go('glock');
+      return;
+    }
     if (faceIdFor === 'freeze') {
       events.log('card_frozen');
       go('frozen');
@@ -332,6 +367,86 @@ export default function Prototype({
     case 'lock':
       content = <LockScreen data={data} day={day} time={time} notice={lockNotice} onOpen={() => openDecline()} />;
       break;
+    case 'fpush':
+      content = (
+        <LockScreen data={data} day={day} time={time} pushText={backupCopy.fraudAsk(data)} onOpen={() => {
+          events.log('push_opened');
+          go('fask');
+        }} />
+      );
+      break;
+    case 'fask':
+      content = (
+        <FraudAskScreen
+          data={data}
+          onYes={() => scanFor('fraudYes')}
+          onNo={() => {
+            events.log('card_frozen');
+            go('ffrozen');
+          }}
+          onTalk={() => talk('fask')}
+        />
+      );
+      break;
+    case 'fchecking':
+      content = <FraudCheckingScreen onTalk={() => talk('fchecking')} />;
+      break;
+    case 'ffrozen':
+      content = <FraudFrozenScreen onTalk={() => talk('ffrozen')} />;
+      break;
+    case 'goffer':
+      content = (
+        <RuleOfferScreen
+          limit={ruleLimit}
+          onLimit={setRuleLimit}
+          onConfirm={() => scanFor('rule')}
+          onNotNow={() => go('gnone')}
+          onTalk={() => talk('goffer')}
+        />
+      );
+      break;
+    case 'gnone':
+      content = <LockScreen data={data} day={day} time={time} showPush={false} />;
+      break;
+    case 'glock':
+      content = (
+        <LockScreen
+          data={data}
+          day={day}
+          time={time}
+          pushText={backupCopy.ruleActed(data, ruleMoves[0]?.amount ?? data.suggested_move)}
+          onOpen={() => go('gacted')}
+        />
+      );
+      break;
+    case 'gacted':
+      content = (
+        <RuleActedScreen
+          data={data}
+          amount={ruleMoves[0]?.amount ?? data.suggested_move}
+          undone={ruleUndone}
+          onUndo={() => {
+            events.log('undo');
+            setRuleUndone(true);
+          }}
+          onChange={() => goFrom('gacted', 'grules')}
+          onTalk={() => talk('gacted')}
+        />
+      );
+      break;
+    case 'grules':
+      content = (
+        <RulesScreen
+          data={data}
+          on={ruleOn}
+          limit={ruleLimit}
+          moves={ruleUndone ? [] : ruleMoves}
+          onToggle={setRuleOn}
+          onBack={goBack}
+          onTalk={() => talk('grules')}
+        />
+      );
+      break;
     case 'sms':
       content = <SmsScreen data={data} onLink={() => openDecline('sms')} />;
       break;
@@ -466,7 +581,7 @@ export default function Prototype({
       content = null;
   }
 
-  const dark = ['lock', 'faceid', 'pin'].includes(screen);
+  const dark = ['lock', 'faceid', 'pin', 'fpush', 'glock', 'gnone'].includes(screen);
   return (
     <div className="phone-slot" data-low-balance-alert={lowBalanceAlert ? 'on' : 'off'} data-screen={screen}>
       <PhoneFrame

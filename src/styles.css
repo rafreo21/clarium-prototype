@@ -1345,6 +1345,76 @@ body {
   color: var(--accent-ink);
 }
 
+/* ---------- Backup moments F and G ---------- */
+
+.actions-row {
+  flex-direction: row;
+}
+
+.actions-row .btn {
+  flex: 1;
+}
+
+.released {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  font-weight: 600;
+}
+
+.released-icon {
+  color: var(--accent);
+  display: inline-flex;
+}
+
+.limit-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.segmented-wide {
+  display: flex;
+}
+
+.segmented-wide .segment {
+  flex: 1;
+}
+
+.setting-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.moves {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.moves-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.moves-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 15px;
+}
+
 /* ---------- Shared ---------- */
 
 /* Headings take focus only so screen readers land on them; they aren't

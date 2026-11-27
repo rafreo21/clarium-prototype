@@ -28,6 +28,9 @@ export const SCENARIOS = [
   { key: '8', name: 'Reason not stated', start: 'lock', reasonUnknown: true },
   { key: '9', name: 'SMS-only', start: 'sms' },
   { key: '0', name: 'Reset', start: 'lock', reset: true },
+  // Backup moments (build spec 9b), keys F and G
+  { key: 'F', name: 'Suspected fraud block', start: 'fpush', backup: true },
+  { key: 'G', name: 'Delegated recovery', start: 'goffer', backup: true },
 ];
 
-export const scenarioByKey = (k) => SCENARIOS.find((s) => s.key === k) || SCENARIOS[0];
+export const scenarioByKey = (k) => SCENARIOS.find((s) => s.key === String(k).toUpperCase()) || SCENARIOS[0];

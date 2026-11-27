@@ -3,7 +3,9 @@ import { alerts, ui } from '../copy.js';
 
 // Screen 1: lock screen with the S1 push. Tapping the push opens the app.
 // (Talk to us on this screen: tapping the push is the route in, decision 17.)
-export default function LockScreen({ data, day, time, onOpen, notice }) {
+// `pushText` replaces S1 for the backup moments (F, G); `showPush` false hides it.
+export default function LockScreen({ data, day, time, onOpen, notice, pushText, showPush = true }) {
+  const text = pushText || alerts.S1(data);
   return (
     <section className="lock" aria-label="Lock screen">
       <div className="lock-date">{day}</div>
@@ -15,13 +17,13 @@ export default function LockScreen({ data, day, time, onOpen, notice }) {
         </p>
       )}
 
-      {!notice && (
-      <button type="button" className="push" onClick={onOpen} aria-label={`${ui.pushLabel} ${alerts.S1(data)}`}>
+      {!notice && showPush && (
+      <button type="button" className="push" onClick={onOpen} aria-label={`${ui.pushLabel} ${text}`}>
         <span className="push-head">
           <AppIcon />
           <span className="push-app">{ui.wordmark}</span>
         </span>
-        <span className="push-text">{alerts.S1(data)}</span>
+        <span className="push-text">{text}</span>
       </button>
       )}
     </section>

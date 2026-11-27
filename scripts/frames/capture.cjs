@@ -211,6 +211,121 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
     layers: [{ img: 'on' }, { img: 'off', crop: sw, at: 0, out: 1100 }, { img: 'off-nosee', crop: see, at: 0, out: 1700 }],
   });
 
+  // ---- Backup: fraud (key F) ----
+  const lockPush = async () => {
+    await cap('push-end');
+    const pb = await box(['.push']);
+    await setVis(['.push'], 'hidden');
+    await cap('push-base');
+    await setVis(['.push'], '');
+    return pb;
+  };
+  // b1a "Was this you?" Yes / No: the push rises, then the screen.
+  await start('b1a-was-this-you', 'f');
+  let pb = await lockPush();
+  let tapPush = await center('.push');
+  await push();
+  await page.waitForTimeout(300);
+  await cap('ask');
+  write({
+    slide: 'Backup: fraud',
+    taps: [{ ...tapPush, at: 1500 }],
+    layers: [{ img: 'push-base' }, { img: 'push-end', crop: pb, at: 600, rise: 16 }, { img: 'ask', at: 1800 }],
+  });
+
+  // b1b Yes → Face ID → "We're checking it now" (then released)
+  await start('b1b-checking', 'f');
+  await push();
+  await page.waitForTimeout(300);
+  await cap('ask');
+  const tapYes = await center('.actions-row .btn:first-child');
+  await page.getByRole('button', { name: 'Yes', exact: true }).click();
+  await page.waitForTimeout(250);
+  await cap('scan');
+  await page.getByRole('heading', { name: 'Thanks.' }).waitFor({ timeout: 5000 });
+  await page.waitForTimeout(150);
+  await cap('checking');
+  await page.locator('.released').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(100);
+  await cap('released');
+  const rel = await box(['.released']);
+  write({
+    slide: 'Backup: fraud',
+    taps: [{ ...tapYes, at: 900 }],
+    layers: [{ img: 'ask' }, { img: 'scan', at: 1200 }, { img: 'checking', at: 2300 }, { img: 'released', crop: rel, at: 3100, rise: 6 }],
+  });
+
+  // b1c No → card frozen (card → lock), new card on its way
+  await start('b1c-frozen', 'f');
+  await push();
+  await page.waitForTimeout(300);
+  await cap('ask');
+  const tapNo = await center('.actions-row .btn:last-child');
+  await page.getByRole('button', { name: 'No', exact: true }).click();
+  await page.waitForTimeout(250);
+  await cap('frozen');
+  const fIcon = await box(['.frozen-card']);
+  await page.evaluate(() => {
+    document.querySelector('.frozen-card').innerHTML =
+      '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="13" width="44" height="30" rx="5"></rect><path d="M6 22h44M14 34h10"></path></svg>';
+  });
+  await cap('card');
+  write({
+    slide: 'Backup: fraud',
+    taps: [{ ...tapNo, at: 900 }],
+    layers: [{ img: 'ask' }, { img: 'card', at: 1200 }, { img: 'frozen', crop: fIcon, at: 1900 }],
+  });
+
+  // ---- Backup: delegated recovery (key G) ----
+  // b2a Set the rule once: €25 → €50, then Face ID
+  await start('b2a-set-rule', 'g');
+  await cap('offer25');
+  const seg = await box(['.segmented-wide']);
+  const tap50 = await center('.segmented-wide .segment:nth-child(2)');
+  const tapOk = await center('.btn-primary');
+  await page.getByRole('radio', { name: '€50' }).click();
+  await page.waitForTimeout(100);
+  await cap('offer50');
+  await page.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await page.waitForSelector('.faceid-glyph.is-ok', { timeout: 5000 });
+  await page.waitForTimeout(50);
+  await cap('tick');
+  write({
+    slide: 'Backup: delegated',
+    taps: [{ ...tap50, at: 800 }, { ...tapOk, at: 1800 }],
+    layers: [{ img: 'offer25' }, { img: 'offer50', crop: seg, at: 1000 }, { img: 'tick', at: 2100 }],
+  });
+
+  // b2b "We moved €25…" with Undo: the notification rises, then the screen
+  dir = path.join(buildDir, 'b2b-we-moved');
+  fs.mkdirSync(dir, { recursive: true });
+  await page.getByRole('button', { name: /Clarium notification/ }).waitFor({ timeout: 5000 });
+  await page.waitForTimeout(150);
+  pb = await lockPush();
+  tapPush = await center('.push');
+  await push();
+  await page.waitForTimeout(300);
+  await cap('acted');
+  write({
+    slide: 'Backup: delegated',
+    taps: [{ ...tapPush, at: 1500 }],
+    layers: [{ img: 'push-base' }, { img: 'push-end', crop: pb, at: 600, rise: 16 }, { img: 'acted', at: 1800 }],
+  });
+
+  // b2c Settings › Automatic top-ups: the rule, its limit, every automatic move
+  dir = path.join(buildDir, 'b2c-your-rules');
+  fs.mkdirSync(dir, { recursive: true });
+  await page.getByRole('button', { name: 'Change your rule' }).click();
+  await page.waitForTimeout(300);
+  await cap('rules');
+  const mv = await box(['.moves']);
+  await setVis(['.moves'], 'hidden');
+  await cap('rules-base');
+  write({
+    slide: 'Backup: delegated',
+    layers: [{ img: 'rules-base' }, { img: 'rules', crop: mv, at: 900, rise: 8 }],
+  });
+
   await browser.close();
   console.log('captured', fs.readdirSync(buildDir).join(', '));
 })().catch((e) => {

@@ -257,6 +257,9 @@ Small labels on screens, not said by the assistant.
 
 - **PIN screen (Face ID fallback):** Enter your PIN
 - **Overdraft confirm (scenario 2):** Amount
+- **Fraud block, "No" (key F):** If you need us now, call 0800 000 000.
+- **Delegated recovery (key G), rule offer and Settings:** Never over your limit. Never from credit. Never twice in a day without asking.
+- **Settings › Automatic top-ups (key G):** Automatic top-ups · Limit · Automatic moves
 
 ## Backup slide lines (optional build, keys F and G)
 

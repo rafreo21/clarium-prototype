@@ -7,7 +7,7 @@
 **Build order and priorities**
 1. Must-haves before Wed 2 Dec, 10:30: **step 3** (chat), **step 4** (demo panel, scenarios, logic trace, Events tab), **step 5** (errors E1–E5), then **the 14 deck frames** (build spec 9e; static if motion isn't done yet).
 2. Then **step 6** (motion, transitions.dev), then **redo the frames with motion**.
-3. Only if there's time: the **F/G backup screens** (needed for the 6 backup frames; if they aren't built, say so and the wireframes are used instead), then **H–K**.
+3. Only if there's time: ~~the F/G backup screens~~ (built 27 Nov, decision 30), then **H–K**.
 
 **Rules for the rest of the build**
 - In step 4, the **logic trace and the Events tab are must-haves**, not extras: they prove "conversational logic" and "how we'd measure it". The trace shows Intent, Context, Guidance, Action, Escalation, Checks and Feedback for every assistant reply, and "Escalation: fraud → person, AI skipped" on scenario 4.
@@ -55,6 +55,7 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | 27 | C6 is never a dead end; more trigger words (27 Nov) | After C6, three buttons: "Freeze with Face ID" (→ Face ID → card frozen) · "Talk to a person" (→ handover) · "It was me after all" (→ closes the chat on the decline screen, nothing frozen, logs intent fraud_cancelled). In the script, copy.js and the copy check. Fraud triggers add "freeze" and "lost my card"; distress adds "frustrated", "annoyed", "angry", "upset" (build spec section 6). The back stack for Talk to us stays. |
 | 28 | Answers to the step 4 calls (27 Nov) | "Enter your PIN" and "Amount" kept (script: Screen labels). Scenario 8 gets "Ask a question" back with new reply C14 (any question; fraud, person, distress first). "No cost from us" under Pay another way on every decline screen. Details in Step 5 below. |
 | 29 | E3, E5 and errors as events (27 Nov) | E3 banner and E5 switches in the Errors tab. E5: skeleton, title, C13 inline, Move money from €45 (payment rounded up), no balance anywhere. Every error logs error_shown (E1–E5). Small calls in Step 5 below. |
+| 30 | F and G built now (27 Nov) | The user asked to build the backup moments before motion. Keys F and G and the Backup tab; all 6 screens per spec 9b; new labels in the script under Screen labels. All 14 deck frames now come from the prototype. Details under "Steps 7" below. |
 
 ### Build spec 9d checked against the build (26 Nov)
 
@@ -293,8 +294,30 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - **Sizes:** 51–225 KB each (limit 1 MB). The largest is 08b (three full chat states).
 - **What moves:** 04 the push rises in · 07a title, then the numbers, then the options · 07b confirm, a tap on "Confirm with Face ID", the scan, the tick · 07c the tick, then "Available in Current" €18.20 → €43.20 · 08a title, numbers, options (Pay another way first), "You don't have to use credit." · 08b "Checking your balance…", "Checking pending payments…", C1 · 08c C6, a tap on "Freeze with Face ID", the scan, card frozen with the card icon, then card → lock · 11 the switch goes Off → On, then "What the assistant can see" appears.
 - **Checked:** `frames/index.html` opened as a file in Chromium: all 8 load in `<img>` tags, start states at 0.3 s and end states at 3.2 s; reduced motion shows the end state (checked on the SVG opened directly; the headless browser doesn't pass the setting into `<img>` SVGs, and without animation every frame rests on its end state anyway).
-- **Not made yet:** the 6 backup frames (b1a–b2c). They need the F/G screens, which are optional and come after step 6. `index.html` shows them as "use the wireframe for now".
+- **Backup frames:** made after F and G were built (see "Deck frames: all 14" below).
 - **Redo after step 6:** run `npm run frames` again once motion is in, so the frames match the demo.
+
+### Steps 7: backup moments F and G (done, 27 Nov, ahead of step 6 at the user's request)
+
+- **Keys F and G** (panel open, not typing) or the panel's **Backup** tab. The Scenarios tab lists only 1–9 and 0.
+- **F, suspected fraud block** (`src/screens/BackupScreens.jsx`):
+  1. Push and screen: heading "Was this you?", the line "We paused this €42.60 payment at Lidl to check it's you.", **Yes / No** side by side, same style (neither pre-selected). No detail on why it was paused.
+  2. Yes → Face ID → "Thanks." / "We're checking it now and will let you know shortly." The risk rules decide, not the AI: after 2.5 s (demo), "You can try your card again now." appears.
+  3. No → "We've frozen your card to protect you." / "Our fraud team has the details. Your new card is on its way." / "If you need us now, call 0800 000 000." Logs card_frozen.
+- **G, delegated recovery:**
+  1. Set the rule once: "Next time you're short at a till, should we top up from Savings automatically?", "Choose a limit:" €25 / €50 / €100, "You can change or turn this off any time.", the three limits, **Confirm with Face ID** · Not now. (G starts here, as if after a successful fix, so it logs no decline.)
+  2. It acts: lock screen notification "We moved €25 from Savings so your €42.60 Lidl payment went through." → screen with **Undo** · **Change your rule**. Undo → "Move undone. €25 is back in Savings." The move is the suggested €25, within whatever limit she chose.
+  3. Settings › Automatic top-ups: switch (On/Off), the rule, the limit, the three limits, and every automatic move ("Sat 11:42 · Lidl €42.60 · €25 from Savings").
+  - Not now: no rule, nothing moves, no notification.
+- **Talk to us** on every F and G screen (the lock screens use the push, decision 17).
+- **New labels** (script: Screen labels, and the copy check): "If you need us now, call 0800 000 000." (reused from C6), "Never over your limit. Never from credit. Never twice in a day without asking." (spec 9b's limits as one line), "Automatic top-ups", "Limit", "Automatic moves". The rule offer's three parts are cut from the script line, so the words stay exact.
+- **Decision 30:** F and G built now (the user asked), before step 6. The AI chat isn't added to F or G: spec 9b only allows it to explain the steps, and nothing in the demo needs that.
+- **Tests:** `scripts/e2e-backup.cjs` 29/29 (keys F/G only with the panel open, Backup tab, F Yes and No paths with the release, G limit choice, Face ID, notification, Undo, Change your rule, the rules screen and switch, Not now, Talk to us on all six screens, no requests outside localhost, no console errors). All other suites still pass: happy path 34/34, chat 63/63, panel 74/74, errors 37/37, `npm test` (copy 62/62 + 6 derived, events 11/11, chat 75/75).
+
+### Deck frames: all 14 (static, before motion)
+
+- The 6 backup frames are made from the F and G screens by the same `npm run frames`: `b1a-was-this-you` (push rises, tap, "Was this you?"), `b1b-checking` (tap Yes, Face ID, "Thanks…", then the release line), `b1c-frozen` (tap No, card frozen, card → lock), `b2a-set-rule` (€25 → tap €50, tap Confirm, Face ID tick), `b2b-we-moved` (notification rises, tap, "We moved €25…" with Undo), `b2c-your-rules` (Automatic top-ups, the automatic moves appear). 51–83 KB each; all 14 are 51–224 KB, with PNG fallbacks.
+- `frames/index.html` shows all 14; checked: all 14 load in `<img>` tags, 0 external references, 0 scripts. (Chrome starts an SVG's animation when it comes on screen, so frames lower on the page run a little behind the top ones.)
 
 ## Done checklist (build spec section 9)
 
@@ -313,4 +336,4 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - [x] With the demo panel open, every assistant reply shows its logic trace (intent, context, guidance, action, escalation, checks). (Step 4: plus Feedback; fraud and blocked-reply cases tested.)
 - [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
 - [ ] Runs offline from localhost.
-- [ ] All 14 deck frames in frames/ (section 9e), each under 1 MB, looping, with a PNG fallback and frames/index.html. (8 of 14 done, static, 51–225 KB each, with PNG fallbacks and index.html. The 6 backup frames wait for F/G; redo all after step 6.)
+- [x] All 14 deck frames in frames/ (section 9e), each under 1 MB, looping, with a PNG fallback and frames/index.html. (All 14, static, 51–224 KB each, PNG fallbacks, index.html. Redo with `npm run frames` after step 6.)

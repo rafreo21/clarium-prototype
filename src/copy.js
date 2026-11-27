@@ -227,7 +227,23 @@ export const backup = {
     `We moved ${eur(amount)} from Savings so your ${eur(pay(d).amount)} ${pay(d).merchant} payment went through.`,
   undo: 'Undo',
   changeRule: 'Change your rule',
+  // Screen labels for F and G (script: Screen labels)
+  callLine: `If you need us now, call ${EXAMPLES.phone}.`,
+  guardrails: 'Never over your limit. Never from credit. Never twice in a day without asking.',
+  topUpsTitle: 'Automatic top-ups',
+  limitLabel: 'Limit',
+  movesTitle: 'Automatic moves',
+  fromSavings: (amount) => `${eur(amount)} from Savings`,
 };
+
+// Parts of the rule offer, cut from the script line so the words stay exact.
+export const ruleParts = (() => {
+  const s = backup.ruleAsk;
+  const q = s.indexOf('? ') + 1;
+  const c = s.indexOf(':', q) + 1;
+  const n = s.indexOf('. ', c) + 2;
+  return { question: s.slice(0, q), choose: s.slice(q + 1, c), note: s.slice(n) };
+})();
 
 // ---------- App chrome (not in the script; small labels only) ----------
 
@@ -280,7 +296,7 @@ export const ui = {
 
 export const panel = {
   title: 'Demo panel',
-  hint: 'D hides this panel. Keys 1–9 and 0 switch scenarios while it is open.',
+  hint: 'D hides this panel. Keys 1–9, 0, F and G switch scenarios while it is open.',
   tabs: { scenarios: 'Scenarios', errors: 'Errors', events: 'Events', backup: 'Backup' },
   assistant: 'Assistant',
   eligible: 'Overdraft eligible',
@@ -313,5 +329,5 @@ export const panel = {
     ['E2', 'Face ID fails, 3 wrong PINs', '7'],
     ['E4', 'Reason not stated', '8'],
   ],
-  backupNote: 'F (fraud block) and G (delegated recovery) are optional (steps 7–8) and not built yet.',
+  backupNote: 'Backup moments for Q&A (build spec 9b). F: the bank pauses a payment to check it\u2019s her. G: she sets a top-up rule once, and it acts next time.',
 };

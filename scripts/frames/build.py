@@ -32,8 +32,6 @@ FRAMES = [
     ('08b-have-money', '8 Not the happy path', '"Why? I have money!", thinking states, C1 reply'),
     ('08c-fraud', '8 Not the happy path', '"I didn\'t make this payment", C6, freeze, card → lock'),
     ('11-settings', '11 Trust', 'Settings › Assistant: toggle, "What the assistant can see"'),
-]
-BACKUP = [
     ('b1a-was-this-you', 'Backup: fraud', '"Was this you?" Yes / No'),
     ('b1b-checking', 'Backup: fraud', 'Yes → Face ID → "We\'re checking it now"'),
     ('b1c-frozen', 'Backup: fraud', 'No → card frozen, new card on its way'),
@@ -41,6 +39,7 @@ BACKUP = [
     ('b2b-we-moved', 'Backup: delegated', '"We moved €25…" with Undo'),
     ('b2c-your-rules', 'Backup: delegated', 'Settings › Automatic top-ups'),
 ]
+BACKUP = []  # all 14 are made from the prototype now
 
 
 def encode(img, colors):
@@ -91,8 +90,9 @@ def svg_for(name, spec, frame_dir, colors):
         for k in ('at', 'out'):
             if l.get(k) is not None:
                 last = max(last, l[k] + CHANGE)
-    if spec.get('tap'):
-        last = max(last, spec['tap']['at'] + CHANGE)
+    taps = spec.get('taps') or ([spec['tap']] if spec.get('tap') else [])
+    for t in taps:
+        last = max(last, t['at'] + CHANGE)
     total = max(4000, min(6000, math.ceil((last + HOLD + END_FADE) / 500) * 500))
     assert last + HOLD + END_FADE <= total, f'{name}: end state would hold less than {HOLD} ms'
 
@@ -120,18 +120,17 @@ def svg_for(name, spec, frame_dir, colors):
             f'<image class="{cls}" x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" '
             f'preserveAspectRatio="none" href="data:image/png;base64,{data}"/>'
         )
-    tap = spec.get('tap')
-    if tap:
+    for j, tap in enumerate(taps):
         t0 = tap['at']
         frames = (
             f'0%{{opacity:0;r:10px}}{round(t0 / total * 100, 3)}%{{opacity:0;r:10px}}'
             f'{round((t0 + 120) / total * 100, 3)}%{{opacity:.55;r:16px}}'
             f'{round((t0 + CHANGE) / total * 100, 3)}%{{opacity:0;r:24px}}100%{{opacity:0;r:10px}}'
         )
-        css.append(f'@keyframes tap{{{frames}}}')
-        css.append(f'.tap{{animation:tap {total}ms ease-out infinite;opacity:0;}}')
-        css.append('@media (prefers-reduced-motion: reduce){.tap{animation:none;opacity:0;}}')
-        body.append(f'<circle class="tap" cx="{tap["x"]:.1f}" cy="{tap["y"]:.1f}" r="10" fill="#1c1c1e"/>')
+        css.append(f'@keyframes tap{j}{{{frames}}}')
+        css.append(f'.tap{j}{{animation:tap{j} {total}ms ease-out infinite;opacity:0;}}')
+        css.append(f'@media (prefers-reduced-motion: reduce){{.tap{j}{{animation:none;opacity:0;}}}}')
+        body.append(f'<circle class="tap{j}" cx="{tap["x"]:.1f}" cy="{tap["y"]:.1f}" r="10" fill="#1c1c1e"/>')
 
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844">'
@@ -221,7 +220,7 @@ figcaption span {{ color:var(--body); }}
 </style></head>
 <body>
 <h1>Clarium deck frames (build spec 9e)</h1>
-<p>14 phone slots. The 8 for slides 4, 7, 8 and 11 are made from the running prototype; the 6 backup frames wait for the optional F/G screens.
+<p>14 phone slots, all made from the running prototype (the 6 backup frames from the F and G screens).
 Each SVG loops; with reduced motion it shows its end state.</p>
 <div class="grid">{''.join(cards)}</div>
 </body></html>

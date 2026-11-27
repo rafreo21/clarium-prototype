@@ -1,0 +1,210 @@
+import { useEffect, useState } from 'react';
+import AppScreen from '../components/AppScreen.jsx';
+import { CheckCircleIcon, LockIcon } from '../components/Icons.jsx';
+import { alertOffer, backup, confirm, decline, done, ruleParts, settings, ui } from '../copy.js';
+import { eur } from '../format.js';
+
+// Backup moments (build spec 9b), reached with keys F and G from the panel.
+// Words from the script's "Backup slide lines" and "Screen labels".
+
+const firstSentence = (s) => {
+  const i = s.indexOf('. ');
+  return i < 0 ? [s, ''] : [s.slice(0, i + 1), s.slice(i + 2)];
+};
+
+// ---------- F: suspected fraud block ----------
+
+// F1 "Was this you?" Yes / No. No detail on why it was paused. Neither answer
+// is pre-selected.
+export function FraudAskScreen({ data, onYes, onNo, onTalk }) {
+  const line = backup.fraudAsk(data);
+  const [body, question] = [line.slice(0, line.indexOf('. ') + 1), line.slice(line.indexOf('. ') + 2)];
+  return (
+    <AppScreen title={question} titleId="f-ask-title">
+      <p className="body-text">{body}</p>
+      <div className="actions actions-row">
+        <button type="button" className="btn btn-secondary" onClick={onYes}>
+          {backup.yes}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={onNo}>
+          {backup.no}
+        </button>
+      </div>
+      <div className="actions">
+        <button type="button" className="btn btn-quiet" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      </div>
+    </AppScreen>
+  );
+}
+
+export const RELEASE_MS = 2500; // the risk rules decide; in the demo they release it after a moment
+
+// F2 Yes → (Face ID) → "Thanks. We're checking it now…" The risk rules decide,
+// not the AI. If released: "You can try your card again now."
+export function FraudCheckingScreen({ onTalk }) {
+  const [released, setReleased] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReleased(true), RELEASE_MS);
+    return () => clearTimeout(t);
+  }, []);
+  const [title, body] = firstSentence(backup.fraudYes);
+  return (
+    <AppScreen title={title} titleId="f-check-title">
+      <p className="body-text">{body}</p>
+      {released && (
+        <div className="released" role="status">
+          <span className="released-icon" aria-hidden="true">
+            <CheckCircleIcon size={28} />
+          </span>
+          <span>{backup.fraudReleased}</span>
+        </div>
+      )}
+      <div className="actions">
+        <button type="button" className="btn btn-quiet" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      </div>
+    </AppScreen>
+  );
+}
+
+// F3 No → card frozen, new card on its way, call number shown.
+export function FraudFrozenScreen({ onTalk }) {
+  const [title, body] = firstSentence(backup.fraudNo);
+  return (
+    <AppScreen title={title} titleId="f-frozen-title">
+      <div className="frozen-card" role="img" aria-label={ui.cardFrozen}>
+        <LockIcon />
+      </div>
+      <p className="body-text">{body}</p>
+      <p className="body-text">{backup.callLine}</p>
+      <div className="actions">
+        <button type="button" className="btn btn-secondary" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      </div>
+    </AppScreen>
+  );
+}
+
+// ---------- G: delegated recovery ----------
+
+// G1 Set the rule once: choose a limit, Face ID to switch on.
+export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk }) {
+  return (
+    <AppScreen title={ruleParts.question} titleId="g-offer-title">
+      <div role="radiogroup" aria-labelledby="g-limit-label" className="limit-group">
+        <span id="g-limit-label" className="setting-label">
+          {ruleParts.choose}
+        </span>
+        <div className="segmented segmented-wide">
+          {backup.ruleLimits.map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={limit === v}
+              className="segment"
+              onClick={() => onLimit(v)}
+            >
+              {eur(v)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="free-line">{ruleParts.note}</p>
+      <p className="small-line">{backup.guardrails}</p>
+      <div className="actions">
+        <button type="button" className="btn btn-primary" onClick={onConfirm}>
+          {confirm.button}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={onNotNow}>
+          {alertOffer.notNow}
+        </button>
+        <button type="button" className="btn btn-quiet" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      </div>
+    </AppScreen>
+  );
+}
+
+// G2 It acts: after a payment goes through. Undo / Change your rule.
+export function RuleActedScreen({ data, amount, undone, onUndo, onChange, onTalk }) {
+  return (
+    <AppScreen title={backup.ruleActed(data, amount)} titleId="g-acted-title">
+      {undone ? (
+        <p className="notice" role="status">
+          {done.afterUndo(amount)}
+        </p>
+      ) : (
+        <div className="actions">
+          <button type="button" className="btn btn-secondary" onClick={onUndo}>
+            {backup.undo}
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={onChange}>
+            {backup.changeRule}
+          </button>
+        </div>
+      )}
+      <div className="actions">
+        <button type="button" className="btn btn-quiet" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      </div>
+    </AppScreen>
+  );
+}
+
+// G3 Settings › Automatic top-ups: the rule, its limit, every automatic move,
+// and a switch to turn it off.
+export function RulesScreen({ data, on, limit, moves, onToggle, onBack, onTalk }) {
+  return (
+    <AppScreen title={backup.topUpsTitle} titleId="g-rules-title" onBack={onBack}>
+      <div className="setting-row">
+        <span id="g-rule-label" className="setting-label">
+          {backup.topUpsTitle}
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-labelledby="g-rule-label"
+          className="switch"
+          onClick={() => onToggle(!on)}
+        >
+          <span className="switch-thumb" aria-hidden="true" />
+          <span className="switch-text">{on ? settings.on : settings.off}</span>
+        </button>
+      </div>
+      <p className="body-text">{ruleParts.question}</p>
+      <div className="setting-row">
+        <span className="setting-label">{backup.limitLabel}</span>
+        <span className="setting-value">{eur(limit)}</span>
+      </div>
+      <p className="small-line">{backup.guardrails}</p>
+      <section className="moves" aria-labelledby="g-moves-title">
+        <h2 id="g-moves-title" className="can-see-title">
+          {backup.movesTitle}
+        </h2>
+        <ul className="moves-list">
+          {moves.map((m, i) => (
+            <li key={i}>
+              <span>
+                {m.time} · {m.merchant} {eur(m.payment)}
+              </span>
+              <strong>{backup.fromSavings(m.amount)}</strong>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <div className="actions">
+        <button type="button" className="btn btn-quiet" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      </div>
+    </AppScreen>
+  );
+}

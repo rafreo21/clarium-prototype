@@ -27,7 +27,10 @@ const lines = {
   feedback: `${C.feedback.ask} ${C.feedback.yes} · ${C.feedback.no}`, feedbackThanks: C.feedback.thanks,
   c6buttons: `${C.chatButtons.freeze} · ${C.chatButtons.person} · ${C.chatButtons.itWasMe}`,
   C14: C.chat.C14(d), payOtherCost: C.decline.payOtherCost,
-  enterPin: C.ui.enterPin, overdraftAmount: `**Overdraft confirm (scenario 2):** ${C.ui.overdraftAmount}`,
+  enterPin: C.ui.enterPin, fraudCall: C.backup.callLine, guardrails: C.backup.guardrails,
+  topUps: `${C.backup.topUpsTitle} · ${C.backup.limitLabel} · ${C.backup.movesTitle}`,
+  ruleQ: C.ruleParts.question, ruleChoose: C.ruleParts.choose, ruleNote: C.ruleParts.note,
+  fraudReleased: C.backup.fraudReleased, overdraftAmount: `**Overdraft confirm (scenario 2):** ${C.ui.overdraftAmount}`,
 };
 // Lines the docs give as a rule rather than word for word. Each must be built
 // only from sentences that appear in the script (no new wording).
