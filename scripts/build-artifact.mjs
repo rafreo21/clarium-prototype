@@ -15,12 +15,20 @@ const read = (href) => fs.readFileSync(path.join(dist, href.replace(/^\//, '')))
 const cssHref = html.match(/<link rel="stylesheet"[^>]*href="([^"]+)"/)[1];
 const jsSrc = html.match(/<script type="module"[^>]*src="([^"]+)"/)[1];
 
-const mime = { woff2: 'font/woff2', woff: 'font/woff' };
-const css = read(cssHref).toString().replace(/url\((\/?assets\/[^)]+\.(woff2?))\)/g, (_, file, ext) =>
-  `url(data:${mime[ext]};base64,${read(file).toString('base64')})`);
-const js = read(jsSrc).toString().replace(/<\/script/gi, '<\\/script');
+const mime = { woff2: 'font/woff2', woff: 'font/woff', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
+const dataUri = (file, ext) => `data:${mime[ext]};base64,${read(file).toString('base64')}`;
+// Fonts and images (the logo, the wallpaper) inlined, in the CSS and the JS.
+const css = read(cssHref).toString().replace(/url\((\/?assets\/[^)]+\.(woff2?|png|jpe?g))\)/g, (_, file, ext) =>
+  `url(${dataUri(file, ext)})`);
+const js = read(jsSrc)
+  .toString()
+  .replace(/"(\/assets\/[^"]+\.(png|jpe?g))"/g, (_, file, ext) => `"${dataUri(file, ext)}"`)
+  .replace(/<\/script/gi, '<\\/script');
 
-const out = `<title>Clarium Prototype</title>
+// The charset comes first, so the file also reads right when opened from disk.
+const out = `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clarium Prototype</title>
 <style>${css}</style>
 <div id="root"></div>
 <script type="module">${js}</script>

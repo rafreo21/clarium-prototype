@@ -1,3 +1,4 @@
+import logoSrc from '../assets/clarium-logo-72.png';
 // Simple line icons. Decorative: always aria-hidden; the button or text next to
 // them carries the label.
 
@@ -53,13 +54,14 @@ export function FaceIdIcon({ size = 72 }) {
   );
 }
 
+// Clarium's logo: the app icon on notifications and the SMS, and next to the
+// word mark in the header. A 72 px copy of src/assets/clarium-logo.png.
+export function Logo({ size = 24, className = '' }) {
+  return <img src={logoSrc} width={size} height={size} alt="" aria-hidden="true" className={`logo ${className}`} />;
+}
+
 export function AppIcon() {
-  // Clarium's app icon on the lock screen: the word mark's initial, no logo.
-  return (
-    <span className="app-icon" aria-hidden="true">
-      C
-    </span>
-  );
+  return <Logo size={24} className="app-icon" />;
 }
 
 export function CloseIcon() {

@@ -34,6 +34,44 @@ const lines = {
   confirmSwap: `${C.confirm.moving} then ${C.confirm.moved(25)}`,
   moneyCard: `${C.moneyCard.thisPayment} · ${C.moneyCard.inCurrent} · ${C.moneyCard.held(d.current.pending[0].merchant)} · ${C.moneyCard.available} · ${C.moneyCard.stillNeeded}`, overdraftAmount: `**Overdraft confirm (scenario 2):** ${C.ui.overdraftAmount}`,
 };
+// Every other string in copy.js (labels, buttons, screen-reader text) must be
+// in the script too. Lines checked above as derived or as a template are
+// rendered with their real arguments; the presenter's panel and the optional
+// other reasons (not on Ama's screens) are left out.
+const TEMPLATES = {
+  'chat.C9': () => C.chat.C9('mortgage').replace('mortgages', '[mortgages / loans / investments]'), // the script's template
+  'done.available': () => C.done.available(availableAfter(d, 25)),
+  'moneyCard.held': () => C.moneyCard.held(d.current.pending[0].merchant),
+  'ui.stepDown': () => C.ui.stepDown(5),
+  'ui.stepUp': () => C.ui.stepUp(5),
+  'ui.pinEntered': () => C.ui.pinEntered(2),
+  'backup.fromSavings': () => C.backup.fromSavings(25),
+  'backup.ruleActed': () => C.backup.ruleActed(d, 25),
+};
+const DERIVED = ['chat.C3notEligible', 'chatCredit.C1notEligible', 'chatCredit.C2notEligible', 'chatCredit.C3notEligible', 'chatCredit.C4notEligible', 'done.available'];
+const labelMiss = [];
+let labelCount = 0;
+const walkCopy = (o, pre) => {
+  for (const [k, v] of Object.entries(o)) {
+    const n = `${pre}.${k}`;
+    if (DERIVED.includes(n)) continue;
+    let text = null;
+    if (TEMPLATES[n]) text = TEMPLATES[n]();
+    else if (typeof v === 'string') text = v;
+    else if (typeof v === 'function') {
+      let r;
+      try { r = v(d); } catch { r = null; }
+      text = typeof r === 'string' && !/undefined|NaN|\[object/.test(r) ? r : v(25);
+    } else if (v && typeof v === 'object' && !Array.isArray(v)) walkCopy(v, n);
+    if (text == null) continue;
+    labelCount++;
+    if (!script.replace(/\*\*/g, '').includes(text)) labelMiss.push(`${n} | ${text}`);
+  }
+};
+for (const k of Object.keys(C)) if (!['panel', 'EXAMPLES', 'otherReasons'].includes(k) && typeof C[k] === 'object') walkCopy(C[k], k);
+labelMiss.forEach((m) => { process.exitCode = 1; console.log('COPY.JS STRING NOT IN SCRIPT', m); });
+console.log(`${labelCount - labelMiss.length}/${labelCount} strings in copy.js found in the script`);
+
 // Lines the docs give as a rule rather than word for word. Each must be built
 // only from sentences that appear in the script (no new wording).
 const spec = fs.readFileSync(root + '/docs/01-build-spec.md', 'utf8');

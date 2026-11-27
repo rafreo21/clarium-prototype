@@ -191,6 +191,7 @@ export const done = {
 export const alertOffer = {
   afterWin: 'Want a heads-up when your balance gets low?',
   afterPayOther: 'Want a heads-up when your Current balance gets low?',
+  switchLabel: 'Heads-up when your balance gets low', // the switch after she answers, and in Settings
   yes: 'Yes',
   notNow: 'Not now',
 };
@@ -204,6 +205,32 @@ export const errors = {
 };
 
 // ---------- Handover ----------
+
+// Screen names on the handover card ("What Ama was shown"), by screen.
+export const shownNames = {
+  lock: 'Push',
+  sms: 'SMS',
+  decline: 'Decline screen',
+  chat: 'Chat',
+  confirm: 'Confirm',
+  odconfirm: 'Use your overdraft',
+  faceid: 'Face ID',
+  pin: 'PIN',
+  done: 'Done',
+  payother: 'Pay another way',
+  frozen: 'Card frozen',
+  settings: 'Settings',
+  e1: 'Transfer failed',
+  e2: 'Paused for security',
+  fpush: 'Push',
+  fask: 'Was this you?',
+  fchecking: 'Checking',
+  ffrozen: 'Card frozen',
+  goffer: 'Automatic top-up offer',
+  glock: 'Push',
+  gacted: 'Automatic move',
+  grules: 'Automatic top-ups',
+};
 
 export const handover = {
   text: `Connecting you to our team. They'll see: the payment, the reason, and what we've tried. Expected wait: about ${EXAMPLES.waitMinutes} minutes. While you wait, you can still move money yourself or pay another way.`,

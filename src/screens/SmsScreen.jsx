@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { alerts, EXAMPLES, ui } from '../copy.js';
+import { Logo } from '../components/Icons.jsx';
 
 // Screen 7: SMS-only (no app, or push off). Script S2, word for word.
 // The secure link opens the decline screen; the number in the message is the
@@ -12,9 +13,7 @@ export default function SmsScreen({ data, onLink }) {
   return (
     <section className="sms" aria-labelledby="sms-from">
       <header className="sms-header">
-        <span className="sms-avatar" aria-hidden="true">
-          C
-        </span>
+        <Logo size={48} className="sms-avatar" />
         <h1 id="sms-from" className="sms-from" tabIndex={-1} ref={ref}>
           {ui.smsFrom}
         </h1>

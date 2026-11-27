@@ -1,10 +1,11 @@
 import AppScreen from '../components/AppScreen.jsx';
 import { SwitchTrack } from '../components/Motion.jsx';
+import { HeadsUpSwitch } from '../components/AlertOffer.jsx';
 import { decline, settings, ui } from '../copy.js';
 
 // Screen 11: Settings > Assistant. Turn the AI on or off, choose App or SMS
 // alerts, and see what the assistant can see.
-export default function SettingsScreen({ assistantOn, alerts, onAssistant, onAlerts, onBack, onTalk }) {
+export default function SettingsScreen({ assistantOn, alerts, headsUp, onHeadsUp, onAssistant, onAlerts, onBack, onTalk }) {
   return (
     <AppScreen
       title={ui.settings}
@@ -55,6 +56,8 @@ export default function SettingsScreen({ assistantOn, alerts, onAssistant, onAle
           ))}
         </div>
       </div>
+
+      <HeadsUpSwitch on={headsUp} onToggle={onHeadsUp} />
 
       <div className="can-see">
         <h2 className="can-see-title">{settings.canSeeTitle}</h2>

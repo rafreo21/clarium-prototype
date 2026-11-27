@@ -4,7 +4,7 @@ import { chat, decline } from '../copy.js';
 
 // Pay another way (button on the decline screen): the C5 line and the alert
 // offer (decision 13). Nothing else to do here.
-export default function PayOtherScreen({ showOffer, onOffer, onBack, onTalk }) {
+export default function PayOtherScreen({ showOffer, offerAnswered, headsUp, onHeadsUp, onOffer, onBack, onTalk }) {
   return (
     <AppScreen
       title={chat.C5}
@@ -16,7 +16,7 @@ export default function PayOtherScreen({ showOffer, onOffer, onBack, onTalk }) {
         </button>
       }
     >
-      {showOffer && <AlertOffer variant="afterPayOther" onAnswer={onOffer} />}
+      {showOffer && <AlertOffer variant="afterPayOther" answered={offerAnswered} on={headsUp} onAnswer={onOffer} onToggle={onHeadsUp} />}
     </AppScreen>
   );
 }

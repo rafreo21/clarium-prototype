@@ -72,6 +72,9 @@
   --toggle-travel: 20px;
   --toggle-track: 200ms;
 
+  /* Colours: the snippets carry no accent of their own (the success check and
+     the toggle use Clarium's blue through currentColor and --accent). */
+
   /* Tabs sliding (demo panel): our colours. */
   --tabs-bar-bg: #f0efeb;
   --tabs-pill-bg: #ffffff;
@@ -203,7 +206,9 @@
 
 /* ---------- Glue: toggle ---------- */
 
-.switch-thumb::after {
+/* Only the animated switches (Settings, G) use the snippet's thumb; the demo
+   panel's switches keep their own knob. */
+.switch-thumb.t-toggle::after {
   display: none;
 }
 
@@ -297,4 +302,9 @@
 .faceid .faceid-talk {
   position: static;
   width: auto;
+}
+
+/* The status bar stays above the Face ID overlay (its text is white then). */
+.status-bar {
+  z-index: 35;
 }

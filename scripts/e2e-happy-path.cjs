@@ -8,6 +8,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 960 } });
+  const audit = await require('./audit.cjs').attach(p, 'happy-path');
   const external = [], errors = [];
   p.on('request', r => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname)) external.push(r.url()); });
   p.on('pageerror', e => errors.push(e.message));
@@ -67,7 +68,12 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
 
   // Offer: answer once, it goes away
   await p.getByRole('button', { name: 'Not now' }).click();
-  check('Offer gone after answer', !(await has('Want a heads-up')));
+  check('Offer: the question goes after the answer', !(await has('Want a heads-up')));
+  const headsUp = () => p.getByRole('switch', { name: 'Heads-up when your balance gets low' });
+  check('Offer: Not now → the card becomes a switch, Off', (await headsUp().getAttribute('aria-checked')) === 'false');
+  await headsUp().click();
+  check('Offer: she can change her mind (switch → On)', (await headsUp().getAttribute('aria-checked')) === 'true' && (await p.locator('.phone-slot').getAttribute('data-low-balance-alert')) === 'on');
+  await headsUp().click();
   await shot('6-done-after-offer');
 
   // Undo
@@ -86,7 +92,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   check('Done follows amount', await has('€40 moved. You can try your card again now.'));
   check('Available after €40 = €58.20', await has('Available in Current: €58.20'));
-  check('Offer asked only once', !(await has('Want a heads-up')));
+  check('Offer asked only once (the switch shows instead)', !(await has('Want a heads-up')) && (await headsUp().count()) === 1);
 
   // Stepper max = €620
   await p.reload({ waitUntil: 'networkidle' });
@@ -141,5 +147,6 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('No console errors or warnings', errors.length === 0, errors.join(' | '));
   console.log(results.join('\n'));
   if (results.some(r => r.startsWith('FAIL'))) process.exitCode = 1;
+  await audit.dump();
   await b.close();
 })().catch(e => { console.log(results.join('\n')); console.error('SCRIPT ERROR', e.message); process.exit(1); });

@@ -19,7 +19,7 @@ If the docs disagree, the build spec wins for behaviour and the conversation scr
 - "Talk to us" reachable from every screen. With the assistant switched off, everything still works with buttons.
 - Motion: transitions.dev skill, free transitions only, placed as in build spec section 2b. Nothing over about 300ms. No confetti, no shake on the decline. Respect `prefers-reduced-motion`.
 - Accessible: real buttons, labels, 4.5:1 contrast, 48px touch targets, 17px body text, keyboard works.
-- No real bank branding or logos. Word mark "Clarium" only.
+- No real bank branding. Clarium's own logo (`src/assets/clarium-logo.png`) and the word mark "Clarium" only (decision 35).
 
 ## How to work
 

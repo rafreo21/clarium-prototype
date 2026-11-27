@@ -11,7 +11,7 @@
     "build:artifact": "node scripts/build-artifact.mjs",
     "test:events": "node scripts/test-events.mjs",
     "test:chat": "node scripts/test-chat.mjs",
-    "frames": "node scripts/frames/capture.cjs && python3 scripts/frames/build.py",
+    "frames": "node scripts/frames/capture.cjs && python3 scripts/frames/build.py && node scripts/frames/check.cjs",
     "test": "node scripts/check-copy.mjs && node scripts/test-events.mjs && node scripts/test-chat.mjs"
   },
   "dependencies": {

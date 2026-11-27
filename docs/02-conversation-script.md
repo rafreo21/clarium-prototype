@@ -260,6 +260,14 @@ Small labels on screens, not said by the assistant.
 - **Fraud block, "No" (key F):** If you need us now, call 0800 000 000.
 - **Delegated recovery (key G), rule offer and Settings:** Never over your limit. Never from credit. Never twice in a day without asking.
 - **Settings › Automatic top-ups (key G):** Automatic top-ups · Limit · Automatic moves
+- **Thinking lines (chat, build spec 2b):** Checking your balance… · Checking pending payments…
+- **Use your overdraft (scenario 2), under the button and on the overdraft confirm:** Example cost: about €0.40 if repaid in 30 days (the data's example cost)
+- **Chat:** Type a message · Send · Close · Pending (on the pending-payment card) · Overdraft limit · Interest · Example cost (on the overdraft details card)
+- **Handover, what the person receives (the staff member's card):** What the person receives · Reason · Amount · Merchant · Time · What Ama was shown · The chat so far · What was tried · What she wants · Nothing yet
+- **Handover card, screen names (What Ama was shown, joined with →):** Push · SMS · Decline screen · Chat · Confirm · Use your overdraft · Face ID · PIN · Done · Pay another way · Card frozen · Settings · Transfer failed · Paused for security · Was this you? · Checking · Automatic top-up offer · Automatic move · Automatic top-ups
+- **Confirm stepper (screen-reader labels on − and +):** Amount to move · €5 less · €5 more
+- **Screen-reader only:** Clarium notification. Opens the app. · Checking Face ID · Face ID confirmed · Face ID didn't recognise you · Delete (on the PIN pad) · 2 of 4 digits entered (the count changes)
+- **After she answers the heads-up question (and in Settings):** the card becomes a switch: Heads-up when your balance gets low · On / Off. Yes turns it on, Not now leaves it off; she can change it there or in Settings at any time.
 - **Confirm button after Face ID:** Moving… then €25 moved (the amount she chose), then the Done screen. Build spec 2b ("Text states swap").
 - **Decline screen, money card:** This payment · In Current · Held for Netflix (pending) · Available · Still needed. The figures beside them come from the data (€42.60 with "Lidl · Sat 11:42" under it, €48.20, −€30.00, €18.20, €24.40) and always show cents, so the column lines up. The credit-only screen uses the same card. When the data can't load (E5) or the reason isn't stated (E4), the card shows only the payment row.
 

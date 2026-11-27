@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { BackIcon, SettingsIcon } from './Icons.jsx';
+import { BackIcon, Logo, SettingsIcon } from './Icons.jsx';
 import { useOpened } from './Motion.jsx';
 import { ui } from '../copy.js';
 
@@ -26,7 +26,10 @@ export default function AppScreen({ title, titleId, onBack, onSettings, children
         ) : (
           <span className="icon-button-spacer" aria-hidden="true" />
         )}
-        <span className="wordmark">{ui.wordmark}</span>
+        <span className="wordmark">
+          <Logo size={24} />
+          {ui.wordmark}
+        </span>
         {onSettings ? (
           <button type="button" className="icon-button" onClick={onSettings} aria-label={ui.settings}>
             <SettingsIcon />

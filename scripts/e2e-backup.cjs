@@ -16,6 +16,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
 
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const audit = await require('./audit.cjs').attach(p, 'backup');
   const external = [], errors = [];
   p.on('request', (r) => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname)) external.push(r.url()); });
   p.on('pageerror', (e) => errors.push(e.message));
@@ -111,5 +112,6 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('No console errors or warnings', errors.length === 0, errors.join(' | '));
   console.log(results.join('\n'));
   if (results.some((r) => r.startsWith('FAIL'))) process.exitCode = 1;
+  await audit.dump();
   await b.close();
 })().catch((e) => { console.log(results.join('\n')); console.error('SCRIPT ERROR', e.message); process.exit(1); });

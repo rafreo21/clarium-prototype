@@ -28,7 +28,7 @@ import {
   RuleActedScreen,
   RulesScreen,
 } from './screens/BackupScreens.jsx';
-import { backup as backupCopy } from './copy.js';
+import { backup as backupCopy, shownNames } from './copy.js';
 
 const DAYS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
@@ -51,30 +51,7 @@ function moveIn(d, amount, from) {
 }
 
 // Names for "What Ama was shown" on the handover screen.
-const SHOWN = {
-  lock: 'Push',
-  sms: 'SMS',
-  decline: 'Decline screen',
-  chat: 'Chat',
-  confirm: 'Confirm',
-  odconfirm: 'Use your overdraft',
-  faceid: 'Face ID',
-  pin: 'PIN',
-  done: 'Done',
-  payother: 'Pay another way',
-  frozen: 'Card frozen',
-  settings: 'Settings',
-  e1: 'Transfer failed',
-  e2: 'Paused for security',
-  fpush: 'Push',
-  fask: 'Was this you?',
-  fchecking: 'Checking',
-  ffrozen: 'Card frozen',
-  goffer: 'Automatic top-up offer',
-  glock: 'Push',
-  gacted: 'We moved €25',
-  grules: 'Automatic top-ups',
-};
+const SHOWN = shownNames; // screen names on the handover card (copy.js)
 
 // The phone. Remounted (by key) for every scenario, so each starts clean.
 // `assistantOn` and `eligible` come from the demo panel switches.
@@ -555,7 +532,10 @@ export default function Prototype({
           available={dataDown ? null : availableAfter(moved.before, moved.amount)}
           availableBefore={moved.before.current.available}
           viaOverdraft={moved.via === 'overdraft'}
-          showOffer={!offerAsked}
+          showOffer
+          offerAnswered={offerAsked}
+          headsUp={lowBalanceAlert}
+          onHeadsUp={setLowBalanceAlert}
           onOffer={answerOffer}
           onUndo={undo}
           onTalk={() => talk('done')}
@@ -564,7 +544,7 @@ export default function Prototype({
       break;
     case 'payother':
       content = (
-        <PayOtherScreen showOffer={!offerAsked} onOffer={answerOffer} onBack={goBack} onTalk={() => talk('payother')} />
+        <PayOtherScreen showOffer offerAnswered={offerAsked} headsUp={lowBalanceAlert} onHeadsUp={setLowBalanceAlert} onOffer={answerOffer} onBack={goBack} onTalk={() => talk('payother')} />
       );
       break;
     case 'handover':
@@ -590,6 +570,8 @@ export default function Prototype({
           alerts={data.settings.alerts}
           onAssistant={onAssistant}
           onAlerts={setAlerts}
+          headsUp={lowBalanceAlert}
+          onHeadsUp={setLowBalanceAlert}
           onBack={goBack}
           onTalk={() => talk('settings')}
         />

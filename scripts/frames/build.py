@@ -3,12 +3,16 @@
 # frames/index.html.
 #
 # Each SVG: viewBox 0 0 390 844, captures embedded as base64 WebP at about
-# 560px wide (so each SVG stays under 120 KB: the deck allows 240 KB a slide,
-# and slide 8 holds three frames), CSS keyframes
+# 520px wide, quality about 60 (lower for frames with more captures), so each
+# frame is under 65 KB as a base64 data URI (the deck allows 70 KB a frame and
+# 240 KB a slide). CSS keyframes
 # inside the SVG, rounded screen corners (radius 40), no device frame, no
 # external fonts, images or scripts. Each change takes 300 ms or less, the end
-# state holds at least 1.5 s, the loop is 4 to 6 s, calm (no bounce). With
-# prefers-reduced-motion the end state shows, still.
+# state holds at least 1.5 s, the loop is 4 to 6 s, calm (no bounce).
+# The end state is the default: every layer rests in its end state, and the
+# animation only runs under prefers-reduced-motion: no-preference. So with
+# reduced motion, or in a viewer that doesn't animate, the frame shows its end
+# state, never the start or an overlay.
 #
 # Run: python3 scripts/frames/build.py   (needs Pillow)
 import base64, io, json, math, os, sys
@@ -23,11 +27,15 @@ CHANGE = 300       # ms per change
 START_PAUSE = 400  # ms before anything moves (layers declare their own times)
 HOLD = 1500        # ms the end state holds, at least
 END_FADE = 300     # ms to return to the start state before the loop restarts
-LIMIT = 120_000    # bytes per SVG
-EMBED_W = 560      # px width of the embedded screenshots (full phone width)
-QUALITIES = (82, 76, 70, 64, 58, 52, 46, 40)
-# Slide 8 holds three frames, and a slide may be 240 KB in all.
-LIMITS = {'08a-credit-only': 78_000, '08b-have-money': 78_000, '08c-fraud': 78_000}
+LIMIT = 65_000     # bytes per frame as a base64 data URI (deck: 70 KB a frame)
+EMBED_W = 520      # px width of the embedded screenshots (full phone width)
+QUALITIES = (60, 55, 50, 45, 40, 35, 30, 25)
+SLIDE_LIMIT = 240_000  # bytes per slide (slide 8 holds three frames)
+
+
+def data_uri_size(svg):
+    n = len(svg.encode())
+    return len('data:image/svg+xml;base64,') + 4 * math.ceil(n / 3)
 
 FRAMES = [
     ('04-moment', '4 The moment', 'Lock screen, the push slides in (S1)'),
@@ -111,10 +119,8 @@ def svg_for(name, spec, frame_dir, quality):
         f'.l{{transform-box:fill-box;}}',
     ]
     body = []
-    end_state = None
+    motion = []
     for i, l in enumerate(layers):
-        img, (x, y, w, h) = layer_image(frame_dir, l)
-        data = base64.b64encode(encode(img, quality)).decode('ascii')
         track = opacity_track(l, total)
         cls = f'l l{i}'
         if track:
@@ -123,10 +129,19 @@ def svg_for(name, spec, frame_dir, quality):
                 f'{round(t / total * 100, 3)}%{{opacity:{o};transform:translateY({r}px)}}' for t, o, r in pts
             )
             css.append(f'@keyframes k{i}{{{frames}}}')
-            # Without the animation (reduced motion, or a viewer that doesn't
-            # animate), the layer rests in its end state.
-            css.append(f'.l{i}{{animation:k{i} {total}ms ease-out infinite;opacity:{end_visible};}}')
-            css.append(f'@media (prefers-reduced-motion: reduce){{.l{i}{{animation:none;opacity:{end_visible};transform:none;}}}}')
+            # Default: the layer rests in its end state. The animation only
+            # runs when motion is allowed.
+            css.append(f'.l{i}{{opacity:{end_visible};}}')
+            motion.append(f'.l{i}{{animation:k{i} {total}ms ease-out infinite;}}')
+        if l.get('dim') is not None:
+            # The Face ID overlay's dimming, drawn instead of embedded.
+            body.append(f'<rect class="{cls}" width="390" height="844" fill="#1c1c1e" fill-opacity="{l["dim"]}"/>')
+            continue
+        img, (x, y, w, h) = layer_image(frame_dir, l)
+        # A photo layer (the lock-screen wallpaper) takes harder compression
+        # than the text layers, so the words stay sharp.
+        q = max(15, quality - 30) if l.get('photo') else quality
+        data = base64.b64encode(encode(img, q)).decode('ascii')
         body.append(
             f'<image class="{cls}" x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" '
             f'preserveAspectRatio="none" href="data:image/webp;base64,{data}"/>'
@@ -139,15 +154,15 @@ def svg_for(name, spec, frame_dir, quality):
             f'{round((t0 + CHANGE) / total * 100, 3)}%{{opacity:0;r:24px}}100%{{opacity:0;r:10px}}'
         )
         css.append(f'@keyframes tap{j}{{{frames}}}')
-        css.append(f'.tap{j}{{animation:tap{j} {total}ms ease-out infinite;opacity:0;}}')
-        css.append(f'@media (prefers-reduced-motion: reduce){{.tap{j}{{animation:none;opacity:0;}}}}')
+        css.append(f'.tap{j}{{opacity:0;}}')
+        motion.append(f'.tap{j}{{animation:tap{j} {total}ms ease-out infinite;}}')
         body.append(f'<circle class="tap{j}" cx="{tap["x"]:.1f}" cy="{tap["y"]:.1f}" r="10" fill="#1c1c1e"/>')
 
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844">'
         f'<title>Clarium prototype: {spec["slide"]} ({name})</title>'
         '<defs><clipPath id="screen"><rect width="390" height="844" rx="40" ry="40"/></clipPath></defs>'
-        f'<style>{"".join(css)}</style>'
+        f'<style>{"".join(css)}@media (prefers-reduced-motion: no-preference){{{"".join(motion)}}}</style>'
         '<g clip-path="url(#screen)"><rect width="390" height="844" fill="#fafaf8"/>'
         + ''.join(body)
         + '</g></svg>'
@@ -161,9 +176,13 @@ def end_state_png(spec, frame_dir):
     for l in spec['layers']:
         track = opacity_track(l, 6000)
         visible_at_end = True if track is None else track[1] == 1
-        img, (x, y, w, h) = layer_image(frame_dir, l)
         if canvas is None:
             canvas = Image.new('RGB', (390 * SCALE, 844 * SCALE), (250, 250, 248))
+        if l.get('dim') is not None:
+            if visible_at_end:
+                canvas = Image.blend(canvas, Image.new('RGB', canvas.size, (28, 28, 30)), l['dim'])
+            continue
+        img, (x, y, w, h) = layer_image(frame_dir, l)
         if visible_at_end:
             canvas.paste(img.convert('RGB'), (int(round(x * SCALE)), int(round(y * SCALE))))
     # rounded corners on the fallback too
@@ -187,14 +206,21 @@ def main():
         spec = json.load(open(spec_path))
         for colors in QUALITIES:  # WebP quality, highest that fits
             svg, total = svg_for(name, spec, frame_dir, colors)
-            if len(svg.encode()) < LIMITS.get(name, LIMIT):
+            if data_uri_size(svg) < LIMIT:
                 break
         size = len(svg.encode())
-        assert size < LIMITS.get(name, LIMIT), f'{name} is {size} bytes'
+        assert data_uri_size(svg) < LIMIT, f'{name} is {data_uri_size(svg)} bytes as a data URI'
         open(os.path.join(OUT, f'{name}.svg'), 'w').write(svg)
         end_state_png(spec, frame_dir).save(os.path.join(PNG_OUT, f'{name}.png'), optimize=True)
-        report.append((name, size, total, colors))
-        print(f'{name}.svg  {size/1024:.0f} KB  loop {total/1000:.1f} s  WebP q{colors}')
+        report.append((name, size, total, colors, slide))
+        print(f'{name}.svg  {size/1000:.1f} KB  ({data_uri_size(svg)/1000:.1f} KB as a data URI)  loop {total/1000:.1f} s  WebP q{colors}')
+    slides = {}
+    for name, size, total, q, slide in report:
+        uri = data_uri_size(open(os.path.join(OUT, f'{name}.svg')).read())
+        slides[slide] = slides.get(slide, 0) + uri
+    for slide, total in slides.items():
+        assert total < SLIDE_LIMIT, f'slide {slide} is {total} bytes'
+        print(f'slide {slide}: {total/1000:.1f} KB as data URIs')
     write_index()
     return report
 
@@ -232,7 +258,7 @@ figcaption span {{ color:var(--body); }}
 <body>
 <h1>Clarium deck frames (build spec 9e)</h1>
 <p>14 phone slots, all made from the running prototype (the 6 backup frames from the F and G screens).
-Each SVG loops (screenshots embedded as WebP, under 120 KB each); with reduced motion it shows its end state.</p>
+Each SVG loops (screenshots embedded as WebP, each frame under 65 KB as a data URI); by default, and with reduced motion, it shows its end state.</p>
 <div class="grid">{''.join(cards)}</div>
 </body></html>
 '''

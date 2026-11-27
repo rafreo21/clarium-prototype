@@ -81,8 +81,10 @@ Not required, but it matches the presentation deck so the demo feels part of it:
 
 - Font: Inter if available, else the system font.
 - Ink #1C1C1E, background #FAFAF8, soft surface #F0EFEB, lines #DEDCD6, body text #5B5B61.
-- One accent for primary actions: green #15803D (white text on it passes contrast).
-- No logo. Word mark "Clarium" only. Don't imitate any real bank.
+- Clarium's own logo (a white "C" on a blue gradient, `src/assets/clarium-logo.png`) next to the word mark in the app header, as the app icon on notifications and the SMS, and as the favicon.
+- One accent, the logo blue #3349FF (white text on it 5.9:1; on the background 5.7:1). Used for the one primary button per screen, the Face ID and Done success tick, toggles when on, selected chips (€50, App/SMS), coloured links and focus rings. Light tint for selected or success backgrounds: #EEF0FF. On dark surfaces (the Face ID card): #8C9AFF (6.6:1 on #1C1C1E). (Was green #15803D until 27 Nov.)
+- Lock screen wallpaper: a photo of a Labrador in sunglasses on a pool float (`src/assets/wallpaper.jpg`), with a soft dark scrim at the top so the white clock stays readable.
+- Don't imitate any real bank. The logo is Clarium's own.
 
 ## What is not real
 

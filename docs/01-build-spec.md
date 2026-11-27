@@ -17,7 +17,7 @@ Hand this whole doc to Claude Code. It builds one key moment for the Visa case: 
 - Phone frame 390 x 844 in the centre of the screen. Grey page around it.
 - Demo panel on the right, hidden by default, toggled with the **D** key (so it doesn't show when presenting unless you want it).
 - One plain colour theme. System font. Body 17px, buttons at least 48px tall.
-- Bank name: **Clarium**. A simple word mark, no logo. Don't imitate any real bank's branding.
+- Bank name: **Clarium**. The word mark with Clarium's own logo (`src/assets/clarium-logo.png`: a white "C" on the logo blue): 24 px with rounded corners next to the word mark in the app header, as the app icon on the push, the SMS and the F/G notifications, and as the favicon. Accent: the logo blue #3349FF. Don't imitate any real bank's branding.
 - Accessible: real buttons, labels on icons, contrast at least 4.5:1, works with keyboard.
 
 ## 2b. Motion: transitions.dev

@@ -72,7 +72,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   const pushBox = await box(['.push']);
   await setVis(['.push'], 'hidden');
   await cap('base');
-  write({ slide: '4 The moment', layers: [{ img: 'base' }, { img: 'end', crop: pushBox, at: 700, rise: 16 }] });
+  write({ slide: '4 The moment', layers: [{ img: 'base', photo: true }, { img: 'end', crop: pushBox, at: 700, rise: 16 }] });
 
   // ---- 07a Decline: reason first, then the numbers ----
   await start('07a-decline', '1');
@@ -113,6 +113,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   });
   await page.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await page.waitForTimeout(400);
+  const hud7 = await box(['.faceid-hud', '.faceid-talk']);
   await cap('scan');
   await page.waitForSelector('.faceid-glyph.is-ok');
   await page.waitForTimeout(20);
@@ -131,12 +132,15 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   write({
     slide: '7 Happy path',
     tap: { ...tap7, at: 900 },
+    // Only the parts that change are embedded again (keeps the frame small).
+    // The overlay goes before the end: the frame ends on "€25 moved".
     layers: [
       { img: 'confirm' },
-      { img: 'scan', at: 1100 },
-      { img: 'tick', at: 2000 },
-      { img: 'moving', at: 2600 },
-      { img: 'moved-btn', place: btn7, at: 3300 },
+      { dim: 0.72, at: 1100, out: 2500 },
+      { img: 'scan', crop: hud7, at: 1100, out: 2500 },
+      { img: 'tick', crop: hud7, at: 2000, out: 2500 },
+      { img: 'moving', crop: btn7, at: 2500 },
+      { img: 'moved-btn', place: btn7, at: 3200 },
     ],
   });
 
@@ -197,11 +201,18 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await page.waitForSelector('.bubble-ai[data-reply="C1"]');
   await page.waitForTimeout(1800); // the reply has streamed in
   await cap('reply');
-  // Only the parts that change are embedded again (keeps slide 8 under 240 KB).
-  const replyBox = await box(['.chat-list', '.chat-footer']);
+  // Only the parts that change are embedded again (keeps slide 8 under 240 KB):
+  // the reply (where the thinking line was) and the new quick replies.
+  const replyBox = await box(['.bubble-ai[data-reply="C1"]']);
+  const quickBox = await box(['.quick']);
   write({
     slide: '8 Not the happy path',
-    layers: [{ img: 'think1' }, { img: 'think2', crop: thinkBox, at: 1100 }, { img: 'reply', crop: replyBox, at: 2100 }],
+    layers: [
+      { img: 'think1' },
+      { img: 'think2', crop: thinkBox, at: 1100, out: 2100 },
+      { img: 'reply', crop: { ...replyBox, h: Math.max(replyBox.h, thinkBox.y + thinkBox.h - replyBox.y) }, at: 2100 },
+      { img: 'reply', crop: quickBox, at: 2100 },
+    ],
   });
 
   // ---- 08c "I didn't make this payment", C6, freeze, card → lock ----
@@ -212,6 +223,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   const tapF = await center('.quick .chip:first-child');
   await page.getByRole('button', { name: 'Freeze with Face ID' }).click();
   await page.waitForTimeout(400);
+  const hudF = await box(['.faceid-hud', '.faceid-talk']);
   await cap('scan');
   await page.getByRole('heading', { name: 'Your card is frozen.' }).waitFor({ timeout: 5000 });
   await settle(500);
@@ -226,7 +238,13 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   write({
     slide: '8 Not the happy path',
     tap: { ...tapF, at: 1000 },
-    layers: [{ img: 'c6' }, { img: 'scan', at: 1300 }, { img: 'card', at: 2500 }, { img: 'frozen', crop: icon, at: 3100 }],
+    layers: [
+      { img: 'c6' },
+      { dim: 0.72, at: 1300, out: 2500 },
+      { img: 'scan', crop: hudF, at: 1300, out: 2500 },
+      { img: 'card', at: 2500 },
+      { img: 'frozen', crop: icon, at: 3100 },
+    ],
   });
 
   // ---- 11 Settings › Assistant: toggle, "What the assistant can see" ----
@@ -270,7 +288,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   write({
     slide: 'Backup: fraud',
     taps: [{ ...tapPush, at: 1500 }],
-    layers: [{ img: 'push-base' }, { img: 'push-end', crop: pb, at: 600, rise: 16 }, { img: 'ask', at: 1800 }],
+    layers: [{ img: 'push-base', photo: true }, { img: 'push-end', crop: pb, at: 600, rise: 16 }, { img: 'ask', at: 1800 }],
   });
 
   // b1b Yes → Face ID → "We're checking it now" (then released)
@@ -281,6 +299,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   const tapYes = await center('.actions-row .btn:first-child');
   await page.getByRole('button', { name: 'Yes', exact: true }).click();
   await page.waitForTimeout(400);
+  const hudY = await box(['.faceid-hud', '.faceid-talk']);
   await cap('scan');
   await page.getByRole('heading', { name: 'Thanks.' }).waitFor({ timeout: 5000 });
   await settle(200);
@@ -292,7 +311,13 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   write({
     slide: 'Backup: fraud',
     taps: [{ ...tapYes, at: 900 }],
-    layers: [{ img: 'ask' }, { img: 'scan', at: 1200 }, { img: 'checking', at: 2300 }, { img: 'released', crop: rel, at: 3100, rise: 6 }],
+    layers: [
+      { img: 'ask' },
+      { dim: 0.72, at: 1200, out: 2300 },
+      { img: 'scan', crop: hudY, at: 1200, out: 2300 },
+      { img: 'checking', at: 2300 },
+      { img: 'released', crop: rel, at: 3100, rise: 6 },
+    ],
   });
 
   // b1c No → card frozen (card → lock), new card on its way
@@ -322,19 +347,16 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await cap('offer25');
   const seg = await box(['.segmented-wide']);
   const tap50 = await center('.segmented-wide .segment:nth-child(2)');
-  const tapOk = await center('.btn-primary');
   await page.getByRole('radio', { name: '€50' }).click();
   await page.waitForTimeout(100);
   await cap('offer50');
-  await page.getByRole('button', { name: 'Confirm with Face ID' }).click();
-  await page.waitForSelector('.faceid-glyph.is-ok', { timeout: 5000 });
-  await page.waitForTimeout(350);
-  await cap('tick');
+  // Ends on the chosen limit, not on the Face ID overlay (b2b goes on from there).
   write({
     slide: 'Backup: delegated',
-    taps: [{ ...tap50, at: 800 }, { ...tapOk, at: 1800 }],
-    layers: [{ img: 'offer25' }, { img: 'offer50', crop: seg, at: 1000 }, { img: 'tick', at: 2100 }],
+    taps: [{ ...tap50, at: 800 }],
+    layers: [{ img: 'offer25' }, { img: 'offer50', crop: seg, at: 1000 }],
   });
+  await page.getByRole('button', { name: 'Confirm with Face ID' }).click();
 
   // b2b "We moved €25…" with Undo: the notification rises, then the screen
   dir = path.join(buildDir, 'b2b-we-moved');
@@ -349,7 +371,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   write({
     slide: 'Backup: delegated',
     taps: [{ ...tapPush, at: 1500 }],
-    layers: [{ img: 'push-base' }, { img: 'push-end', crop: pb, at: 600, rise: 16 }, { img: 'acted', at: 1800 }],
+    layers: [{ img: 'push-base', photo: true }, { img: 'push-end', crop: pb, at: 600, rise: 16 }, { img: 'acted', at: 1800 }],
   });
 
   // b2c Settings › Automatic top-ups: the rule, its limit, every automatic move
