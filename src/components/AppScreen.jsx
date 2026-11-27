@@ -3,8 +3,9 @@ import { BackIcon, SettingsIcon } from './Icons.jsx';
 import { ui } from '../copy.js';
 
 // One in-app screen: word mark header, optional Back, a heading that takes
-// focus when the screen opens, then the screen's content.
-export default function AppScreen({ title, titleId, onBack, onSettings, children, label, inert }) {
+// focus when the screen opens, then the screen's content. `footer` holds the
+// actions: pinned to the bottom, in thumb reach, above the home indicator.
+export default function AppScreen({ title, titleId, onBack, onSettings, children, footer, hero, variant, label, inert }) {
   const headingRef = useRef(null);
   useEffect(() => {
     headingRef.current?.focus();
@@ -29,14 +30,16 @@ export default function AppScreen({ title, titleId, onBack, onSettings, children
           <span className="icon-button-spacer" aria-hidden="true" />
         )}
       </header>
-      <div className="app-body">
+      <div className={`app-body${variant ? ` app-body--${variant}` : ''}`}>
+        {hero}
         {title && (
-          <h1 id={titleId} className="title" tabIndex={-1} ref={headingRef}>
+          <h1 id={titleId} className={`title${variant ? ` title--${variant}` : ''}`} tabIndex={-1} ref={headingRef}>
             {title}
           </h1>
         )}
         {children}
       </div>
+      {footer && <div className="app-footer actions">{footer}</div>}
     </section>
   );
 }

@@ -24,7 +24,13 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
 
   const phone = () => p.locator('.phone');
-  const has = async (s) => (await phone().innerText()).includes(s);
+  const has = async (s) => (await phone().innerText()).replace(/\s+/g, ' ').includes(s);
+  // Each action button's label, with its caption (cost, undo time) after " / ".
+  const actionLabels = () => p.$$eval('.actions button', (bs) => bs.map((b) => {
+    const n = b.getAttribute('aria-describedby');
+    const t = b.innerText.trim();
+    return n ? `${t} / ${document.getElementById(n).innerText.trim()}` : t;
+  }));
   const shot = (n, full) => (full ? p.screenshot({ path: `${out}/${n}.png` }) : phone().screenshot({ path: `${out}/${n}.png` }));
   const events = () => p.evaluate(() => window.__clariumEvents.entries().map((e) => e.name + (e.detail ? ':' + e.detail : '')));
   const panel = () => p.locator('.panel');
@@ -43,7 +49,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('No trace column while the panel is closed', (await p.locator('.trace-col').count()) === 0);
   await key('2');
   await p.getByRole('button', { name: /Clarium notification/ }).click();
-  check('Keys 1–9 do nothing while the panel is closed (2 pressed, still scenario 1)', await has(C.decline.body(d)) && !(await has(C.decline.creditBody(credit))));
+  check('Keys 1–9 do nothing while the panel is closed (2 pressed, still scenario 1)', await has('Savings (free)'));
   await key('d');
   check('D opens the panel', (await panel().count()) === 1);
   const tabs = await p.locator('.panel-tab').allInnerTexts();
@@ -80,8 +86,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   // ---- Scenario 2: credit only ----
   await scenario('2');
   await p.getByRole('button', { name: /Clarium notification/ }).click();
-  const s2 = (await p.locator('.actions button').allInnerTexts()).map((t) => t.replace(/\s*\n\s*/g, ' / '));
-  check('2 Credit only: body', await has(C.decline.creditBody(credit)));
+  const s2 = await actionLabels();
+  check('2 Credit only: the same money card', await has('Available €18.20 Still needed €24.40') && !(await has('Savings (free)')));
   check('2 Credit only: Pay another way first (No cost from us), then the overdraft with its cost', s2[0] === 'Pay another way / No cost from us' && s2[1].includes('Use your overdraft') && s2[1].includes('Example cost: about €0.40 if repaid in 30 days'), JSON.stringify(s2));
   check('2 Credit only: "You don\'t have to use credit."', await has("You don't have to use credit."));
   check('2 Credit only: overdraft not pre-selected (not the primary button)', !(await p.locator('.btn-primary', { hasText: 'Use your overdraft' }).count()));
@@ -206,7 +212,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await scenario('8');
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   check('8 S3 copy, never a guess', await has("We can't see the exact reason for this one yet.") && await has('You can try again, pay another way, or talk to us.') && !(await has('Not enough money')));
-  const s8 = (await p.locator('.actions button').allInnerTexts()).map((t) => t.replace(/\s*\n\s*/g, ' / '));
+  const s8 = await actionLabels();
   check('8 The three safe options, plus Ask a question', s8.join(' · ') === 'Try again · Pay another way / No cost from us · Ask a question · Talk to us', s8.join(' · '));
   await shot('p10-s3');
   await p.getByRole('button', { name: 'Try again' }).click();

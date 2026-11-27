@@ -5,7 +5,16 @@ import { decline, settings, ui } from '../copy.js';
 // alerts, and see what the assistant can see.
 export default function SettingsScreen({ assistantOn, alerts, onAssistant, onAlerts, onBack, onTalk }) {
   return (
-    <AppScreen title={ui.settings} titleId="settings-title" onBack={onBack}>
+    <AppScreen
+      title={ui.settings}
+      titleId="settings-title"
+      onBack={onBack}
+      footer={
+        <button type="button" className="btn btn-quiet" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      }
+    >
       <div className="setting-row">
         <span id="assistant-label" className="setting-label">
           {settings.assistant}
@@ -49,12 +58,6 @@ export default function SettingsScreen({ assistantOn, alerts, onAssistant, onAle
       <div className="can-see">
         <h2 className="can-see-title">{settings.canSeeTitle}</h2>
         <p className="body-text">{settings.canSee}</p>
-      </div>
-
-      <div className="actions">
-        <button type="button" className="btn btn-quiet" onClick={onTalk}>
-          {decline.talk}
-        </button>
       </div>
     </AppScreen>
   );

@@ -24,7 +24,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
 
   const phone = () => p.locator('.phone');
-  const has = async (s) => (await phone().innerText()).includes(s);
+  const has = async (s) => (await phone().innerText()).replace(/\s+/g, ' ').includes(s);
   const shot = (n) => phone().screenshot({ path: `${out}/${n}.png` });
   const events = () => p.evaluate(() => window.__clariumEvents.entries().map((e) => e.name + (e.detail ? ':' + e.detail : '')));
   const lastAi = () => p.locator('.bubble-ai').last();
@@ -216,7 +216,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Back' }).click();
   check('…and Back again returns to Done', await has('€25 moved. You can try your card again now.') && !(await has('Not enough money in Current')));
   await p.getByRole('button', { name: /Undo this move/ }).click();
-  check('Undo still returns to the decline with the original numbers', await has('Move undone. €25 is back in Savings.') && await has('€18.20 available. €30 is held'));
+  check('Undo still returns to the decline with the original numbers', await has('Move undone. €25 is back in Savings.') && await has('This payment Lidl · Sat 11:42 €42.60 In Current €48.20 Held for Netflix (pending) −€30.00 Available €18.20 Still needed €24.40'));
   await p.getByRole('button', { name: 'Ask a question' }).click();
   const afterUndo = await type('Why? I have money!');
   check('Chat after undo uses the decline numbers (€48.20, €18.20)', afterUndo === C.chat.C1(d), afterUndo);

@@ -24,7 +24,21 @@ export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBa
   const up = () => setAmount(Math.min(max, amount + STEP));
 
   return (
-    <AppScreen title={confirm.title(amount)} titleId="confirm-title" onBack={onBack}>
+    <AppScreen
+      title={confirm.title(amount)}
+      titleId="confirm-title"
+      onBack={onBack}
+      footer={
+        <>
+          <button type="button" className="btn btn-primary" onClick={onConfirm}>
+            {confirm.button}
+          </button>
+          <button type="button" className="btn btn-quiet" onClick={onTalk}>
+            {decline.talk}
+          </button>
+        </>
+      }
+    >
       <div className="stepper" role="group" aria-label={ui.amount}>
         <button type="button" className="step-btn" onClick={down} disabled={amount <= min} aria-label={ui.stepDown(STEP)}>
           <MinusIcon />
@@ -39,15 +53,6 @@ export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBa
 
       {!dataDown && <p className="need-line">{confirm.need(data)}</p>}
       <p className="free-line">{confirm.freeInstant}</p>
-
-      <div className="actions">
-        <button type="button" className="btn btn-primary" onClick={onConfirm}>
-          {confirm.button}
-        </button>
-        <button type="button" className="btn btn-quiet" onClick={onTalk}>
-          {decline.talk}
-        </button>
-      </div>
     </AppScreen>
   );
 }

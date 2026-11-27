@@ -20,21 +20,26 @@ export function FraudAskScreen({ data, onYes, onNo, onTalk }) {
   const line = backup.fraudAsk(data);
   const [body, question] = [line.slice(0, line.indexOf('. ') + 1), line.slice(line.indexOf('. ') + 2)];
   return (
-    <AppScreen title={question} titleId="f-ask-title">
+    <AppScreen
+      title={question}
+      titleId="f-ask-title"
+      footer={
+        <>
+          <div className="actions-row">
+            <button type="button" className="btn btn-secondary" onClick={onYes}>
+              {backup.yes}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={onNo}>
+              {backup.no}
+            </button>
+          </div>
+          <button type="button" className="btn btn-quiet" onClick={onTalk}>
+            {decline.talk}
+          </button>
+        </>
+      }
+    >
       <p className="body-text">{body}</p>
-      <div className="actions actions-row">
-        <button type="button" className="btn btn-secondary" onClick={onYes}>
-          {backup.yes}
-        </button>
-        <button type="button" className="btn btn-secondary" onClick={onNo}>
-          {backup.no}
-        </button>
-      </div>
-      <div className="actions">
-        <button type="button" className="btn btn-quiet" onClick={onTalk}>
-          {decline.talk}
-        </button>
-      </div>
     </AppScreen>
   );
 }
@@ -51,7 +56,15 @@ export function FraudCheckingScreen({ onTalk }) {
   }, []);
   const [title, body] = firstSentence(backup.fraudYes);
   return (
-    <AppScreen title={title} titleId="f-check-title">
+    <AppScreen
+      title={title}
+      titleId="f-check-title"
+      footer={
+        <button type="button" className="btn btn-quiet" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      }
+    >
       <p className="body-text">{body}</p>
       {released && (
         <div className="released" role="status">
@@ -61,11 +74,6 @@ export function FraudCheckingScreen({ onTalk }) {
           <span>{backup.fraudReleased}</span>
         </div>
       )}
-      <div className="actions">
-        <button type="button" className="btn btn-quiet" onClick={onTalk}>
-          {decline.talk}
-        </button>
-      </div>
     </AppScreen>
   );
 }
@@ -74,17 +82,20 @@ export function FraudCheckingScreen({ onTalk }) {
 export function FraudFrozenScreen({ onTalk }) {
   const [title, body] = firstSentence(backup.fraudNo);
   return (
-    <AppScreen title={title} titleId="f-frozen-title">
+    <AppScreen
+      title={title}
+      titleId="f-frozen-title"
+      footer={
+        <button type="button" className="btn btn-secondary" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      }
+    >
       <div className="frozen-card" role="img" aria-label={ui.cardFrozen}>
         <LockIcon />
       </div>
       <p className="body-text">{body}</p>
       <p className="body-text">{backup.callLine}</p>
-      <div className="actions">
-        <button type="button" className="btn btn-secondary" onClick={onTalk}>
-          {decline.talk}
-        </button>
-      </div>
     </AppScreen>
   );
 }
@@ -94,7 +105,23 @@ export function FraudFrozenScreen({ onTalk }) {
 // G1 Set the rule once: choose a limit, Face ID to switch on.
 export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk }) {
   return (
-    <AppScreen title={ruleParts.question} titleId="g-offer-title">
+    <AppScreen
+      title={ruleParts.question}
+      titleId="g-offer-title"
+      footer={
+        <>
+          <button type="button" className="btn btn-primary" onClick={onConfirm}>
+            {confirm.button}
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={onNotNow}>
+            {alertOffer.notNow}
+          </button>
+          <button type="button" className="btn btn-quiet" onClick={onTalk}>
+            {decline.talk}
+          </button>
+        </>
+      }
+    >
       <div role="radiogroup" aria-labelledby="g-limit-label" className="limit-group">
         <span id="g-limit-label" className="setting-label">
           {ruleParts.choose}
@@ -116,17 +143,6 @@ export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk })
       </div>
       <p className="free-line">{ruleParts.note}</p>
       <p className="small-line">{backup.guardrails}</p>
-      <div className="actions">
-        <button type="button" className="btn btn-primary" onClick={onConfirm}>
-          {confirm.button}
-        </button>
-        <button type="button" className="btn btn-secondary" onClick={onNotNow}>
-          {alertOffer.notNow}
-        </button>
-        <button type="button" className="btn btn-quiet" onClick={onTalk}>
-          {decline.talk}
-        </button>
-      </div>
     </AppScreen>
   );
 }
@@ -134,26 +150,32 @@ export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk })
 // G2 It acts: after a payment goes through. Undo / Change your rule.
 export function RuleActedScreen({ data, amount, undone, onUndo, onChange, onTalk }) {
   return (
-    <AppScreen title={backup.ruleActed(data, amount)} titleId="g-acted-title">
-      {undone ? (
+    <AppScreen
+      title={backup.ruleActed(data, amount)}
+      titleId="g-acted-title"
+      footer={
+        <>
+          {!undone && (
+            <>
+              <button type="button" className="btn btn-secondary" onClick={onUndo}>
+                {backup.undo}
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={onChange}>
+                {backup.changeRule}
+              </button>
+            </>
+          )}
+          <button type="button" className="btn btn-quiet" onClick={onTalk}>
+            {decline.talk}
+          </button>
+        </>
+      }
+    >
+      {undone && (
         <p className="notice" role="status">
           {done.afterUndo(amount)}
         </p>
-      ) : (
-        <div className="actions">
-          <button type="button" className="btn btn-secondary" onClick={onUndo}>
-            {backup.undo}
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={onChange}>
-            {backup.changeRule}
-          </button>
-        </div>
       )}
-      <div className="actions">
-        <button type="button" className="btn btn-quiet" onClick={onTalk}>
-          {decline.talk}
-        </button>
-      </div>
     </AppScreen>
   );
 }
@@ -162,7 +184,16 @@ export function RuleActedScreen({ data, amount, undone, onUndo, onChange, onTalk
 // and a switch to turn it off.
 export function RulesScreen({ data, on, limit, moves, onToggle, onBack, onTalk }) {
   return (
-    <AppScreen title={backup.topUpsTitle} titleId="g-rules-title" onBack={onBack}>
+    <AppScreen
+      title={backup.topUpsTitle}
+      titleId="g-rules-title"
+      onBack={onBack}
+      footer={
+        <button type="button" className="btn btn-quiet" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      }
+    >
       <div className="setting-row">
         <span id="g-rule-label" className="setting-label">
           {backup.topUpsTitle}
@@ -200,11 +231,6 @@ export function RulesScreen({ data, on, limit, moves, onToggle, onBack, onTalk }
           ))}
         </ul>
       </section>
-      <div className="actions">
-        <button type="button" className="btn btn-quiet" onClick={onTalk}>
-          {decline.talk}
-        </button>
-      </div>
     </AppScreen>
   );
 }

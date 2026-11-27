@@ -7,6 +7,12 @@ export function eur(n) {
   return isWhole(n) ? `€${Math.round(n)}` : `€${n.toFixed(2)}`;
 }
 
+// Always with cents ("€30.00"), for the money card on the decline screen,
+// where the figures sit in one column.
+export function eurCents(n) {
+  return `€${n.toFixed(2)}`;
+}
+
 // French style for C10: "18,20 €", "25 €".
 export function eurFr(n) {
   const num = isWhole(n) ? String(Math.round(n)) : n.toFixed(2).replace('.', ',');

@@ -56,6 +56,8 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | 28 | Answers to the step 4 calls (27 Nov) | "Enter your PIN" and "Amount" kept (script: Screen labels). Scenario 8 gets "Ask a question" back with new reply C14 (any question; fraud, person, distress first). "No cost from us" under Pay another way on every decline screen. Details in Step 5 below. |
 | 29 | E3, E5 and errors as events (27 Nov) | E3 banner and E5 switches in the Errors tab. E5: skeleton, title, C13 inline, Move money from €45 (payment rounded up), no balance anywhere. Every error logs error_shown (E1–E5). Small calls in Step 5 below. |
 | 30 | F and G built now (27 Nov) | The user asked to build the backup moments before motion. Keys F and G and the Backup tab; all 6 screens per spec 9b; new labels in the script under Screen labels. All 14 deck frames now come from the prototype. Details under "Steps 7" below. |
+| 31 | Visual polish pass (27 Nov) | Before motion, per the user: a money card on the decline screen (This payment · In Current · Held for Netflix (pending) · Available · Still needed, new labels in the script, copy.js and the copy check), actions pinned to the bottom with a home indicator, one green primary per screen, type scale (title 28px semibold, body 17px, meta 15px), 8pt spacing, 24px sides, Done as a hero, chat quick replies in one scrolling row. Wording otherwise unchanged. Details and before/after under "Visual polish" below. |
+| 32 | Pills and captions (27 Nov) | The user asked for all buttons to look like the chat chips ("make them look more like pills"). Every button is a one-line, 52px pill; secondaries are soft-fill pills with a fine line (this replaces the 1px outline on the background from the polish brief); "Talk to us" stays a text link. A cost or time limit that made a button wrap ("No cost from us", the overdraft's example cost, "(available for 10 minutes)") is now a caption right under its button, read with it by screen readers (aria-describedby). Disabled: no fill, dashed line, grey text. |
 
 ### Build spec 9d checked against the build (26 Nov)
 
@@ -319,6 +321,44 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - The 6 backup frames are made from the F and G screens by the same `npm run frames`: `b1a-was-this-you` (push rises, tap, "Was this you?"), `b1b-checking` (tap Yes, Face ID, "Thanks…", then the release line), `b1c-frozen` (tap No, card frozen, card → lock), `b2a-set-rule` (€25 → tap €50, tap Confirm, Face ID tick), `b2b-we-moved` (notification rises, tap, "We moved €25…" with Undo), `b2c-your-rules` (Automatic top-ups, the automatic moves appear). 51–83 KB each; all 14 are 51–224 KB, with PNG fallbacks.
 - `frames/index.html` shows all 14; checked: all 14 load in `<img>` tags, 0 external references, 0 scripts. (Chrome starts an SVG's animation when it comes on screen, so frames lower on the page run a little behind the top ones.)
 
+### Visual polish (27 Nov, before motion)
+
+**References.** The Mobbin screenshots mentioned in the brief didn't arrive in this session (nothing attached, none in the project folder), so the patterns below come from common mobile banking layouts rather than specific screens. Nothing was copied: Clarium's own colours, Inter, icons and copy throughout.
+
+| Pattern | Where | Taken from |
+| --- | --- | --- |
+| Key figure right-aligned in a list card, payment on top, a total row in bold at the bottom | Decline money card | Common banking "transaction detail" / receipt breakdowns |
+| Actions stacked at the bottom, primary first, in thumb reach above the home indicator | Every app screen | Common mobile checkout and confirm screens |
+| Success as the hero: large tick, short headline, one supporting line, then a summary card | Done | Common "payment sent" screens |
+| Quick replies in one horizontal scrolling row above the input | Chat | Common chat assistants |
+
+**Decline money card** (all figures from data.js, always with cents so the column lines up):
+
+| Row | Value |
+| --- | --- |
+| This payment (Lidl · Sat 11:42) | €42.60 |
+| In Current | €48.20 |
+| Held for Netflix (pending) | −€30.00 |
+| Available | €18.20 |
+| **Still needed** | **€24.40** |
+
+- The card replaces the body sentence ("€18.20 available. €30 is held… You need €24.40 more…") on the normal and credit-only decline screens, so the same facts aren't said twice. The sentence stays in copy.js and the script. E4 (reason not stated) and E5 (data can't load) show only the payment row.
+- **Layout:** `AppScreen` takes a `footer`: actions pinned to the bottom (8px gap, 32px above the home indicator), content scrolls above. Home indicator bar on every screen (white on dark screens).
+- **Buttons:** see decision 32 (pills). One green primary per screen at most; Handover keeps Pay another way secondary next to Move; Done has no primary (Undo is secondary).
+- **Type:** title 28/34 semibold; Done headline 40/48; body 17px; meta 15px #5B5B61 (6.4:1 on the background, 5.9:1 on the soft surface). Disabled text #6B6B70 (4.6:1).
+- **Done:** 88px tick centred, "€25 moved." large, "You can try your card again now." under it, then the "Available in Current: €43.20" card, then the alert offer. Undo and Talk to us at the bottom. The script line is split at its first full stop; no wording changed.
+- **Chat:** quick replies in one row that scrolls sideways (the last one peeks to show there's more); Send is a dashed outline with grey text when the box is empty, solid green when there's text.
+
+**Before and after** (2x, `node scripts/shots.cjs <before|after>`):
+
+| | Before | After |
+| --- | --- | --- |
+| Decline | ![](notes/screens/before-decline.png) | ![](notes/screens/after-decline.png) |
+| Done | ![](notes/screens/before-done.png) | ![](notes/screens/after-done.png) |
+| Chat | ![](notes/screens/before-chat.png) | ![](notes/screens/after-chat.png) |
+
+- **Tests:** browser suites updated for the card, the captions and the split Done headline (text compared with spaces collapsed; buttons read with their caption). All pass: happy path, chat, panel, errors, backup; `npm test` (copy 63/63 + 6 derived, events 11/11, chat 75/75).
+
 ## Done checklist (build spec section 9)
 
 - [x] All 6 happy-path screens click through in under 30 seconds. (Step 2: 3.2 s push to Done.)
@@ -327,7 +367,7 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - [x] Chat buttons always visible; typing is optional. (Step 3: quick replies pinned above the optional text box; replies with no buttons keep the previous set.)
 - [x] The AI never invents a number or a reason. (Step 3: every reply's numbers are checked against data.js before showing; 46 numbers across all variants pass; a wrong number is blocked and becomes C12. The reason is always the rules' title.)
 - [x] No credit option is ever pre-selected or shown first. (Chat: all variants, step 3. Scenario 2 decline: Pay another way is first and primary; the overdraft is secondary, step 4.)
-- [x] The overdraft only shows when eligible is true, and every option shows its cost before she taps. (Eligible: done, chat and decline screen, steps 3–4. Costs: "Move €25 from Savings (free)" and the overdraft's example cost are on the buttons; "Pay another way" now shows "No cost from us" on every decline screen (decision 28); e2e-errors.)
+- [x] The overdraft only shows when eligible is true, and every option shows its cost before she taps. (Eligible: done, chat and decline screen, steps 3–4. Costs: "Move €25 from Savings (free)" on the button; the overdraft's example cost and "No cost from us" as captions right under their buttons, read with them (decisions 28, 32); e2e-errors.)
 - [x] "Talk to us" is reachable from every screen. (Step 5: e2e-errors checks 20 screens incl. E1–E5 and the PIN screen. Steps 2–4: decline (all three versions), confirm, overdraft confirm, Face ID, PIN, done, pay another way, chat sheet, card frozen, Settings, handover, E1, E2; SMS has the number.)
 - [x] Assistant off still lets Ama fix it with buttons. (Step 3: Settings switch off → no Ask a question, no AI line → Move → Face ID → "€25 moved". The demo panel toggle comes in step 4.)
 - [ ] Readable over Teams at 100% zoom; demo panel hidden by default (D key). (Panel hidden by default and D: done, step 4. Layout checked at 1440 × 900; the shared-window check is in the final check.)

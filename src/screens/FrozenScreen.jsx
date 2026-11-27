@@ -7,16 +7,19 @@ import { chat, decline, ui } from '../copy.js';
 export default function FrozenScreen({ onTalk }) {
   const [first, ...rest] = chat.C6frozen.split(/(?<=\.)\s+/);
   return (
-    <AppScreen title={first} titleId="frozen-title">
+    <AppScreen
+      title={first}
+      titleId="frozen-title"
+      footer={
+        <button type="button" className="btn btn-secondary" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      }
+    >
       <div className="frozen-card" role="img" aria-label={ui.cardFrozen}>
         <LockIcon />
       </div>
       <p className="body-text">{rest.join(' ')}</p>
-      <div className="actions">
-        <button type="button" className="btn btn-secondary" onClick={onTalk}>
-          {decline.talk}
-        </button>
-      </div>
     </AppScreen>
   );
 }

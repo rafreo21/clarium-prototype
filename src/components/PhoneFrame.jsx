@@ -38,6 +38,7 @@ export default function PhoneFrame({ time, darkStatus = false, reserveWidth = 0,
           {banner}
           {children}
         </div>
+        <span className={`home-indicator${darkStatus ? ' is-light' : ''}`} aria-hidden="true" />
       </div>
     </div>
   );

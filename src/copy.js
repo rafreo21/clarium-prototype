@@ -71,6 +71,15 @@ export const decline = {
   tryAtTill: 'Try your card at the till again.',
 };
 
+// The money card on the decline screen (Screen labels in the script).
+export const moneyCard = {
+  thisPayment: 'This payment',
+  inCurrent: 'In Current',
+  held: (merchant) => `Held for ${merchant} (pending)`,
+  available: 'Available',
+  stillNeeded: 'Still needed',
+};
+
 // ---------- Chat ----------
 
 export const chatButtons = {

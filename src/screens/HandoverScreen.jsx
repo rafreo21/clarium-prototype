@@ -8,20 +8,26 @@ export default function HandoverScreen({ data, received, canMove, dataDown, onMo
   const p = data.payment;
   const r = ui.receives;
   return (
-    <AppScreen title={decline.talk} titleId="handover-title" onBack={onBack}>
+    <AppScreen
+      title={decline.talk}
+      titleId="handover-title"
+      onBack={onBack}
+      footer={
+        <>
+          {canMove && (
+            <button type="button" className="btn btn-primary" onClick={onMove}>
+              {dataDown ? chatButtons.moveMoney : decline.primary(data)}
+            </button>
+          )}
+          <button type="button" className="btn btn-secondary" onClick={onPayOther}>
+            {decline.payOther}
+          </button>
+        </>
+      }
+    >
       <p className="body-text" role="status">
         {handover.text}
       </p>
-      <div className="actions">
-        {canMove && (
-          <button type="button" className="btn btn-primary" onClick={onMove}>
-            {dataDown ? chatButtons.moveMoney : decline.primary(data)}
-          </button>
-        )}
-        <button type="button" className="btn btn-secondary" onClick={onPayOther}>
-          {decline.payOther}
-        </button>
-      </div>
 
       <section className="receives" aria-labelledby="receives-title">
         <h2 id="receives-title" className="receives-title">

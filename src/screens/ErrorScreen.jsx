@@ -13,9 +13,11 @@ const split = (line) => {
 export default function ErrorScreen({ code, onTryAgain, onPayOther, onTalk }) {
   const [title, body] = split(errors[code]);
   return (
-    <AppScreen title={title} titleId={`error-${code}`}>
-      <p className="body-text">{body}</p>
-      <div className="actions">
+    <AppScreen
+      title={title}
+      titleId={`error-${code}`}
+      footer={
+        <>
         {code === 'E1' && (
           <>
             <button type="button" className="btn btn-primary" onClick={onTryAgain}>
@@ -26,10 +28,13 @@ export default function ErrorScreen({ code, onTryAgain, onPayOther, onTalk }) {
             </button>
           </>
         )}
-        <button type="button" className={`btn ${code === 'E2' ? 'btn-primary' : 'btn-quiet'}`} onClick={onTalk}>
-          {decline.talk}
-        </button>
-      </div>
+          <button type="button" className={`btn ${code === 'E2' ? 'btn-primary' : 'btn-quiet'}`} onClick={onTalk}>
+            {decline.talk}
+          </button>
+        </>
+      }
+    >
+      <p className="body-text">{body}</p>
     </AppScreen>
   );
 }

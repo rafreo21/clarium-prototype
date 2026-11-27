@@ -6,12 +6,16 @@ import { chat, decline } from '../copy.js';
 // offer (decision 13). Nothing else to do here.
 export default function PayOtherScreen({ showOffer, onOffer, onBack, onTalk }) {
   return (
-    <AppScreen title={chat.C5} titleId="payother-title" onBack={onBack}>
-      <div className="actions">
+    <AppScreen
+      title={chat.C5}
+      titleId="payother-title"
+      onBack={onBack}
+      footer={
         <button type="button" className="btn btn-quiet" onClick={onTalk}>
           {decline.talk}
         </button>
-      </div>
+      }
+    >
       {showOffer && <AlertOffer variant="afterPayOther" onAnswer={onOffer} />}
     </AppScreen>
   );

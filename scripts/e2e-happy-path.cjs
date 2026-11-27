@@ -15,7 +15,13 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.goto(url, { waitUntil: 'networkidle' });
   const shot = (n) => p.locator('.phone').screenshot({ path: `${out}/${n}.png` });
   const text = () => p.locator('.phone').innerText();
-  const has = async (s) => (await text()).includes(s);
+  const has = async (s) => (await text()).replace(/\s+/g, ' ').includes(s);
+  // Each action button's label, with its caption (cost, undo time) after " / ".
+  const actionLabels = () => p.$$eval('.actions button', (bs) => bs.map((b) => {
+    const n = b.getAttribute('aria-describedby');
+    const t = b.innerText.trim();
+    return n ? `${t} / ${document.getElementById(n).innerText.trim()}` : t;
+  }));
 
   // --- Timed happy path, clicking like a person (short human pauses) ---
   const pause = () => p.waitForTimeout(600);
@@ -25,10 +31,10 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: /Clarium notification/ }).click(); await pause();
   await shot('2-decline');
   check('Decline title', await has('Not enough money in Current'));
-  check('Decline body', await has('€18.20 available. €30 is held for a pending Netflix payment. You need €24.40 more for this €42.60 payment.'));
+  check('Decline money card: payment, In Current, held, Available, Still needed', await has('This payment Lidl · Sat 11:42 €42.60 In Current €48.20 Held for Netflix (pending) −€30.00 Available €18.20 Still needed €24.40'));
   check('Primary button', await has('Move €25 from Savings (free)'));
   check('Small AI line', await has('Clarium Assistant (AI) can help. You can turn it off in Settings.'));
-  const btns = (await p.locator('.actions button').allInnerTexts()).map((t) => t.replace(/\s*\n\s*/g, ' / '));
+  const btns = await actionLabels();
   check('Options cheapest first, each with its cost', JSON.stringify(btns) === JSON.stringify(['Move €25 from Savings (free)', 'Pay another way / No cost from us', 'Ask a question', 'Talk to us']), JSON.stringify(btns));
   check('Heading has focus on arrival', await p.evaluate(() => document.activeElement?.id === 'decline-title'));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
@@ -66,7 +72,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: /Undo this move/ }).click(); await pause();
   await shot('7-after-undo');
   check('Undo notice', await has('Move undone. €25 is back in Savings.'));
-  check('Balances reset after undo', await has('€18.20 available. €30 is held'));
+  check('Balances reset after undo', await has('This payment Lidl · Sat 11:42 €42.60 In Current €48.20 Held for Netflix (pending) −€30.00 Available €18.20 Still needed €24.40'));
   const sum2 = await p.evaluate(() => window.__clariumEvents.summary());
   check('Undo sets Fixed back to no', sum2.fixed === 'no', JSON.stringify(sum2));
 
