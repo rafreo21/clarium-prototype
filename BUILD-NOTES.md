@@ -49,7 +49,7 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | Demo panel tabs, eligible switch, keys | Matches decisions 18 and 23; built in step 4 |
 | Logic trace (7), Events log (7b) | Event log built and tested; tab and trace built in step 4 |
 | No Modal | Not used |
-| Repo: private GitHub repo, .claude/skills/ gitignored | Gitignore done. **Not pushed yet**: this session can't see the repo. The project is on the Mac at Documents/clarium-prototype. |
+| Repo: private GitHub repo, .claude/skills/ gitignored | Done. Private repo github.com/rafreo21/clarium-prototype, pushed from the Mac (Documents/clarium-prototype) after each step. .claude/skills/ gitignored; skills-lock.json committed. |
 
 ### Small calls made while writing these up (calmest, simplest option)
 
