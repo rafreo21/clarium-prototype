@@ -174,6 +174,7 @@ export default function App() {
       startMove,
       payOther,
       freeze,
+      closeChat: () => setChatOpen(false),
       handover: (via) => talk('decline', via),
       then: (what) => {
         if (what === 'confirm') startMove();

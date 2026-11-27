@@ -100,9 +100,9 @@ Buttons go straight to their action. Only typed text is matched: lower-cased, on
 
 | Order | Intent | Trigger words or button | Reply (script) | Then |
 | --- | --- | --- | --- | --- |
-| 1 | Fraud | "didn't make", "not me", "stolen", "hacked", "fraud" | C6 | Freeze flow, screen 10 |
+| 1 | Fraud | "didn't make", "not me", "stolen", "hacked", "fraud", "freeze", "lost my card" | C6 | Three buttons: Freeze with Face ID → screen 10; Talk to a person → screen 9; It was me after all → back to the decline screen, nothing frozen |
 | 2 | Wants a person | "person", "human", "agent", "call", "talk to" | C7 | Handover, screen 9 |
-| 3 | Distress | "embarrass", "ridiculous", swearing, "!!!", "stressed" | C8 | Offer person + fix |
+| 3 | Distress | "embarrass", "ridiculous", swearing, "!!!", "stressed", "frustrated", "annoyed", "angry", "upset" | C8 | Offer person + fix |
 | 4 | Why | "why", "have money", "enough", "balance" | C1 | Show pending item + Move button |
 | 5 | Cost | "cost", "free", "fee", "charge", "interest" | C3 | Options with costs |
 | 6 | Override | "let it through", "approve", "anyway", "just pay" | C4 | Move button |

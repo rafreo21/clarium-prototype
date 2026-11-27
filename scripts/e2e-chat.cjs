@@ -135,14 +135,31 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   // ---- Fraud: C6 → Face ID → card frozen ----
   await freshChat();
   await type("I didn't make this payment");
-  check('C6 offers Confirm with Face ID', (await p.locator('.quick .chip').allInnerTexts()).join() === 'Confirm with Face ID');
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  const c6chips = (await p.locator('.quick .chip').allInnerTexts()).join(' · ');
+  check('C6 offers Freeze with Face ID · Talk to a person · It was me after all', c6chips === 'Freeze with Face ID · Talk to a person · It was me after all', c6chips);
+  await p.getByRole('button', { name: 'Freeze with Face ID' }).click();
   await p.getByRole('heading', { name: 'Your card is frozen.' }).waitFor({ timeout: 4000 });
   await shot('c5-frozen');
   check('Card frozen screen: C6 after-freeze line', await has('Our fraud team has the details and will contact you within 2 hours. A new card is on its way. If you need us now, call 0800 000 000.'));
   check('card_frozen logged', (await events()).includes('card_frozen'));
   await p.getByRole('button', { name: 'Talk to us' }).click();
   check('Talk to us from card frozen', await has('Connecting you to our team.'));
+
+  // ---- C6: "It was me after all" → back to the decline, nothing frozen ----
+  await freshChat();
+  await type("I didn't make this payment");
+  await p.getByRole('button', { name: 'It was me after all' }).click();
+  check('"It was me after all" closes the chat on the decline screen', (await p.getByRole('dialog').count()) === 0 && await has('Not enough money in Current'));
+  check('fraud_cancelled logged, nothing frozen', (await events()).includes('intent:fraud_cancelled') && !(await events()).includes('card_frozen'));
+  await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
+  check('…and the card still works: the move goes ahead', await has('Move €25 from Savings to Current?'));
+
+  // ---- C6: "Talk to a person" ----
+  await freshChat();
+  await type('I lost my card');
+  await p.getByRole('button', { name: 'Talk to a person' }).click();
+  await p.getByRole('heading', { name: 'Talk to us' }).waitFor({ timeout: 4000 });
+  check('C6 → Talk to a person reaches the handover', await has('Connecting you to our team.'));
 
   // ---- Person: C7 → handover with what the person receives ----
   await freshChat();

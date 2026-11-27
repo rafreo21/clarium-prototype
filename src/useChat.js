@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { matchIntent, buildReply, BUTTON_REPLIES } from './chatRules.js';
-import { chat as chatCopy, chatButtons, confirm as confirmCopy } from './copy.js';
+import { chat as chatCopy, chatButtons } from './copy.js';
 
 export const THINK_MS = 500; // each thinking line
 export const REPLY_MS = 250; // pause before a reply with no thinking line
@@ -10,7 +10,6 @@ const OPENING_BUTTONS = ['why', 'cost', 'person'];
 
 // Button label for an id (some labels use the data).
 export function buttonLabel(id, d) {
-  if (id === 'freezeConfirm') return confirmCopy.button;
   const l = chatButtons[id];
   return typeof l === 'function' ? l(d) : l;
 }
@@ -125,8 +124,13 @@ export function useChat({ data, events, actions }) {
       case 'person':
         a.handover('person');
         break;
-      case 'freezeConfirm':
+      case 'freeze':
         a.freeze();
+        break;
+      case 'itWasMe':
+        // Nothing frozen: back to the decline screen.
+        events.log('intent', 'fraud_cancelled');
+        a.closeChat();
         break;
       default:
         break;

@@ -19,7 +19,7 @@ import { eur, eurFr, overdraftParts } from './format.js';
 const W = (words) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${words})(?![\\p{L}\\p{N}])`, 'u');
 
 export const INTENTS = [
-  { id: 'fraud', reply: 'C6', test: W("didn'?t make|did not make|not me|stolen|hacked|fraud|fraudulent") },
+  { id: 'fraud', reply: 'C6', test: W("didn'?t make|did not make|not me|stolen|hacked|fraud|fraudulent|freeze|lost my card") },
   { id: 'person', reply: 'C7', test: W('person|human|agent|call|talk to|speak to') },
   {
     id: 'distress',
@@ -27,7 +27,7 @@ export const INTENTS = [
     // "embarrass" and "stress" as stems; "!!!" anywhere; a short swearing list.
     test: (t) =>
       /!!!/.test(t) ||
-      W('embarrass(?:ed|ing|ment)?|ridiculous|stressed|stressful|damn|shit|fuck|fucking|bloody|crap|wtf').test(t),
+      W('embarrass(?:ed|ing|ment)?|ridiculous|stressed|stressful|frustrated|frustrating|annoyed|angry|upset|damn|shit|fuck|fucking|bloody|crap|wtf').test(t),
   },
   { id: 'why', reply: 'C1', test: W('why|have money|got money|enough|balance') },
   { id: 'cost', reply: 'C3', test: W('cost|costs|free|fee|fees|charge|charges|charged|interest') },
@@ -83,7 +83,7 @@ const THINKING = { C1: ['balance', 'pending'], C12: ['balance'], C13: ['balance'
 
 // Build the reply for an intent. Returns
 // { id, intent, text, buttons, then, thinking, trace }.
-// `buttons` are ids from copy.chatButtons (plus 'freezeConfirm').
+// `buttons` are ids from copy.chatButtons.
 // `then` is what happens after the reply: 'confirm' | 'handover' | 'payother' | null.
 // `testText` (tests only) replaces the reply text, to prove a wrong number is blocked.
 export function buildReply(match, d, said, testText) {
@@ -137,7 +137,7 @@ export function buildReply(match, d, said, testText) {
       break;
     case 'C6':
       text = chat.C6;
-      buttons = ['freezeConfirm'];
+      buttons = ['freeze', 'person', 'itWasMe'];
       break;
     case 'C7':
       text = chat.C7;
@@ -274,7 +274,7 @@ function buildTrace(match, id, d, said, checks) {
     C3: credit ? ['fact first: paying another way is free', payOrOd] : ['fact first: moving from Savings is free', eligible(d) ? 'Move (free); overdraft cost shown' : 'Move (free)'],
     C4: ["fact first: can't approve a payment", credit ? payOrOd : move],
     C5: ['fact first: nothing else to do', 'Close; alert offer later'],
-    C6: ['none: fraud skips the AI', 'Freeze card (needs Face ID)'],
+    C6: ['none: fraud skips the AI', 'Freeze card (needs Face ID), a person, or "It was me after all"'],
     C7: ['none: a person was asked for', 'Handover with the chat so far'],
     C8: ['fact first: quickest fix', credit ? 'Pay another way, or a person' : `${move}, or a person`],
     C9: ['fact first: only this payment', 'Link out'],

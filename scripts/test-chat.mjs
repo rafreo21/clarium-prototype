@@ -27,6 +27,8 @@ const typed = [
   ['my card was stolen', 'fraud', 'C6'],
   ['I think I was hacked', 'fraud', 'C6'],
   ['this is fraud', 'fraud', 'C6'],
+  ['freeze my card', 'fraud', 'C6'],
+  ['I lost my card', 'fraud', 'C6'],
   ['can I talk to a person', 'person', 'C7'],
   ['human please', 'person', 'C7'],
   ['get me an agent', 'person', 'C7'],
@@ -37,6 +39,10 @@ const typed = [
   ['what the hell!!!', 'distress', 'C8'],
   ["I'm so stressed", 'distress', 'C8'],
   ['damn it', 'distress', 'C8'],
+  ["I'm so frustrated", 'distress', 'C8'],
+  ['I am annoyed', 'distress', 'C8'],
+  ['this makes me angry', 'distress', 'C8'],
+  ["I'm upset", 'distress', 'C8'],
   ['Why? I have money!', 'why', 'C1'],
   ['why', 'why', 'C1'],
   ['I have money', 'why', 'C1'],
@@ -85,8 +91,8 @@ test('C12 on the second unclear message in a row', () => {
 
 // ---------- 2. Near-misses (whole words, not substrings) ----------
 const nearMisses = [
-  ['freeze my card', 'not cost ("free" is inside "freeze")', (m) => m.intent !== 'cost'],
-  ["I'm so frustrated", 'not off topic ("rate" is inside "frustrated")', (m) => m.intent !== 'offTopic'],
+  ['freeze my card', 'fraud, not cost ("free" is inside "freeze")', (m) => m.intent === 'fraud'],
+  ["I'm so frustrated", 'distress, not off topic ("rate" is inside "frustrated")', (m) => m.intent === 'distress'],
   ['I feel awful', 'not cost ("fee" is inside "feel")', (m) => m.intent !== 'cost'],
   ['remove the card', 'not fix ("move" is inside "remove")', (m) => m.intent !== 'fix'],
   ['recall that payment', 'not person ("call" is inside "recall")', (m) => m.intent !== 'person'],
@@ -110,7 +116,7 @@ test('normal: replies use the script lines and buttons', () => {
   assert.deepEqual(reply('C3', d).buttons, ['moveFree', 'payOther', 'overdraftDetails']);
   assert.deepEqual(reply('C4', d).buttons, ['move', 'payOther']);
   assert.equal(reply('C5', d).then, 'payother');
-  assert.deepEqual(reply('C6', d).buttons, ['freezeConfirm']);
+  assert.deepEqual(reply('C6', d).buttons, ['freeze', 'person', 'itWasMe']);
   assert.equal(reply('C7', d).then, 'handover');
   assert.deepEqual(reply('C8', d).buttons, ['move', 'person']);
   assert.equal(reply('C9', d, 'loan').text, C.chat.C9('loan'));

@@ -25,6 +25,7 @@ const lines = {
   canSee: C.settings.canSee, fraudAsk: C.backup.fraudAsk(d), fraudYes: C.backup.fraudYes, fraudNo: C.backup.fraudNo,
   ruleAsk: C.backup.ruleAsk, ruleActed: C.backup.ruleActed(d, 25),
   feedback: `${C.feedback.ask} ${C.feedback.yes} · ${C.feedback.no}`, feedbackThanks: C.feedback.thanks,
+  c6buttons: `${C.chatButtons.freeze} · ${C.chatButtons.person} · ${C.chatButtons.itWasMe}`,
 };
 // Lines the docs give as a rule rather than word for word. Each must be built
 // only from sentences that appear in the script (no new wording).

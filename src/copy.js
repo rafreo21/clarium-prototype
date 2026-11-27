@@ -85,6 +85,9 @@ export const chatButtons = {
   fixNow: 'Fix it now',
   whyHappened: 'Why it happened',
   moveMoney: 'Move money',
+  // C6 (fraud): never a dead end
+  freeze: 'Freeze with Face ID',
+  itWasMe: 'It was me after all',
 };
 
 // Under every assistant reply.

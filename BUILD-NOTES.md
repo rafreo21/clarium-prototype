@@ -52,6 +52,7 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | 24 | Docs replaced (26 Nov, late) | CLAUDE.md, PROMPTS.md and all three docs replaced with the user's updated kit. Build spec now has 7b (events) and 9d (decisions). Where the new docs state a rule instead of a written-out line, the app derives the line from the script's own wording: the not-eligible scenario 2 lines (overdraft clause dropped), C3 not-eligible, and "Available in Current: €43.20" (build spec 2b). `npm run check:copy` checks the word-for-word lines and the derived ones. |
 | 25 | C3 wording (27 Nov) | On screen and in the script: "Moving money from Savings is free. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure). Paying another way costs nothing from us." The builder note ("only appears if she's eligible") moved to its own line under C3 in the script. |
 | 26 | Deck frames and plan (27 Nov) | New build spec section 9e: 14 animated SVG frames for the deck, made from the running prototype with Playwright (2x captures embedded as base64, CSS keyframes, self-contained, rounded corners, no device frame, each change 300ms or less, end state held 1.5 s or more, loop every 4–6 s, reduced motion shows the end state, under 1 MB each, PNG fallback in frames/png/, frames/index.html to check all 14). Made after step 5 (static) if motion isn't done, then redone after step 6. Checklist item added to section 9. Plan, deadline (Wed 2 Dec, 10:30) and priorities in "Plan" above. |
+| 27 | C6 is never a dead end; more trigger words (27 Nov) | After C6, three buttons: "Freeze with Face ID" (→ Face ID → card frozen) · "Talk to a person" (→ handover) · "It was me after all" (→ closes the chat on the decline screen, nothing frozen, logs intent fraud_cancelled). In the script, copy.js and the copy check. Fraud triggers add "freeze" and "lost my card"; distress adds "frustrated", "annoyed", "angry", "upset" (build spec section 6). The back stack for Talk to us stays. |
 
 ### Build spec 9d checked against the build (26 Nov)
 
@@ -150,11 +151,11 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - When a reply has no buttons of its own (C2, C5, C7, C9, C10), the previous quick replies stay, so buttons are always visible.
 - "Fix it now" (C11) goes straight to Confirm; with no savings it gives the scenario 2 C2 line instead.
 - Word lists: French (pourquoi, argent, carte, compte, bonjour, merci, refusé(e), paiement, payer, aidez, c'est, je, ne, pas, mon, ma); Spanish/Portuguese (por qué, porque, dinero, tarjeta, cuenta, hola, gracias, pago, ayuda, porquê, dinheiro, cartão, conta, olá, obrigado/a, pagamento, não); swearing (damn, shit, fuck, fucking, bloody, crap, wtf); plus non-Latin letters.
-- Observations, not changed (the spec's trigger lists are followed exactly): "freeze my card" and "I'm so frustrated" fall to C11 (unclear). If wanted, "freeze" could join the fraud words and "frustrated" the distress words.
+- "freeze my card" and "I'm so frustrated" used to fall to C11 (unclear). Decision 27 added "freeze" and "lost my card" to fraud, and "frustrated", "annoyed", "angry", "upset" to distress.
 
 **Tests**
-- `npm run test:chat`: 65/65. Every intent by typed trigger, the near-misses, all variants, credit rules, thinking lines, the trace, and the number check (46 numbers across all replies × 4 data variants, all from data.js or the labelled examples; a reply saying €99.99 is blocked and becomes C12).
-- `scripts/e2e-chat.cjs` (Chromium): 58/58 (54 + 4 for the fix below). All 12 intents typed in the real chat, the 4 near-misses, C11 then C12, thinking lines, feedback both ways, pending card, overdraft details, C2 → Confirm, C5 → Pay another way, C6 → Face ID → card frozen, C7 → handover with what the person receives, Talk to us from the sheet, card frozen and Settings, Escape closes, Settings on/off and App/SMS, assistant off still fixes with buttons, every number shown is in data.js, all chat controls at least 48 × 48, no requests outside localhost, no console errors.
+- `npm run test:chat`: 71/71 (after decision 27). Every intent by typed trigger, the near-misses, all variants, credit rules, thinking lines, the trace, and the number check (46 numbers across all replies × 4 data variants, all from data.js or the labelled examples; a reply saying €99.99 is blocked and becomes C12).
+- `scripts/e2e-chat.cjs` (Chromium): 62/62 (54, + 4 for the fix below, + 4 for C6's three buttons). All 12 intents typed in the real chat, the 4 near-misses, C11 then C12, thinking lines, feedback both ways, pending card, overdraft details, C2 → Confirm, C5 → Pay another way, C6 → Face ID → card frozen, C7 → handover with what the person receives, Talk to us from the sheet, card frozen and Settings, Escape closes, Settings on/off and App/SMS, assistant off still fixes with buttons, every number shown is in data.js, all chat controls at least 48 × 48, no requests outside localhost, no console errors.
 - `scripts/e2e-happy-path.cjs`: still 34/34.
 
 **Every intent, typed (from `npm run test:chat -- --table`)**
@@ -166,6 +167,8 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | my card was stolen | fraud → C6 | fraud → C6 |
 | I think I was hacked | fraud → C6 | fraud → C6 |
 | this is fraud | fraud → C6 | fraud → C6 |
+| freeze my card | fraud → C6 | fraud → C6 |
+| I lost my card | fraud → C6 | fraud → C6 |
 | can I talk to a person | person → C7 | person → C7 |
 | human please | person → C7 | person → C7 |
 | get me an agent | person → C7 | person → C7 |
@@ -176,6 +179,10 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | what the hell!!! | distress → C8 | distress → C8 |
 | I'm so stressed | distress → C8 | distress → C8 |
 | damn it | distress → C8 | distress → C8 |
+| I'm so frustrated | distress → C8 | distress → C8 |
+| I am annoyed | distress → C8 | distress → C8 |
+| this makes me angry | distress → C8 | distress → C8 |
+| I'm upset | distress → C8 | distress → C8 |
 | Why? I have money! | why → C1 | why → C1 |
 | why | why → C1 | why → C1 |
 | I have money | why → C1 | why → C1 |
@@ -207,8 +214,8 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | почему отказ | otherLanguage → C10b | otherLanguage → C10b |
 | hmm | unclear → C11 | unclear → C11 |
 | "hmm", then "blah" | unclear → C11, then unclearAgain → C12 | C11 then C12 |
-| freeze my card | unclear → C11 | not cost ("free" is inside "freeze") |
-| I'm so frustrated | unclear → C11 | not off topic ("rate" is inside "frustrated") |
+| freeze my card | fraud → C6 | fraud, not cost ("free" is inside "freeze") |
+| I'm so frustrated | distress → C8 | distress, not off topic ("rate" is inside "frustrated") |
 | I feel awful | unclear → C11 | not cost ("fee" is inside "feel") |
 | remove the card | unclear → C11 | not fix ("move" is inside "remove") |
 | recall that payment | unclear → C11 | not person ("call" is inside "recall") |

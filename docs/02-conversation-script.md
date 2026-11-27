@@ -159,6 +159,10 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 > Thanks for telling us. Let's freeze your card now to protect your money. Confirm with Face ID.
 
+*Buttons: Freeze with Face ID · Talk to a person · It was me after all*
+
+*"It was me after all" goes back to the decline screen with nothing frozen.*
+
 *After freezing:*
 
 > Your card is frozen. Our fraud team has the details and will contact you within 2 hours. A new card is on its way. If you need us now, call 0800 000 000.
