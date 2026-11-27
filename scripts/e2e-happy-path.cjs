@@ -29,7 +29,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   // --- Timed happy path, clicking like a person (short human pauses) ---
   const pause = () => p.waitForTimeout(600);
   await shot('1-lock');
-  check('S1 push copy', await has('Payment declined: €42.60 at Lidl. Not enough money in Current (€18.20 available). Tap to fix.'));
+  check('S1 push copy (no amounts on the lock screen)', await has('Payment declined at Lidl: not enough money in Current. Tap to see why and fix it.'));
   const t0 = Date.now();
   await p.getByRole('button', { name: /Clarium notification/ }).click(); await pause();
   await shot('2-decline');

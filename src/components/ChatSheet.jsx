@@ -72,7 +72,7 @@ export default function ChatSheet({ data, chat, onClose, onTalk }) {
 
         <div className="chat-list" ref={listRef} aria-live="polite">
           {chat.messages.map((m) => (
-            <Message key={m.id} m={m} data={data} onFeedback={chat.feedback} />
+            <Message key={m.id} m={m} data={data} onFeedback={chat.feedback} onTag={chat.feedbackTag} />
           ))}
           {chat.thinking && (
             <p className="chat-thinking" role="status">
@@ -127,7 +127,7 @@ function Unfold({ children }) {
   );
 }
 
-function Message({ m, data, onFeedback }) {
+function Message({ m, data, onFeedback, onTag }) {
   if (m.kind === 'user') {
     return (
       <div className="bubble bubble-user">
@@ -180,7 +180,19 @@ function Message({ m, data, onFeedback }) {
       {m.kind === 'assistant' ? <StreamText text={m.text} /> : <p>{m.text}</p>}
       {m.kind === 'assistant' && (
         <div className="feedback">
-          {m.feedback ? (
+          {m.feedback === 'no' && !m.feedbackTag ? (
+            <div className="feedback-why" role="group" aria-labelledby={`why-${m.id}`}>
+              <span id={`why-${m.id}`}>{fbCopy.whatWrong}</span>
+              {Object.values(fbCopy.tags).map((tag, i) => (
+                <span key={tag} className="feedback-tag">
+                  {i > 0 && <span aria-hidden="true">·</span>}
+                  <button type="button" className="btn-link" onClick={() => onTag(m.id, tag)}>
+                    {tag}
+                  </button>
+                </span>
+              ))}
+            </div>
+          ) : m.feedback ? (
             <span role="status">{fbCopy.thanks}</span>
           ) : (
             <>

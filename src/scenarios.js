@@ -28,6 +28,18 @@ export const SCENARIOS = [
   { key: '8', name: 'Reason not stated', start: 'lock', reasonUnknown: true },
   { key: '9', name: 'SMS-only', start: 'sms' },
   { key: '0', name: 'Reset', start: 'lock', reset: true },
+  // Optional scenarios (decision 44), keys H and I
+  {
+    key: 'H',
+    name: 'Gambling block',
+    start: 'decline',
+    extra: true,
+    gamblingBlock: true,
+    setup: (d) => {
+      d.payment.merchant = 'Online casino';
+    },
+  },
+  { key: 'I', name: 'Repeated shortfalls', start: 'lock', extra: true, repeatedShortfalls: true },
   // Backup moments (build spec 9b), keys F and G
   { key: 'F', name: 'Suspected fraud block', start: 'fpush', backup: true },
   { key: 'G', name: 'Delegated recovery', start: 'goffer', backup: true },

@@ -52,7 +52,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await key('g');
   check('Offline: G (delegated recovery)', await has("Next time you're short at a till"));
   await key('0');
-  check('Offline: 0 resets', await has('Payment declined: €42.60 at Lidl.'));
+  check('Offline: 0 resets', await has('Payment declined at Lidl: not enough money in Current.'));
 
   // The single-file build, opened from disk with the network off.
   const q = await ctx.newPage();

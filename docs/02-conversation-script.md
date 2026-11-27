@@ -52,7 +52,9 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **S1. Lock screen push**
 
-> Payment declined: €42.60 at Lidl. Not enough money in Current (€18.20 available). Tap to fix.
+> Payment declined at Lidl: not enough money in Current. Tap to see why and fix it.
+
+*No amounts or balance on the lock screen (anyone nearby can read it). The figures show only after she unlocks and opens the app.*
 
 **S2. SMS (no app, or push off)**
 
@@ -116,7 +118,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 ## Chat replies
 
-*Under every assistant reply:* "Was this helpful? Yes · No". *After a tap:* "Thanks, that helps us improve." *This is the "was this helpful?" loop from ColdTrace: in production, the misses are reviewed weekly.*
+*Under every assistant reply:* "Was this helpful? Yes · No". *After Yes:* "Thanks, that helps us improve." *After No, one optional row:* "What went wrong? Wrong answer · Not what I asked · Didn't help", *then:* "Thanks, that helps us improve." *(No is logged as helpful_no at once; the reason she picks is added to it and shows in the logic trace.)* *This is the "was this helpful?" loop from ColdTrace: in production, the misses are reviewed weekly.*
 
 **Opening line (when Ama taps Ask a question)**
 
@@ -274,9 +276,24 @@ Small labels on screens, not said by the assistant.
 - **After she answers the heads-up question (and in Settings):** the card becomes a switch: Heads-up when Current drops below €50 (example) · On / Off. Yes turns it on, Not now leaves it off; she can change it there or in Settings at any time.
 - **Overdraft confirm (scenario 2), with the cost:** To repay · about €25.40 if repaid in 30 days (example) · After 30 days, interest keeps adding at 19.9% a year until you repay it. (€25.40 is the €25 plus the data's example cost of €0.40.)
 - **SMS screen (prototype only, under the message):** Open Clarium (stands in for her opening the app)
+- **Decline screen, under the money card (small):** Balances as of 11:42 (the payment time from the data)
 - **Confirm, under the amount:** Savings after this: €595 (Savings minus the amount she chose).
 - **Confirm button after Face ID:** Moving… then €25 moved (the amount she chose), then the Done screen. Build spec 2b ("Text states swap").
 - **Decline screen, money card:** This payment · In Current · Held for Netflix (pending) · Available · Still needed. The figures beside them come from the data (€42.60 with "Lidl · Sat 11:42" under it, €48.20, −€30.00, €18.20, €24.40) and always show cents, so the column lines up. The credit-only screen uses the same card. When the data can't load (E5) or the reason isn't stated (E4), the card shows only the payment row.
+
+## Optional scenarios H and I (keys H and I)
+
+**H. A gambling block she set stopped the payment** (decline screen; the merchant shows as "Online casino", a gambling site, not Lidl; no fix button, no assistant)
+
+> Your gambling block stopped this payment.
+
+*Under the payment row:* Turning the block off takes 48 hours (example) · Support: National Gambling Helpline · *Button:* Talk to us
+
+**I. Repeated shortfalls** (the normal decline screen, plus one card under the money card; never credit)
+
+> Money feeling tight? We can help you look at your options. Talk to us
+
+*("Talk to us" is a link at the end of the sentence.)*
 
 ## Backup slide lines (optional build, keys F and G)
 

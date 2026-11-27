@@ -17,7 +17,7 @@ const script = norm(fs.readFileSync(root + '/docs/02-conversation-script.md', 'u
 
 const dir = path.join(root, 'notes', 'audit');
 const lines = new Set();
-for (const f of ['happy-path', 'chat', 'panel', 'errors', 'backup'].map((s) => s + '.json')) {
+for (const f of ['happy-path', 'chat', 'panel', 'errors', 'backup', 'extras'].map((s) => s + '.json')) {
   for (const l of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))) lines.add(norm(l));
 }
 
@@ -72,8 +72,11 @@ const theirWords = (l) => typed.includes(`'${l}'`) || typed.includes(`"${l}"`) |
 const { EVENTS } = await import(root + '/src/events.js');
 const eventLine = (l) => l.split(', ').every((e) => EVENTS.includes(e.replace(/ \(.*\)$/, '')));
 // Lines built only from data values and separators (G's list of moves).
-const dataWords = new Set([baseData.payment.merchant, baseData.payment.time, baseData.overdraft.rate_text]);
-const dataLine = (l) => l.split(/ · | /).every((t) => dataWords.has(t) || /^€\d+(\.\d\d)?$/.test(t) || ['Sat', '11:42'].includes(t)) || dataWords.has(l);
+// Scenario H's merchant ("Online casino", scenarios.js; in the script) counts as data too.
+const dataWords = new Set([baseData.payment.merchant, baseData.payment.time, baseData.overdraft.rate_text, 'Online casino']);
+const dataPart = (part) =>
+  dataWords.has(part) || part.split(' ').every((t) => dataWords.has(t) || /^€\d+(\.\d\d)?$/.test(t) || ['Sat', '11:42'].includes(t));
+const dataLine = (l) => dataWords.has(l) || l.split(' · ').every(dataPart);
 // A line with the amount she chose (€25 in the script, €30 to €620 in €5 steps).
 const withAmount = (l) => script.includes(l.replace(/€\d+(?!\.)/g, '€25'));
 
@@ -107,7 +110,7 @@ for (const l of [...lines].sort()) {
   if (bad.length) report.badNumbers.push(`${l}  ← ${bad.join(', ')}`);
 }
 
-console.log(`${lines.size} different lines seen on the phone across the five browser suites`);
+console.log(`${lines.size} different lines seen on the phone across the six browser suites`);
 const nWhy = Object.values(why).flat().length;
 console.log(`${lines.size - report.notInScript.length - report.chrome.length - nWhy} found word for word in the script`);
 for (const [reason, ls] of Object.entries(why)) console.log(`${ls.length} ${reason}: ${ls.join(' | ')}`);

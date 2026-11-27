@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cssMs } from '../components/Motion.jsx';
 import AppScreen from '../components/AppScreen.jsx';
 import ButtonWithNote from '../components/ButtonWithNote.jsx';
-import { alerts, chat, chatButtons, decline, moneyCard } from '../copy.js';
+import { alerts, chat, chatButtons, decline, extraScenarios as xs, moneyCard } from '../copy.js';
 import { eurCents } from '../format.js';
 
 export const SKELETON_MS = 800; // E5: how long the reason "loads" before the screen shows what it can
@@ -73,6 +73,8 @@ export default function DeclineScreen({
   assistantOn,
   reasonUnknown,
   dataDown,
+  gamblingBlock,
+  repeatedShortfalls,
   onMove,
   onOverdraft,
   onPayOther,
@@ -113,6 +115,28 @@ export default function DeclineScreen({
       {decline.talk}
     </button>
   );
+
+  // H: a gambling block she set. Nothing to fix here: no fix button, no
+  // assistant. How to turn it off, support, and Talk to us (decision 44).
+  if (gamblingBlock) {
+    return (
+      <AppScreen
+        title={xs.blockTitle}
+        titleId="decline-title"
+        onSettings={onSettings}
+        inert={inert}
+        footer={
+          <button type="button" className="btn btn-secondary" onClick={onTalk}>
+            {decline.talk}
+          </button>
+        }
+      >
+        <MoneyCard data={data} paymentOnly />
+        <p className="body-text">{xs.blockOff}</p>
+        <p className="body-text">{xs.helpline}</p>
+      </AppScreen>
+    );
+  }
 
   if (reasonUnknown) {
     const i = alerts.S3.indexOf('. ');
@@ -246,7 +270,16 @@ export default function DeclineScreen({
       )}
       <div className="t-stagger-line t-stagger-line--2">
         <MoneyCard data={data} />
+        <p className="as-of">{moneyCard.asOf(data)}</p>
       </div>
+      {repeatedShortfalls && (
+        <p className="tight-card">
+          {xs.tight}{' '}
+          <button type="button" className="btn-link" onClick={onTalk}>
+            {decline.talk}
+          </button>
+        </p>
+      )}
       {assistantOn && <p className="small-line">{decline.aiLine}</p>}
     </AppScreen>
   );

@@ -59,6 +59,17 @@ export function createEventLog(now = () => Date.now()) {
     notify();
   }
 
+  // Add a detail to the latest event of this name (the reason after "No").
+  function amend(name, detail) {
+    for (let i = entries.length - 1; i >= 0; i--) {
+      if (entries[i].name === name) {
+        entries = entries.map((e, j) => (j === i ? { ...e, detail } : e));
+        notify();
+        return;
+      }
+    }
+  }
+
   function clear() {
     entries = [];
     start = null;
@@ -77,6 +88,7 @@ export function createEventLog(now = () => Date.now()) {
 
   return {
     log,
+    amend,
     clear,
     summary,
     entries: () => entries,

@@ -71,7 +71,7 @@ export default function DemoPanel({
         {tab === 'scenarios' && (
           <>
             <ol className="scenario-list">
-              {SCENARIOS.filter((s) => !s.backup).map((s) => (
+              {SCENARIOS.filter((s) => !s.backup && !s.extra).map((s) => (
                 <li key={s.key}>
                   <button
                     type="button"
@@ -85,6 +85,22 @@ export default function DemoPanel({
                 </li>
               ))}
             </ol>
+            <p className="panel-note">{panel.extraNote}</p>
+            <ul className="extra-list">
+              {SCENARIOS.filter((s) => s.extra).map((s) => (
+                <li key={s.key}>
+                  <button
+                    type="button"
+                    className="scenario"
+                    aria-current={scenarioKey === s.key ? 'true' : undefined}
+                    onClick={() => onScenario(s.key)}
+                  >
+                    <kbd>{s.key}</kbd>
+                    <span>{s.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
             <Switch label={panel.assistant} on={assistantOn} onChange={onAssistant} id="sw-assistant" />
             <Switch label={panel.eligible} on={eligible} onChange={onEligible} id="sw-eligible" />
             <p className="panel-pin">{panel.pin(DEMO_PIN)}</p>

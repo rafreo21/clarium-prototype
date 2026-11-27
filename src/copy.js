@@ -15,6 +15,7 @@ const move = (d) => d.suggested_move;
 export const EXAMPLES = {
   phone: '0800 000 000',
   lowBalance: 50,
+  blockOffHours: 48, // scenario H: turning a gambling block off
   waitMinutes: 3,
   fraudContactHours: 2,
   undoMinutes: 10,
@@ -24,8 +25,8 @@ export const EXAMPLES = {
 // ---------- Alerts ----------
 
 export const alerts = {
-  S1: (d) =>
-    `Payment declined: ${eur(pay(d).amount)} at ${pay(d).merchant}. Not enough money in Current (${eur(d.current.available)} available). Tap to fix.`,
+  // No amounts or balance on the lock screen (decision 43): figures only after unlock.
+  S1: (d) => `Payment declined at ${pay(d).merchant}: not enough money in Current. Tap to see why and fix it.`,
   S2: (d) =>
     `Clarium: your ${eur(pay(d).amount)} card payment at ${pay(d).merchant} was declined. Not enough money in Current (${eur(d.current.available)} available). To fix it, open the Clarium app or call ${EXAMPLES.phone}. We'll never text you a link or ask for your PIN.`,
   S3: "We can't see the exact reason for this one yet. You can try again, pay another way, or talk to us.",
@@ -85,6 +86,8 @@ export const moneyCard = {
   held: (merchant) => `Held for ${merchant} (pending)`,
   available: 'Available',
   stillNeeded: 'Still needed',
+  // Under the card: when the balances were read (the payment time in data.js).
+  asOf: (d) => `Balances as of ${pay(d).time.split(' ').pop()}`,
 };
 
 // ---------- Chat ----------
@@ -113,6 +116,9 @@ export const feedback = {
   yes: 'Yes',
   no: 'No',
   thanks: 'Thanks, that helps us improve.',
+  // After No: one optional row (decision 43).
+  whatWrong: 'What went wrong?',
+  tags: { wrong: 'Wrong answer', notAsked: 'Not what I asked', didntHelp: "Didn't help" },
 };
 
 export const thinking = {
@@ -240,6 +246,16 @@ export const shownNames = {
   grules: 'Automatic top-ups',
 };
 
+// Optional scenarios H and I (decision 44).
+export const extraScenarios = {
+  // H: a gambling block she set stopped the payment. No fix button.
+  blockTitle: 'Your gambling block stopped this payment.',
+  blockOff: `Turning the block off takes ${EXAMPLES.blockOffHours} hours (example)`,
+  helpline: 'Support: National Gambling Helpline',
+  // I: repeated shortfalls. Never credit.
+  tight: 'Money feeling tight? We can help you look at your options.',
+};
+
 // Trust lines from the design critique (decision 41).
 export const trust = {
   // Shown above the fraud reply (C6): a fixed safety rule, not the AI.
@@ -352,7 +368,8 @@ export const ui = {
 
 export const panel = {
   title: 'Demo panel',
-  hint: 'D hides this panel. Keys 1–9, 0, F and G switch scenarios while it is open.',
+  hint: 'D hides this panel. Keys 1–9, 0 and F to I switch scenarios while it is open.',
+  extraNote: 'Optional: H and I',
   tabs: { scenarios: 'Scenarios', errors: 'Errors', events: 'Events', backup: 'Backup' },
   assistant: 'Assistant',
   eligible: 'Overdraft eligible',

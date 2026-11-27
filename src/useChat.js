@@ -163,5 +163,14 @@ export function useChat({ data, events, actions, mode = null }) {
     );
   };
 
-  return { messages, quick, thinking, busy, open, reset, send, button, feedback };
+  // After No: the optional reason. It's added to the helpful_no event already
+  // logged, and to the trace (decision 43).
+  const feedbackTag = (id, tag) => {
+    events.amend('helpful_no', tag);
+    setMessages((list) =>
+      list.map((m) => (m.id === id ? { ...m, feedbackTag: tag, trace: { ...m.trace, feedback: `no: ${tag}` } } : m))
+    );
+  };
+
+  return { messages, quick, thinking, busy, open, reset, send, button, feedback, feedbackTag };
 }

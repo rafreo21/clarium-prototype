@@ -28,7 +28,7 @@ import {
   RuleActedScreen,
   RulesScreen,
 } from './screens/BackupScreens.jsx';
-import { backup as backupCopy, shownNames } from './copy.js';
+import { backup as backupCopy, extraScenarios as extraCopy, shownNames } from './copy.js';
 
 const DAYS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
@@ -356,7 +356,7 @@ export default function Prototype({
       .map((e) => (e.detail ? `${e.name} (${e.detail})` : e.name));
     const lastUser = [...chat.messages].reverse().find((m) => m.kind === 'user');
     return {
-      reason: scenario.reasonUnknown ? '' : declineCopy.title,
+      reason: scenario.reasonUnknown ? '' : scenario.gamblingBlock ? extraCopy.blockTitle : declineCopy.title,
       shown,
       chat: chatLines,
       tried,
@@ -462,6 +462,8 @@ export default function Prototype({
             assistantOn={assistantOn}
             reasonUnknown={scenario.reasonUnknown}
             dataDown={dataDown}
+            gamblingBlock={scenario.gamblingBlock}
+            repeatedShortfalls={scenario.repeatedShortfalls}
             onMove={startMove}
             onOverdraft={startOverdraft}
             onPayOther={payOther}
@@ -552,7 +554,7 @@ export default function Prototype({
         <HandoverScreen
           data={declineData}
           received={received}
-          canMove={data.savings.balance > 0 && !moved && !scenario.reasonUnknown}
+          canMove={data.savings.balance > 0 && !moved && !scenario.reasonUnknown && !scenario.gamblingBlock}
           dataDown={dataDown}
           onMove={startMove}
           onPayOther={payOther}
