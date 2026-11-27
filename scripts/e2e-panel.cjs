@@ -226,7 +226,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('9 Starts on the SMS screen with S2', await has(C.alerts.S2(d)));
   check('9 decline_shown (sms)', (await events()).join() === 'decline_shown:sms');
   await shot('p11-sms');
-  await p.getByRole('button', { name: 'clarium.example/fix' }).click();
+  await p.getByRole('button', { name: 'Open Clarium' }).click();
   check('9 The link opens the decline screen', await has('Not enough money in Current'));
 
   // ---- Assistant switch ----

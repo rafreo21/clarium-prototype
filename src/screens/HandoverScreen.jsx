@@ -46,7 +46,7 @@ export default function HandoverScreen({ data, received, canMove, dataDown, onMo
                 <ul className="receives-chat">
                   {received.chat.map((line, i) => (
                     <li key={i}>
-                      <strong>{line.who === 'user' ? data.customer.name : settings.assistant}:</strong> {line.text}
+                      <strong>{line.who === 'user' ? ui.you : settings.assistant}:</strong> {line.text}
                     </li>
                   ))}
                 </ul>

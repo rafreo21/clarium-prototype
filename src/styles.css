@@ -1720,3 +1720,55 @@ body {
   font-weight: 600;
   color: var(--body);
 }
+
+/* Critique fixes (decision 42) */
+
+/* Quick replies wrap onto a second row, so every option shows at once. */
+.quick {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  margin: 0;
+  padding: 0;
+}
+
+.sms-open {
+  margin-top: auto;
+  padding: 16px 16px 40px;
+}
+
+.sms-open .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.od-facts div {
+  gap: 16px;
+}
+
+.od-facts dd {
+  text-align: right;
+}
+
+/* The wallpaper, softened (blurred and dimmed) so the push stands out. */
+.lock {
+  isolation: isolate;
+  background: #1c1c1e;
+}
+
+.lock::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(10, 20, 40, 0.55) 0%, rgba(10, 20, 40, 0.5) 24%, rgba(10, 20, 40, 0.15) 40%,
+      rgba(10, 20, 40, 0.15) 75%, rgba(10, 20, 40, 0.4) 100%),
+    url('./assets/wallpaper.jpg') center / cover no-repeat;
+  filter: blur(4px) saturate(0.85);
+}
+
+.od-facts dt {
+  white-space: nowrap;
+}

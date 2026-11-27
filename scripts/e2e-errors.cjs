@@ -194,7 +194,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: 'Not enough money in Current' }).waitFor({ timeout: 3000 }); await talkHere('E5 (decline)');
   await sw("E5 Data can't load").click();
   await key('9');
-  reach.sms = await has('Or call 0800 000 000'); // decision 17: the number in the message
+  reach.sms = await has('or call 0800 000 000'); // decision 17: the number in the message
   const missing = Object.entries(reach).filter(([, v]) => !v).map(([k]) => k);
   check(`"Talk to us" reachable from every screen (${Object.keys(reach).length} screens)`, missing.length === 0, missing.length ? 'missing: ' + missing.join(', ') : Object.keys(reach).join(', '));
 

@@ -171,7 +171,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: 'Talk to us' }).waitFor({ timeout: 4000 });
   await shot('c6-handover');
   const h = (await phone().innerText()).replace(/\s+/g, ' ');
-  check('Handover: what the person receives', h.includes('What the person receives') && h.includes('Not enough money in Current') && h.includes('€42.60') && h.includes('Lidl') && h.includes('Sat 11:42') && h.includes('Push → Decline screen → Chat') && h.includes('Ama: Why? I have money!') && h.includes('"can I talk to a person"'), h.slice(h.indexOf('What the person'), h.indexOf('What the person') + 400));
+  check('Handover: what we will share, in her words ("you")', h.includes("What we'll share") && h.includes('Not enough money in Current') && h.includes('€42.60') && h.includes('Lidl') && h.includes('Sat 11:42') && h.includes('Push → Decline screen → Chat') && h.includes('You: Why? I have money!') && h.includes('"can I talk to a person"'), h.slice(h.indexOf('What we'), h.indexOf('What we') + 400));
   check('handover_started (person) logged', (await events()).includes('handover_started:person'));
   await p.getByRole('button', { name: 'Back' }).click();
   check('Back from handover returns to the chat', await p.getByRole('dialog').isVisible());

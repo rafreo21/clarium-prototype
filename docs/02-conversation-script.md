@@ -56,9 +56,9 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **S2. SMS (no app, or push off)**
 
-> Clarium: your €42.60 card payment at Lidl was declined. Not enough money in Current (€18.20 available). Fix it securely: clarium.example/fix. Or call 0800 000 000. We'll never ask for your PIN.
+> Clarium: your €42.60 card payment at Lidl was declined. Not enough money in Current (€18.20 available). To fix it, open the Clarium app or call 0800 000 000. We'll never text you a link or ask for your PIN.
 
-*(The link and number are placeholders for the prototype.)*
+*(The number is a placeholder for the prototype. No link: scam texts copy links, so Clarium never sends one. In the prototype, "Open Clarium" under the message stands in for her opening the app.)*
 
 *Example figures used in the prototype: a 3-minute wait, fraud contact within 2 hours, a €200 spending limit. The real ones come from Clarium's systems.*
 
@@ -100,7 +100,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 **Credit-only version (no savings)**
 
 - **Body:** €18.20 available. You need €24.40 more.
-- **Buttons, in this order:** Pay another way · Use your overdraft (example cost: about €0.40 if repaid in 30 days; only shown if she's eligible) · Talk to us
+- **Buttons, in this order:** Pay another way · Use your overdraft (credit) (example cost: about €0.40 if repaid in 30 days; only shown if she's eligible) · Talk to us
 - **Line under them:** You don't have to use credit.
 
 **Chat lines when there are no savings (scenario 2).** The assistant still helps here, because guiding a costly choice is where AI adds value. If she isn't eligible, drop every overdraft mention and button.
@@ -176,7 +176,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **C7. Wants a person**
 
-> Of course. I'm connecting you to our team now. They'll see everything we've talked about, so you won't need to repeat yourself. Expected wait: about 3 minutes.
+> Of course. I'm connecting you to our team now. They'll see everything we've talked about, so you won't need to repeat yourself. Expected wait: about 3 minutes (example).
 
 **C8. Upset or stressed**
 
@@ -224,7 +224,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **Which channel does what** (each channel has one job)
 
-- **SMS:** the alert, the reason, a secure link and a number to call. No chat.
+- **SMS:** the alert, the reason, and how to fix it (open the app, or a number to call). No link, no chat.
 - **App:** the fix (move money, Face ID), the assistant, settings.
 - **A person:** fraud, distress, anything the AI can't back with data.
 
@@ -245,9 +245,9 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 ## Handover screen (what Ama sees)
 
-> Connecting you to our team. They'll see: the payment, the reason, and what we've tried. Expected wait: about 3 minutes. While you wait, you can still move money yourself or pay another way.
+> Connecting you to our team. They'll see: the payment, the reason, and what we've tried. Expected wait: about 3 minutes (example). While you wait, you can still move money yourself or pay another way.
 
-**What the person receives:** reason code, amount, merchant, time, what Ama was shown, the chat so far, what was tried, and one line of what she wants.
+**What we'll share** (shown to Ama, in her words: "you"): reason code, amount, merchant, time, what you saw, your chat so far, what you tried, and one line of what you want.
 
 ## Settings > Assistant
 
@@ -267,11 +267,13 @@ Small labels on screens, not said by the assistant.
 - **Thinking lines (chat, build spec 2b):** Checking your balance… · Checking pending payments…
 - **Use your overdraft (scenario 2), under the button and on the overdraft confirm:** Example cost: about €0.40 if repaid in 30 days (the data's example cost)
 - **Chat:** Type a message · Send · Close · Pending (on the pending-payment card) · Overdraft limit · Interest · Example cost (on the overdraft details card)
-- **Handover, what the person receives (the staff member's card):** What the person receives · Reason · Amount · Merchant · Time · What Ama was shown · The chat so far · What was tried · What she wants · Nothing yet
-- **Handover card, screen names (What Ama was shown, joined with →):** Push · SMS · Decline screen · Chat · Confirm · Use your overdraft · Face ID · PIN · Done · Pay another way · Card frozen · Settings · Transfer failed · Paused for security · Was this you? · Checking · Automatic top-up offer · Automatic move · Automatic top-ups
+- **Handover, what we'll share (the card Ama sees, about her, in the second person):** What we'll share · Reason · Amount · Merchant · Time · What you saw · Your chat so far · What you tried · What you want · Nothing yet · You (before her own lines in the chat)
+- **Handover card, screen names (What you saw, joined with →):** Push · SMS · Decline screen · Chat · Confirm · Use your overdraft · Face ID · PIN · Done · Pay another way · Card frozen · Settings · Transfer failed · Paused for security · Was this you? · Checking · Automatic top-up offer · Automatic move · Automatic top-ups
 - **Confirm stepper (screen-reader labels on − and +):** Amount to move · €5 less · €5 more
 - **Screen-reader only:** Clarium notification. Opens the app. · Checking Face ID · Face ID confirmed · Face ID didn't recognise you · Delete (on the PIN pad) · 2 of 4 digits entered (the count changes)
-- **After she answers the heads-up question (and in Settings):** the card becomes a switch: Heads-up when your balance gets low · On / Off. Yes turns it on, Not now leaves it off; she can change it there or in Settings at any time.
+- **After she answers the heads-up question (and in Settings):** the card becomes a switch: Heads-up when Current drops below €50 (example) · On / Off. Yes turns it on, Not now leaves it off; she can change it there or in Settings at any time.
+- **Overdraft confirm (scenario 2), with the cost:** To repay · about €25.40 if repaid in 30 days (example) · After 30 days, interest keeps adding at 19.9% a year until you repay it. (€25.40 is the €25 plus the data's example cost of €0.40.)
+- **SMS screen (prototype only, under the message):** Open Clarium (stands in for her opening the app)
 - **Confirm, under the amount:** Savings after this: €595 (Savings minus the amount she chose).
 - **Confirm button after Face ID:** Moving… then €25 moved (the amount she chose), then the Done screen. Build spec 2b ("Text states swap").
 - **Decline screen, money card:** This payment · In Current · Held for Netflix (pending) · Available · Still needed. The figures beside them come from the data (€42.60 with "Lidl · Sat 11:42" under it, €48.20, −€30.00, €18.20, €24.40) and always show cents, so the column lines up. The credit-only screen uses the same card. When the data can't load (E5) or the reason isn't stated (E4), the card shows only the payment row.

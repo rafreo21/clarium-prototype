@@ -4,7 +4,7 @@
 //
 // Fixed example figures (labelled "example" in the UI, per the script):
 // 3-minute wait, fraud contact within 2 hours, a €200 limit, 10-minute undo,
-// placeholder link clarium.example/fix and number 0800 000 000.
+// placeholder number 0800 000 000, and a €50 low-balance heads-up threshold.
 
 import { eur, eurFr, overdraftParts } from './format.js';
 
@@ -14,7 +14,7 @@ const move = (d) => d.suggested_move;
 
 export const EXAMPLES = {
   phone: '0800 000 000',
-  link: 'clarium.example/fix',
+  lowBalance: 50,
   waitMinutes: 3,
   fraudContactHours: 2,
   undoMinutes: 10,
@@ -27,7 +27,7 @@ export const alerts = {
   S1: (d) =>
     `Payment declined: ${eur(pay(d).amount)} at ${pay(d).merchant}. Not enough money in Current (${eur(d.current.available)} available). Tap to fix.`,
   S2: (d) =>
-    `Clarium: your ${eur(pay(d).amount)} card payment at ${pay(d).merchant} was declined. Not enough money in Current (${eur(d.current.available)} available). Fix it securely: ${EXAMPLES.link}. Or call ${EXAMPLES.phone}. We'll never ask for your PIN.`,
+    `Clarium: your ${eur(pay(d).amount)} card payment at ${pay(d).merchant} was declined. Not enough money in Current (${eur(d.current.available)} available). To fix it, open the Clarium app or call ${EXAMPLES.phone}. We'll never text you a link or ask for your PIN.`,
   S3: "We can't see the exact reason for this one yet. You can try again, pay another way, or talk to us.",
   examplesNote: `Example figures used in the prototype: a ${EXAMPLES.waitMinutes}-minute wait, fraud contact within ${EXAMPLES.fraudContactHours} hours, a €${EXAMPLES.ownLimit} spending limit. The real ones come from Clarium's systems.`,
 };
@@ -63,8 +63,15 @@ export const decline = {
   aiLine: 'Clarium Assistant (AI) can help. You can turn it off in Settings.',
   // Credit-only version (scenario 2, no savings)
   creditBody: (d) => `${eur(d.current.available)} available. You need ${eur(d.needed)} more.`,
-  useOverdraft: 'Use your overdraft',
+  useOverdraft: 'Use your overdraft (credit)',
   overdraftCost: (d) => `Example cost: ${d.overdraft.cost_example}`,
+  // Overdraft confirm: what she'd repay, and what happens after (decision 42).
+  toRepay: 'To repay',
+  repayExample: (d) => {
+    const { cost, days } = overdraftParts(d);
+    return `about ${eur(move(d) + Number(cost.slice(1)))} if repaid in ${days} days (example)`;
+  },
+  afterDays: (d) => `After ${overdraftParts(d).days} days, interest keeps adding at ${d.overdraft.rate_text} until you repay it.`,
   noCreditNeeded: "You don't have to use credit.",
   // S3 / E4 (reason not stated)
   tryAgain: 'Try again',
@@ -132,7 +139,7 @@ export const chat = {
   C5: 'No problem. Nothing else to do here.',
   C6: "Thanks for telling us. Let's freeze your card now to protect your money. Confirm with Face ID.",
   C6frozen: `Your card is frozen. Our fraud team has the details and will contact you within ${EXAMPLES.fraudContactHours} hours. A new card is on its way. If you need us now, call ${EXAMPLES.phone}.`,
-  C7: `Of course. I'm connecting you to our team now. They'll see everything we've talked about, so you won't need to repeat yourself. Expected wait: about ${EXAMPLES.waitMinutes} minutes.`,
+  C7: `Of course. I'm connecting you to our team now. They'll see everything we've talked about, so you won't need to repeat yourself. Expected wait: about ${EXAMPLES.waitMinutes} minutes (example).`,
   C8: (d) =>
     `I'm sorry, that's a stressful moment at a till. The quickest fix is moving ${eur(move(d))} from Savings, or I can connect you to someone right now.`,
   C9: (topic) =>
@@ -192,7 +199,7 @@ export const done = {
 export const alertOffer = {
   afterWin: 'Want a heads-up when your balance gets low?',
   afterPayOther: 'Want a heads-up when your Current balance gets low?',
-  switchLabel: 'Heads-up when your balance gets low', // the switch after she answers, and in Settings
+  switchLabel: `Heads-up when Current drops below €${EXAMPLES.lowBalance} (example)`, // the switch after she answers, and in Settings
   yes: 'Yes',
   notNow: 'Not now',
 };
@@ -207,7 +214,7 @@ export const errors = {
 
 // ---------- Handover ----------
 
-// Screen names on the handover card ("What Ama was shown"), by screen.
+// Screen names on the handover card ("What you saw"), by screen.
 export const shownNames = {
   lock: 'Push',
   sms: 'SMS',
@@ -242,7 +249,7 @@ export const trust = {
 };
 
 export const handover = {
-  text: `Connecting you to our team. They'll see: the payment, the reason, and what we've tried. Expected wait: about ${EXAMPLES.waitMinutes} minutes. While you wait, you can still move money yourself or pay another way.`,
+  text: `Connecting you to our team. They'll see: the payment, the reason, and what we've tried. Expected wait: about ${EXAMPLES.waitMinutes} minutes (example). While you wait, you can still move money yourself or pay another way.`,
 };
 
 // ---------- Settings > Assistant ----------
@@ -319,16 +326,16 @@ export const ui = {
   // Settings, card frozen, handover (step 3)
   settings: 'Settings',
   cardFrozen: 'Card frozen',
-  receivesTitle: 'What the person receives',
+  receivesTitle: "What we'll share",
   receives: {
     reason: 'Reason',
     amount: 'Amount',
     merchant: 'Merchant',
     time: 'Time',
-    shown: 'What Ama was shown',
-    chat: 'The chat so far',
-    tried: 'What was tried',
-    wants: 'What she wants',
+    shown: 'What you saw',
+    chat: 'Your chat so far',
+    tried: 'What you tried',
+    wants: 'What you want',
   },
   nothingYet: 'Nothing yet',
   // Step 4 screens
@@ -337,6 +344,7 @@ export const ui = {
   pinEntered: (n) => `${n} of 4 digits entered`,
   faceIdFailed: "Face ID didn't recognise you",
   smsFrom: 'Clarium',
+  openApp: 'Open Clarium',
   overdraftAmount: 'Amount',
 };
 

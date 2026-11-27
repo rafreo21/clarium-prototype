@@ -14,7 +14,7 @@
 | **5** | AI unsure: two unclear messages ("hmm", "what does that mean") → offers a person (C12) |
 | **6** | Transfer fails once (E1): Try again works |
 | **7** | Face ID fails → PIN → 3 wrong PINs → "paused for security" (E2) |
-| **8** | Reason not stated (E4): Try again, Pay another way, Ask a question (C14) · **9** SMS only · **0** Reset |
+| **8** | Reason not stated (E4): Try again, Pay another way, Ask a question (C14) · **9** SMS only (tap "Open Clarium" under the text) · **0** Reset |
 | **F** / **G** | Backup: fraud block ("Was this you?") / delegated recovery (top-up rule) |
 
 **Demo PIN: 1234** (shown in the panel). The Errors tab switches on E3 (offline banner) and E5 (data can't load). The Events tab shows time to fix.

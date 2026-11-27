@@ -69,7 +69,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   // Offer: answer once, it goes away
   await p.getByRole('button', { name: 'Not now' }).click();
   check('Offer: the question goes after the answer', !(await has('Want a heads-up')));
-  const headsUp = () => p.getByRole('switch', { name: 'Heads-up when your balance gets low' });
+  const headsUp = () => p.getByRole('switch', { name: /Heads-up when Current drops below/ });
   check('Offer: Not now → the card becomes a switch, Off', (await headsUp().getAttribute('aria-checked')) === 'false');
   await headsUp().click();
   check('Offer: she can change her mind (switch → On)', (await headsUp().getAttribute('aria-checked')) === 'true' && (await p.locator('.phone-slot').getAttribute('data-low-balance-alert')) === 'on');

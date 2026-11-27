@@ -56,6 +56,7 @@ for (let a = 5; a <= baseData.savings.balance; a += 5) {
   add(baseData.savings.balance - a); // Savings after moving a
 }
 [25, 50, 100].forEach(add); // G limits (script)
+add(baseData.suggested_move + 0.4); // overdraft: €25 + the data's example cost (€0.40)
 for (let d = 0; d <= 9; d++) add(d); // PIN pad, counts
 const numbersIn = (l) =>
   (l.replace(/0800 000 000/g, '0800').match(/\d+(?:[.,]\d+)?/g) || []).map((x) => x.replace(',', '.'));
@@ -85,13 +86,16 @@ const explained = (l) => {
   if (script.includes(l)) return true;
   const unq = l.replace(/^"(.*)"$/, '$1');
   if (unq !== l && (script.includes(unq) || theirWords(unq))) return ok(l, 'a quoted line on the handover card');
-  if (l.startsWith('Ama: ') && theirWords(l.slice(5))) return ok(l, "Ama's words, quoted on the handover card");
+  if (l.startsWith('You: ') && theirWords(l.slice(5))) return ok(l, "Ama's words, quoted on the handover card");
   if (l.startsWith('Clarium Assistant (AI): ') && script.includes(l.slice(24))) return ok(l, 'the assistant, quoted on the handover card');
   if (l.includes(' → ') && l.split(' → ').every((n) => script.includes(n))) return ok(l, 'screen names on the handover card');
   if (eventLine(l)) return ok(l, 'event names on the handover card (build spec 7b)');
   if (dataLine(l)) return ok(l, 'built only from data values');
   if (theirWords(l)) return ok(l, 'Ama typing in the chat (test input)');
   if (withAmount(l)) return ok(l, 'the amount she chose in the stepper');
+  const sa = l.match(/^Savings after this: €(\d+)$/);
+  if (sa && script.includes('Savings after this: €595') && (baseData.savings.balance - Number(sa[1])) % 5 === 0)
+    return ok(l, 'Savings minus the amount she chose');
   return false;
 };
 

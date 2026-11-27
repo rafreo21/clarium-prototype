@@ -88,7 +88,7 @@ The numbers must add up: €48.20 minus €30 pending = €18.20 available. €4
 
 ## 5. Extra screens
 
-7. **SMS-only.** A phone SMS view with script S2 (reason, available balance, a secure link, a number to call).
+7. **SMS-only.** A phone SMS view with script S2 (reason, available balance, open the app or a number to call; no link, because scam texts copy links). "Open Clarium" under the message opens the decline screen.
 8. **Chat (Ask a question).** Bottom sheet over the decline screen. Quick-reply buttons always visible, plus a text box. The customer never has to type.
 9. **Handover.** "Connecting you to our team" with what they'll see, expected wait, and the safe options that still work.
 10. **Card frozen.** For "I didn't make this": freeze confirmed, fraud team contacted, replacement card.
