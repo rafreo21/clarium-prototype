@@ -224,21 +224,58 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | (all replies × 4 data variants) | 46 numbers checked | all from data.js or the labelled examples |
 | (a reply saying €99.99) | blocked → C12, offer a person | never shown |
 
+### Step 4: demo panel, scenarios, logic trace, Events tab (done)
+
+- **Structure:** `src/App.jsx` is now the page (panel, trace column, keys, event log); `src/Prototype.jsx` is the phone. Each scenario remounts the phone, so every scenario starts clean. `src/scenarios.js` holds all 10 setups in one place.
+- **Panel** (`src/components/DemoPanel.jsx`): on the right, hidden by default, **D** toggles it. Tabs **Scenarios / Errors / Events / Backup**. Keys **1–9 and 0** switch scenarios only while the panel is open, and never while typing (chat box or PIN pad). Switches: **Assistant** on/off (same switch as Settings > Assistant) and **Overdraft eligible**. **Demo PIN: 1234** shown in the panel only. Reset (0) also turns both switches back on.
+- **Scenarios** (build spec section 7):
+  1. Happy path (lock screen).
+  2. Credit only: savings €0. Decline shows "€18.20 available. You need €24.40 more."; **Pay another way first** (primary), **Use your overdraft** with "Example cost: about €0.40 if repaid in 30 days" on the button (secondary, never pre-selected), Ask a question, Talk to us, "You don't have to use credit." Overdraft → its Confirm (amount, rate, example cost) → Face ID → "€25 from your overdraft. You can try your card again now." (no Undo). With eligible off: no overdraft anywhere, no credit line.
+  3. Opens the chat and sends "Why? I have money!" automatically → C1.
+  4. Opens the chat and sends "I didn't make this payment" → C6 with its three buttons.
+  5. Sends "hmm" then "what does that mean" → C11, then C12.
+  6. Transfer fails: Face ID → **E1** (Try again · Pay another way · Talk to us); Try again succeeds the second time.
+  7. Face ID fails once → **PIN screen**; 3 wrong PINs → **E2** (Talk to us); 1234 completes the move.
+  8. Reason not stated: **S3** decline (Try again · Pay another way · Talk to us; no chat, no guess). Try again → lock screen "Try your card at the till again."
+  9. SMS-only: starts on the **SMS screen** with S2; the link opens the decline screen.
+  0. Reset: lock screen, data, events and switches reset.
+- **Logic trace** (`src/components/TraceColumn.jsx`, must-have): with the panel open, one card per assistant reply beside the phone, newest first and outlined: Intent, Context, Guidance, Action, Escalation, Checks, Feedback, read from the trace data each reply carries. Scenario 4: "Escalation: fraud → person, AI skipped". Second unclear: "unsure twice → offer a person". A blocked reply shows the **original failure** ("numbers match data ✗ (99.99) · … · reply blocked, fallback shown"), not the fallback's checks. Feedback shows "–", then "yes" or "no" after the tap. Hidden when the panel is closed. 15–16px text.
+- **Events tab** (must-have): the live log from `events.js` (`useSyncExternalStore`), each event with seconds since the decline, and **Time to fix** and **Fixed** at the top. Reset (0) and every scenario clear it.
+- E1, E2 (with the PIN screen) and E4 are built now because scenarios 6, 7 and 8 need them. E3 (offline) and E5 (data can't load) and their switches come in step 5.
+
+**UI words that aren't in the script:** "Enter your PIN", "Delete" (PIN key label), "N of 4 digits entered" and "Face ID didn't recognise you" (screen reader only), "Amount" (overdraft confirm), "Clarium" as the SMS sender. The wrong-PIN line reuses the script's "The PIN didn't match." The overdraft confirm's heading reuses "Use your overdraft". The panel's own words are in `panel` in `copy.js` (presenter only, never on the phone).
+
+**Small calls (calmest, simplest option):**
+- Scenarios 3–5 start on the decline screen with the chat open (no lock screen first), so the panel can show them in one key press.
+- Scenario 8 shows no "Ask a question": the reason isn't known, so there's nothing the assistant can explain from data.
+- Face ID fails only on the first attempt in scenario 7; the PIN then decides. Digits typed on the keyboard go to the PIN pad, not to the scenario keys.
+- Back from Pay another way now returns to wherever she came from (Talk to us included); after a move it still never reaches the decline screen.
+- A test-only hook (dev builds only, `window.__clariumForceText`) lets the browser test force a wrong number into a reply to prove the block and the trace. It does nothing in the built prototype.
+
+**Tested in Chromium at 1440 × 900** (`scripts/e2e-panel.cjs`, 74/74):
+- Panel hidden by default; D opens and closes it (trace hides with it); 1–9 ignored while closed and while typing "5d" in the chat box; the PIN typed on the keyboard doesn't switch scenarios.
+- All 10 scenarios as above, including E1 retry, E2 after three wrong PINs and the 1234 path, S3 → lock line, SMS link.
+- Eligible switch off: overdraft gone from the decline screen and from the chat (C3 not-eligible). Assistant switch off: no Ask a question, no AI line, scenario 3 opens no chat, the fix still works.
+- Trace: all seven rows on C1 with the build spec's values; Feedback "–" then "yes"; scenario 4 fraud escalation; scenario 5 two cards, newest first, "unsure twice"; a forced €99.99 reply is blocked, C12 shown, the trace shows the original ✗ (99.99), and €99.99 never reaches the phone.
+- Events tab: Time to fix in seconds, Fixed yes; live update to Fixed no after Undo; Reset leaves only the new decline_shown.
+- At 1440 × 900 with the panel open, the phone stays at least 85% size beside the trace and panel; trace text 15px or more. No requests outside localhost, no console errors.
+- Also still passing: `e2e-chat.cjs` 63/63 (one check updated for the Back change), `e2e-happy-path.cjs` 34/34, `npm test` (copy 51/51 + 6 derived, events 11/11, chat 71/71).
+
 ## Done checklist (build spec section 9)
 
 - [x] All 6 happy-path screens click through in under 30 seconds. (Step 2: 3.2 s push to Done.)
 - [ ] All numbers match the data object and add up. (Data and copy: step 1. Happy-path screens: step 2. Chat and scenarios still to check.)
-- [ ] Every scenario 1 to 9 works from the demo panel, and 0 resets.
+- [x] Every scenario 1 to 9 works from the demo panel, and 0 resets. (Step 4: e2e-panel tests all 10.)
 - [x] Chat buttons always visible; typing is optional. (Step 3: quick replies pinned above the optional text box; replies with no buttons keep the previous set.)
 - [x] The AI never invents a number or a reason. (Step 3: every reply's numbers are checked against data.js before showing; 46 numbers across all variants pass; a wrong number is blocked and becomes C12. The reason is always the rules' title.)
-- [ ] No credit option is ever pre-selected or shown first. (Chat: checked in all variants, step 3. Scenario 2 decline screen: step 4.)
-- [ ] The overdraft only shows when eligible is true, and every option shows its cost before she taps. (Chat: no overdraft mention or button when not eligible, step 3. Decline screen and eligible switch: step 4.)
-- [ ] "Talk to us" is reachable from every screen. (Steps 2–3: decline, confirm, Face ID, done, pay another way, chat sheet, card frozen, Settings, handover. Errors: step 5.)
+- [x] No credit option is ever pre-selected or shown first. (Chat: all variants, step 3. Scenario 2 decline: Pay another way is first and primary; the overdraft is secondary, step 4.)
+- [ ] The overdraft only shows when eligible is true, and every option shows its cost before she taps. (Eligible: done, chat and decline screen, steps 3–4. Costs: "Move €25 from Savings (free)" and the overdraft's example cost are on the buttons; "Pay another way" has no cost label because the script gives none (C3 says it costs nothing from us). To decide in the final check.)
+- [ ] "Talk to us" is reachable from every screen. (Steps 2–4: decline (all three versions), confirm, overdraft confirm, Face ID, PIN, done, pay another way, chat sheet, card frozen, Settings, handover, E1, E2; SMS has the number. E3 and E5: step 5.)
 - [x] Assistant off still lets Ama fix it with buttons. (Step 3: Settings switch off → no Ask a question, no AI line → Move → Face ID → "€25 moved". The demo panel toggle comes in step 4.)
-- [ ] Readable over Teams at 100% zoom; demo panel hidden by default (D key).
-- [ ] The Events tab logs every event in section 7b, with seconds since the decline, and shows time to fix. (Event log tested: `npm run test:events`, 11/11. The tab itself comes in step 4.)
-- [ ] Every assistant reply has "Was this helpful? Yes · No", and the tap shows in the logic trace. (Step 3: under every reply, tap shows the thanks line, logs helpful_yes/no and sets the trace feedback. Trace display: step 4.)
-- [ ] With the demo panel open, every assistant reply shows its logic trace (intent, context, guidance, action, escalation, checks).
+- [ ] Readable over Teams at 100% zoom; demo panel hidden by default (D key). (Panel hidden by default and D: done, step 4. Layout checked at 1440 × 900; the shared-window check is in the final check.)
+- [x] The Events tab logs every event in section 7b, with seconds since the decline, and shows time to fix. (Step 4: live log, Time to fix and Fixed at the top, Reset clears it; e2e-panel.)
+- [x] Every assistant reply has "Was this helpful? Yes · No", and the tap shows in the logic trace. (Steps 3–4: trace Feedback goes from "–" to "yes"; e2e-panel.)
+- [x] With the demo panel open, every assistant reply shows its logic trace (intent, context, guidance, action, escalation, checks). (Step 4: plus Feedback; fraud and blocked-reply cases tested.)
 - [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
 - [ ] Runs offline from localhost.
 - [ ] All 14 deck frames in frames/ (section 9e), each under 1 MB, looping, with a PNG fallback and frames/index.html.
