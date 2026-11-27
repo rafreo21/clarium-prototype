@@ -8,3 +8,4 @@ dist/
 .claude/skills/
 .agents/
 artifact/
+frames/.build/

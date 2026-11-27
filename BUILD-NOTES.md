@@ -285,6 +285,17 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - `npm test`: copy 55/55 word for word + 6 derived, events 11/11, chat 75/75 (4 new tests for C14 and C13).
 - Still passing: `e2e-happy-path.cjs` 34/34, `e2e-chat.cjs` 63/63, `e2e-panel.cjs` 74/74 (button checks updated for "No cost from us"; scenario 8 now expects Ask a question).
 
+### Deck frames, first 8 (build spec 9e, static: before motion)
+
+- `npm run frames` (with `npm run dev` running) makes them: `scripts/frames/capture.cjs` drives the prototype with Playwright and captures each state at 2x (390 × 844, device scale 2); `scripts/frames/build.py` (Pillow) builds the SVGs, the PNG fallbacks and `frames/index.html`.
+- **Made:** `04-moment`, `07a-decline`, `07b-confirm`, `07c-done`, `08a-credit-only`, `08b-have-money`, `08c-fraud`, `11-settings`, each with `frames/png/<name>.png` (end state, 2x, rounded corners).
+- **Each SVG:** viewBox 0 0 390 844; captures embedded as base64 PNG (quantised to 256 colours, text stays crisp); CSS keyframes inside the SVG; rounded screen corners (radius 40), no device frame; no external fonts, images or scripts (checked: 0 external references, 0 scripts). Calm fades and small rises (no bounce), each change 300 ms, the end state held 1.5 s or more, loops of 4–5.5 s. With reduced motion, the end state only (every layer rests in its end state when not animating).
+- **Sizes:** 51–225 KB each (limit 1 MB). The largest is 08b (three full chat states).
+- **What moves:** 04 the push rises in · 07a title, then the numbers, then the options · 07b confirm, a tap on "Confirm with Face ID", the scan, the tick · 07c the tick, then "Available in Current" €18.20 → €43.20 · 08a title, numbers, options (Pay another way first), "You don't have to use credit." · 08b "Checking your balance…", "Checking pending payments…", C1 · 08c C6, a tap on "Freeze with Face ID", the scan, card frozen with the card icon, then card → lock · 11 the switch goes Off → On, then "What the assistant can see" appears.
+- **Checked:** `frames/index.html` opened as a file in Chromium: all 8 load in `<img>` tags, start states at 0.3 s and end states at 3.2 s; reduced motion shows the end state (checked on the SVG opened directly; the headless browser doesn't pass the setting into `<img>` SVGs, and without animation every frame rests on its end state anyway).
+- **Not made yet:** the 6 backup frames (b1a–b2c). They need the F/G screens, which are optional and come after step 6. `index.html` shows them as "use the wireframe for now".
+- **Redo after step 6:** run `npm run frames` again once motion is in, so the frames match the demo.
+
 ## Done checklist (build spec section 9)
 
 - [x] All 6 happy-path screens click through in under 30 seconds. (Step 2: 3.2 s push to Done.)
@@ -302,4 +313,4 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - [x] With the demo panel open, every assistant reply shows its logic trace (intent, context, guidance, action, escalation, checks). (Step 4: plus Feedback; fraud and blocked-reply cases tested.)
 - [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
 - [ ] Runs offline from localhost.
-- [ ] All 14 deck frames in frames/ (section 9e), each under 1 MB, looping, with a PNG fallback and frames/index.html.
+- [ ] All 14 deck frames in frames/ (section 9e), each under 1 MB, looping, with a PNG fallback and frames/index.html. (8 of 14 done, static, 51–225 KB each, with PNG fallbacks and index.html. The 6 backup frames wait for F/G; redo all after step 6.)
