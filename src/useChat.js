@@ -19,7 +19,8 @@ const msg = (m) => ({ id: nextId++, ...m });
 
 // Chat state and behaviour. `actions` are the app's own moves:
 // startMove, payOther, handover, freeze. Money never moves from here.
-export function useChat({ data, events, actions }) {
+// `mode`: null, 'reasonUnknown' (E4, scenario 8) or 'dataDown' (E5).
+export function useChat({ data, events, actions, mode = null }) {
   const [messages, setMessages] = useState([]);
   const [quick, setQuick] = useState(OPENING_BUTTONS);
   const [thinking, setThinking] = useState(null); // current thinking line key
@@ -30,6 +31,8 @@ export function useChat({ data, events, actions }) {
   dataRef.current = data;
   const actionsRef = useRef(actions);
   actionsRef.current = actions;
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
 
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
   const clearTimers = () => {
@@ -85,7 +88,7 @@ export function useChat({ data, events, actions }) {
     const said = text.trim();
     if (!said || busy) return;
     push({ kind: 'user', text: said });
-    const m = matchIntent(said, unclear.current);
+    const m = matchIntent(said, unclear.current, modeRef.current);
     unclear.current = m.intent === 'unclear' || m.intent === 'unclearAgain' ? unclear.current + 1 : 0;
     respond(m, said);
   };
@@ -99,7 +102,12 @@ export function useChat({ data, events, actions }) {
     if (BUTTON_REPLIES[id]) {
       push({ kind: 'user', text: label });
       unclear.current = id === 'somethingElse' ? 1 : 0;
-      respond(BUTTON_REPLIES[id], label);
+      const m = modeRef.current;
+      // When the reason or the balance is unknown, a question button gets
+      // C14 / C13 too; only "Talk to a person" keeps its own reply.
+      if (m && id !== 'person') {
+        respond(m === 'reasonUnknown' ? { intent: 'reasonUnknown', reply: 'C14', mode: m } : { intent: 'dataDown', reply: 'C13', mode: m }, label);
+      } else respond(BUTTON_REPLIES[id], label);
       return;
     }
     unclear.current = 0;
@@ -127,6 +135,8 @@ export function useChat({ data, events, actions }) {
         events.log('overdraft_viewed');
         push({ kind: 'user', text: label });
         push({ kind: 'overdraft' });
+        // Shown once: the button leaves the quick replies.
+        setQuick((q) => q.filter((b) => b !== 'overdraftDetails'));
         break;
       case 'person':
         a.handover('person');

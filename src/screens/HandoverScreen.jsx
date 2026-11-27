@@ -1,10 +1,10 @@
 import AppScreen from '../components/AppScreen.jsx';
-import { decline, handover, settings, ui } from '../copy.js';
+import { chatButtons, decline, handover, settings, ui } from '../copy.js';
 import { eur } from '../format.js';
 
 // Screen 9: handover to a person. What Ama sees (script), the safe options
 // that still work, and what the person receives, built from what happened.
-export default function HandoverScreen({ data, received, canMove, onMove, onPayOther, onBack }) {
+export default function HandoverScreen({ data, received, canMove, dataDown, onMove, onPayOther, onBack }) {
   const p = data.payment;
   const r = ui.receives;
   return (
@@ -15,7 +15,7 @@ export default function HandoverScreen({ data, received, canMove, onMove, onPayO
       <div className="actions">
         {canMove && (
           <button type="button" className="btn btn-primary" onClick={onMove}>
-            {decline.primary(data)}
+            {dataDown ? chatButtons.moveMoney : decline.primary(data)}
           </button>
         )}
         <button type="button" className="btn btn-secondary" onClick={onPayOther}>
@@ -28,7 +28,7 @@ export default function HandoverScreen({ data, received, canMove, onMove, onPayO
           {ui.receivesTitle}
         </h2>
         <dl>
-          <Row k={r.reason} v={received.reason} />
+          {received.reason && <Row k={r.reason} v={received.reason} />}
           <Row k={r.amount} v={eur(p.amount)} />
           <Row k={r.merchant} v={p.merchant} />
           <Row k={r.time} v={p.time} />

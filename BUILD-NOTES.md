@@ -53,6 +53,8 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | 25 | C3 wording (27 Nov) | On screen and in the script: "Moving money from Savings is free. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure). Paying another way costs nothing from us." The builder note ("only appears if she's eligible") moved to its own line under C3 in the script. |
 | 26 | Deck frames and plan (27 Nov) | New build spec section 9e: 14 animated SVG frames for the deck, made from the running prototype with Playwright (2x captures embedded as base64, CSS keyframes, self-contained, rounded corners, no device frame, each change 300ms or less, end state held 1.5 s or more, loop every 4–6 s, reduced motion shows the end state, under 1 MB each, PNG fallback in frames/png/, frames/index.html to check all 14). Made after step 5 (static) if motion isn't done, then redone after step 6. Checklist item added to section 9. Plan, deadline (Wed 2 Dec, 10:30) and priorities in "Plan" above. |
 | 27 | C6 is never a dead end; more trigger words (27 Nov) | After C6, three buttons: "Freeze with Face ID" (→ Face ID → card frozen) · "Talk to a person" (→ handover) · "It was me after all" (→ closes the chat on the decline screen, nothing frozen, logs intent fraud_cancelled). In the script, copy.js and the copy check. Fraud triggers add "freeze" and "lost my card"; distress adds "frustrated", "annoyed", "angry", "upset" (build spec section 6). The back stack for Talk to us stays. |
+| 28 | Answers to the step 4 calls (27 Nov) | "Enter your PIN" and "Amount" kept (script: Screen labels). Scenario 8 gets "Ask a question" back with new reply C14 (any question; fraud, person, distress first). "No cost from us" under Pay another way on every decline screen. Details in Step 5 below. |
+| 29 | E3, E5 and errors as events (27 Nov) | E3 banner and E5 switches in the Errors tab. E5: skeleton, title, C13 inline, Move money from €45 (payment rounded up), no balance anywhere. Every error logs error_shown (E1–E5). Small calls in Step 5 below. |
 
 ### Build spec 9d checked against the build (26 Nov)
 
@@ -261,6 +263,28 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - At 1440 × 900 with the panel open, the phone stays at least 85% size beside the trace and panel; trace text 15px or more. No requests outside localhost, no console errors.
 - Also still passing: `e2e-chat.cjs` 63/63 (one check updated for the Back change), `e2e-happy-path.cjs` 34/34, `npm test` (copy 51/51 + 6 derived, events 11/11, chat 71/71).
 
+### Step 5: errors E3 and E5, and the 27 Nov answers (done)
+
+- **Decision 28 (answers to the step 4 calls):**
+  - "Enter your PIN" and "Amount" kept; now in the script under **Screen labels** and in the copy check.
+  - **C14** (scenario 8): "We can't see the exact reason for this one yet, so I won't guess. Here's what I can see: €18.20 is available in Current. You can try again, pay another way, or talk to someone." Buttons: Talk to a person · Pay another way. "Ask a question" is back on the S3 decline screen; any typed question (and the question buttons) get C14; fraud, person and distress words still win first. Trace: Intent = what she asked · Context "reason code missing · available €18.20" · Guidance "says it can't see the reason" · Action "none" · Escalation "reason unknown → offer a person".
+  - **"No cost from us"** under "Pay another way" on every decline screen (normal, credit only, reason not stated, data can't load).
+- **E3 offline:** switch in the panel's Errors tab. The banner ("You're offline. Your fix will still work when you're back online.") sits under the status bar on every screen; in-app screens move down to make room. Banner only: the move still goes through.
+- **E5 data can't load:** switch in the Errors tab. The decline screen shows a skeleton (0.8 s, with Talk to us), then the title, then C13 inline with **Move money** · Pay another way (No cost from us) · Ask a question · Talk to us. No balance, no "you need" figure: the only number is the payment amount, which came with the decline. Move money → Confirm without "You need", the amount starts at **€45** (the €42.60 payment rounded up to €5, a known figure, not a guess about her balance) and steps by €5 from €5. Done shows "€X moved…" without the "Available in Current" line (unknown). In the chat, any question gets C13 after "Checking your balance…"; fraud, person and distress still win first.
+- **Every error is logged:** new event `error_shown` with its code (E1–E5), added to build spec 7b and `events.js`.
+- **Talk to us from every screen:** checked on 20 screens, including every error (E1, E2, E3 banner, E4, E5 skeleton and decline), the PIN screen, the overdraft confirm and card frozen. Lock screen: the push is the route in; SMS: the number in the message (decision 17).
+- **From your screenshot:** "Overdraft details" now leaves the quick replies once its card is shown (it used to add a second, identical card), and the "Example" tag next to "Example cost" is gone (it said the same thing twice).
+
+**Small calls (decision 29, calmest, simplest option):**
+- C14 gets the "Checking your balance…" thinking line, since it reads the available balance.
+- When the reason or the balance is unknown (scenario 8, E5), a distress message gets the no-savings C8 ("You can pay another way, or I can connect you to someone right now."), so the assistant never suggests moving €25 when it can't back that with data.
+- E5's Confirm starts at the payment amount rounded up to €5, as above.
+
+**Tests**
+- `scripts/e2e-errors.cjs` (new, Chromium 1440 × 900): 37/37. Cost label on all decline screens; scenario 8 C14 typed and by button, its trace, C14 → person, fraud still first; E3 banner on lock, decline, confirm and Done, the fix goes through, banner off; E5 skeleton (busy, Talk to us visible), then title and C13, only €42.60 on screen, chat C13 after its thinking line, Confirm from €45 with no "You need", stepper, Done without Available; error_shown for E1–E5; Talk to us from 20 screens; no requests outside localhost, no console errors.
+- `npm test`: copy 55/55 word for word + 6 derived, events 11/11, chat 75/75 (4 new tests for C14 and C13).
+- Still passing: `e2e-happy-path.cjs` 34/34, `e2e-chat.cjs` 63/63, `e2e-panel.cjs` 74/74 (button checks updated for "No cost from us"; scenario 8 now expects Ask a question).
+
 ## Done checklist (build spec section 9)
 
 - [x] All 6 happy-path screens click through in under 30 seconds. (Step 2: 3.2 s push to Done.)
@@ -269,8 +293,8 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - [x] Chat buttons always visible; typing is optional. (Step 3: quick replies pinned above the optional text box; replies with no buttons keep the previous set.)
 - [x] The AI never invents a number or a reason. (Step 3: every reply's numbers are checked against data.js before showing; 46 numbers across all variants pass; a wrong number is blocked and becomes C12. The reason is always the rules' title.)
 - [x] No credit option is ever pre-selected or shown first. (Chat: all variants, step 3. Scenario 2 decline: Pay another way is first and primary; the overdraft is secondary, step 4.)
-- [ ] The overdraft only shows when eligible is true, and every option shows its cost before she taps. (Eligible: done, chat and decline screen, steps 3–4. Costs: "Move €25 from Savings (free)" and the overdraft's example cost are on the buttons; "Pay another way" has no cost label because the script gives none (C3 says it costs nothing from us). To decide in the final check.)
-- [ ] "Talk to us" is reachable from every screen. (Steps 2–4: decline (all three versions), confirm, overdraft confirm, Face ID, PIN, done, pay another way, chat sheet, card frozen, Settings, handover, E1, E2; SMS has the number. E3 and E5: step 5.)
+- [x] The overdraft only shows when eligible is true, and every option shows its cost before she taps. (Eligible: done, chat and decline screen, steps 3–4. Costs: "Move €25 from Savings (free)" and the overdraft's example cost are on the buttons; "Pay another way" now shows "No cost from us" on every decline screen (decision 28); e2e-errors.)
+- [x] "Talk to us" is reachable from every screen. (Step 5: e2e-errors checks 20 screens incl. E1–E5 and the PIN screen. Steps 2–4: decline (all three versions), confirm, overdraft confirm, Face ID, PIN, done, pay another way, chat sheet, card frozen, Settings, handover, E1, E2; SMS has the number.)
 - [x] Assistant off still lets Ama fix it with buttons. (Step 3: Settings switch off → no Ask a question, no AI line → Move → Face ID → "€25 moved". The demo panel toggle comes in step 4.)
 - [ ] Readable over Teams at 100% zoom; demo panel hidden by default (D key). (Panel hidden by default and D: done, step 4. Layout checked at 1440 × 900; the shared-window check is in the final check.)
 - [x] The Events tab logs every event in section 7b, with seconds since the decline, and shows time to fix. (Step 4: live log, Time to fix and Fixed at the top, Reset clears it; e2e-panel.)

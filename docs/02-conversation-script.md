@@ -94,6 +94,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 - **Body:** €18.20 available. €30 is held for a pending Netflix payment. You need €24.40 more for this €42.60 payment.
 - **Primary button:** Move €25 from Savings (free)
 - **Other buttons:** Pay another way · Ask a question · Talk to us
+- **Under "Pay another way" (on every decline screen):** No cost from us
 - **Small line:** Clarium Assistant (AI) can help. You can turn it off in Settings.
 
 **Credit-only version (no savings)**
@@ -207,6 +208,16 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 *Buttons: Move money · Talk to a person*
 
+*On the decline screen when data can't load (E5): the title, then this line inline, with a "Move money" button whose amount she can edit. No balance, no "you need" figure.*
+
+**C14. Reason not stated (say what it can't see)**
+
+> We can't see the exact reason for this one yet, so I won't guess. Here's what I can see: €18.20 is available in Current. You can try again, pay another way, or talk to someone.
+
+*Buttons: Talk to a person · Pay another way*
+
+*In scenario 8 (E4), any question gets C14. Fraud, person and distress words still win first.*
+
 **Which channel does what** (each channel has one job)
 
 - **SMS:** the alert, the reason, a secure link and a number to call. No chat.
@@ -225,7 +236,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 - **E1. Transfer fails:** The transfer didn't go through, and no money moved. Try again, pay another way, or talk to us.
 - **E2. Face ID fails 3 times:** For your security, we've paused this. Please talk to us to continue.
 - **E3. No signal:** You're offline. Your fix will still work when you're back online.
-- **E4. Reason not stated:** use S3. Never guess.
+- **E4. Reason not stated:** use S3. Never guess. "Ask a question" stays; the assistant answers with C14.
 - **E5. Data can't load:** use C13. The move-money button still works.
 
 ## Handover screen (what Ama sees)
@@ -239,6 +250,13 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 - Clarium Assistant (AI): **On** / Off
 - Alerts: App / SMS
 - **What the assistant can see:** your balances and pending payments. It can't move money without your Face ID, and it can't approve payments.
+
+## Screen labels
+
+Small labels on screens, not said by the assistant.
+
+- **PIN screen (Face ID fallback):** Enter your PIN
+- **Overdraft confirm (scenario 2):** Amount
 
 ## Backup slide lines (optional build, keys F and G)
 

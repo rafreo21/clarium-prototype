@@ -1289,6 +1289,62 @@ body {
   font-weight: 600;
 }
 
+/* ---------- Step 5: errors ---------- */
+
+/* E3: offline banner, on every screen, under the status bar */
+.offline-banner {
+  position: absolute;
+  top: 58px;
+  left: 12px;
+  right: 12px;
+  z-index: 20;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #1c1c1e;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.35;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.screen.has-banner .app {
+  padding-top: 64px; /* room for the banner */
+}
+
+/* E5: skeleton while the reason "loads" (motion comes in step 6) */
+.skel {
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.skel-title {
+  height: 30px;
+  width: 85%;
+  margin-top: 8px;
+}
+
+.skel-short {
+  width: 55%;
+  margin-top: 0;
+}
+
+.skel-line {
+  height: 18px;
+  width: 100%;
+}
+
+.skel-button {
+  height: var(--tap);
+  width: 100%;
+  border-radius: var(--radius);
+}
+
+/* "No cost from us" under Pay another way */
+.btn-primary .btn-cost {
+  color: var(--accent-ink);
+}
+
 /* ---------- Shared ---------- */
 
 /* Headings take focus only so screen readers land on them; they aren't

@@ -7,15 +7,19 @@ export const STEP = 5;
 
 // Smallest whole-€5 amount that covers what's needed (€24.40 -> €25), and the
 // most she can move (her Savings balance). Both come from the data.
-export function stepperRange(d) {
-  const min = Math.ceil(d.needed / STEP) * STEP;
+// E5 (data can't load): the needed amount is unknown, so she can pick from €5;
+// it starts at the payment amount rounded up to €5 (€42.60 -> €45), a known
+// figure, not a guess about her balance.
+export function stepperRange(d, dataDown = false) {
   const max = Math.floor(d.savings.balance / STEP) * STEP;
-  return { min, max };
+  if (dataDown) return { min: STEP, max, start: Math.ceil(d.payment.amount / STEP) * STEP };
+  const min = Math.ceil(d.needed / STEP) * STEP;
+  return { min, max, start: min };
 }
 
 // Screen 3: confirm the move, with the amount stepper.
-export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBack, onTalk }) {
-  const { min, max } = stepperRange(data);
+export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBack, onTalk, dataDown = false }) {
+  const { min, max } = stepperRange(data, dataDown);
   const down = () => setAmount(Math.max(min, amount - STEP));
   const up = () => setAmount(Math.min(max, amount + STEP));
 
@@ -33,7 +37,7 @@ export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBa
         </button>
       </div>
 
-      <p className="need-line">{confirm.need(data)}</p>
+      {!dataDown && <p className="need-line">{confirm.need(data)}</p>}
       <p className="free-line">{confirm.freeInstant}</p>
 
       <div className="actions">

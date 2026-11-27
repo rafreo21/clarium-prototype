@@ -28,8 +28,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('Decline body', await has('€18.20 available. €30 is held for a pending Netflix payment. You need €24.40 more for this €42.60 payment.'));
   check('Primary button', await has('Move €25 from Savings (free)'));
   check('Small AI line', await has('Clarium Assistant (AI) can help. You can turn it off in Settings.'));
-  const btns = await p.locator('.actions button').allInnerTexts();
-  check('Options cheapest first', JSON.stringify(btns) === JSON.stringify(['Move €25 from Savings (free)', 'Pay another way', 'Ask a question', 'Talk to us']), JSON.stringify(btns));
+  const btns = (await p.locator('.actions button').allInnerTexts()).map((t) => t.replace(/\s*\n\s*/g, ' / '));
+  check('Options cheapest first, each with its cost', JSON.stringify(btns) === JSON.stringify(['Move €25 from Savings (free)', 'Pay another way / No cost from us', 'Ask a question', 'Talk to us']), JSON.stringify(btns));
   check('Heading has focus on arrival', await p.evaluate(() => document.activeElement?.id === 'decline-title'));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
   await shot('3-confirm');

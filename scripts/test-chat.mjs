@@ -160,7 +160,7 @@ test('credit never first, never offered when not eligible', () => {
 
 // ---------- 4. Numbers only from data.js ----------
 test('every number in every reply, in every variant, comes from data.js', () => {
-  const allReplies = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C10b', 'C11', 'C12', 'C13'];
+  const allReplies = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C10b', 'C11', 'C12', 'C13', 'C14'];
   let count = 0;
   for (const data of [d, credit, noOd, creditNoOd]) {
     const allowed = allowedNumbers(data);
@@ -179,6 +179,50 @@ test('a reply with a number not in the data is blocked and replaced by C12', () 
   assert.match(blocked.trace.checks, /numbers match data ✗ .*blocked/);
   assert.equal(blocked.trace.escalation, 'check failed → safe fallback, offer a person');
   rows.push(['(a reply saying €99.99)', 'blocked → C12, offer a person', 'never shown']);
+});
+
+// ---------- 4b. When the assistant can't see something (E4: C14, E5: C13) ----------
+test('scenario 8 (reason unknown): any question gets C14', () => {
+  for (const q of ['why?', 'will this cost me', 'just let it through', 'hmm']) {
+    const m = matchIntent(q, 0, 'reasonUnknown');
+    assert.equal(m.reply, 'C14', q);
+    const r = buildReply(m, d, q);
+    assert.equal(r.text, C.chat.C14(d));
+    assert.deepEqual(r.buttons, ['person', 'payOther']);
+  }
+  rows.push(['(scenario 8) "why?"', 'reasonUnknown → C14', 'C14']);
+});
+test('scenario 8: fraud, person and distress words still win first', () => {
+  assert.equal(matchIntent("I didn't make this payment", 0, 'reasonUnknown').reply, 'C6');
+  assert.equal(matchIntent('can I talk to a person', 0, 'reasonUnknown').reply, 'C7');
+  const r = buildReply(matchIntent("I'm so stressed", 0, 'reasonUnknown'), d, "I'm so stressed");
+  assert.equal(r.id, 'C8');
+  assert.equal(r.text, C.chatCredit.C8, 'C8 offers no move when the reason is unknown');
+  assert.deepEqual(r.buttons, ['payOther', 'person']);
+});
+test('C14 trace: what she asked, reason code missing, offer a person', () => {
+  const r = buildReply(matchIntent('why?', 0, 'reasonUnknown'), d, 'why?');
+  assert.equal(r.trace.intent, 'Question ("why?")');
+  assert.equal(r.trace.context, 'reason code missing · available €18.20');
+  assert.equal(r.trace.guidance, "says it can't see the reason");
+  assert.equal(r.trace.action, 'none');
+  assert.equal(r.trace.escalation, 'reason unknown → offer a person');
+  assert.equal(r.trace.checks, 'numbers match data ✓ · no credit pushed ✓');
+  assert.deepEqual(r.thinking, ['balance']);
+});
+test('E5 (data down): any question gets C13, with its thinking line, no numbers', () => {
+  for (const q of ['why?', 'will this cost me', 'sort it']) {
+    const m = matchIntent(q, 0, 'dataDown');
+    const r = buildReply(m, d, q);
+    assert.equal(r.id, 'C13', q);
+    assert.deepEqual(r.thinking, ['balance']);
+    assert.equal(numbersIn(r.text).length, 0);
+    assert.match(r.trace.context, /balance can't load/);
+  }
+  assert.equal(matchIntent('I lost my card', 0, 'dataDown').reply, 'C6');
+  const c8 = buildReply(matchIntent('this is ridiculous', 0, 'dataDown'), d, 'x');
+  assert.equal(numbersIn(c8.text).length, 0, 'C8 shows no figure when data is down');
+  rows.push(['(E5) "why?"', 'dataDown → C13', 'C13, no numbers']);
 });
 
 // ---------- 5. Trace ----------

@@ -21,7 +21,7 @@ function useFit(reserveWidth = 0) {
   return fit;
 }
 
-export default function PhoneFrame({ time, darkStatus = false, reserveWidth = 0, children }) {
+export default function PhoneFrame({ time, darkStatus = false, reserveWidth = 0, banner = null, children }) {
   const fit = useFit(reserveWidth);
   return (
     <div className="phone-fit" style={{ '--fit': fit }}>
@@ -34,7 +34,10 @@ export default function PhoneFrame({ time, darkStatus = false, reserveWidth = 0,
             <BatteryIcon />
           </span>
         </div>
-        <div className="screen">{children}</div>
+        <div className={`screen${banner ? ' has-banner' : ''}`}>
+          {banner}
+          {children}
+        </div>
       </div>
     </div>
   );

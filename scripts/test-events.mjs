@@ -71,7 +71,7 @@ test('chat events carry their detail', () => {
 test('every event in the spec list is accepted; unknown names are refused', () => {
   const required = ['decline_shown', 'push_opened', 'fix_tapped', 'faceid_ok', 'faceid_fail', 'fix_done', 'fix_failed',
     'retry_success', 'time_to_fix', 'chat_opened', 'intent', 'helpful_yes', 'helpful_no', 'handover_started',
-    'overdraft_viewed', 'overdraft_used', 'card_frozen', 'undo'];
+    'overdraft_viewed', 'overdraft_used', 'card_frozen', 'undo', 'error_shown'];
   assert.deepEqual([...EVENTS].sort(), [...required].sort());
   assert.throws(() => log.log('approved_payment'));
 });

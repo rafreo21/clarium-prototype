@@ -125,9 +125,7 @@ function Message({ m, data, onFeedback }) {
           <dd>{o.rate_text}</dd>
         </div>
         <div>
-          <dt>
-            {ui.overdraftExample} <span className="tag">{ui.example}</span>
-          </dt>
+          <dt>{ui.overdraftExample}</dt>
           <dd>{o.cost_example}</dd>
         </div>
       </dl>

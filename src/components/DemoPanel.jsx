@@ -14,6 +14,10 @@ export default function DemoPanel({
   onAssistant,
   eligible,
   onEligible,
+  offline,
+  onOffline,
+  dataDown,
+  onDataDown,
   events,
 }) {
   return (
@@ -78,6 +82,8 @@ export default function DemoPanel({
                 </li>
               ))}
             </ul>
+            <Switch label={panel.offline} on={offline} onChange={onOffline} id="sw-offline" />
+            <Switch label={panel.dataDown} on={dataDown} onChange={onDataDown} id="sw-datadown" />
             <p className="panel-note">{panel.errorsNote}</p>
             <p className="panel-pin">{panel.pin(DEMO_PIN)}</p>
           </>

@@ -57,6 +57,7 @@ export const decline = {
     `${eur(d.current.available)} available. ${eur(pend(d).amount)} is held for a pending ${pend(d).merchant} payment. You need ${eur(d.needed)} more for this ${eur(pay(d).amount)} payment.`,
   primary: (d) => `Move ${eur(move(d))} from Savings (free)`,
   payOther: 'Pay another way',
+  payOtherCost: 'No cost from us',
   ask: 'Ask a question',
   talk: 'Talk to us',
   aiLine: 'Clarium Assistant (AI) can help. You can turn it off in Settings.',
@@ -134,6 +135,8 @@ export const chat = {
   C12: (d) =>
     `I'm not sure, and I don't want to guess. Here's what I know: ${eur(d.current.available)} is available and you need ${eur(d.needed)} more. Would you like me to connect you to someone?`,
   C13: "I can't load your balance right now, so I won't guess. You can still move money yourself, pay another way, or talk to us.",
+  C14: (d) =>
+    `We can't see the exact reason for this one yet, so I won't guess. Here's what I can see: ${eur(d.current.available)} is available in Current. You can try again, pay another way, or talk to someone.`,
 };
 
 // Scenario 2 (no savings). `notEligible` versions drop every overdraft mention.
@@ -301,7 +304,10 @@ export const panel = {
     feedback: 'Feedback',
   },
   traceNoFeedback: '–',
-  errorsNote: 'E3 (offline) and E5 (data can\'t load) switches arrive with step 5.',
+  offline: 'E3 Offline',
+  dataDown: "E5 Data can't load",
+  errorsNote:
+    "E3 shows the offline banner on every screen; the fix still goes through. E5: the decline screen and the chat say what can't load, never a guessed number; the skeleton shows each time the decline screen opens.",
   errorRows: [
     ['E1', 'Transfer fails', '6'],
     ['E2', 'Face ID fails, 3 wrong PINs', '7'],

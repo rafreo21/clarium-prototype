@@ -22,6 +22,7 @@ export const EVENTS = [
   'overdraft_used',
   'card_frozen',
   'undo',
+  'error_shown',
 ];
 
 // fix_tapped types (build spec 7b: move, unfreeze, activate, overdraft, pay another way).

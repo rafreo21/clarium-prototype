@@ -25,6 +25,8 @@ export default function App() {
   const [run, setRun] = useState(0); // remounts the phone for each scenario
   const [assistantOn, setAssistantOn] = useState(true);
   const [eligible, setEligible] = useState(true);
+  const [offline, setOffline] = useState(false); // E3
+  const [dataDown, setDataDown] = useState(false); // E5
   const [messages, setMessages] = useState([]);
 
   useEffect(() => {
@@ -37,6 +39,8 @@ export default function App() {
       if (s.reset) {
         setAssistantOn(true);
         setEligible(true);
+        setOffline(false);
+        setDataDown(false);
       }
       events.clear();
       setMessages([]);
@@ -72,6 +76,8 @@ export default function App() {
         scenario={scenario}
         assistantOn={assistantOn}
         eligible={eligible}
+        offline={offline}
+        dataDown={dataDown}
         onAssistant={setAssistantOn}
         events={events}
         onChat={onChat}
@@ -87,6 +93,10 @@ export default function App() {
           onAssistant={setAssistantOn}
           eligible={eligible}
           onEligible={setEligible}
+          offline={offline}
+          onOffline={setOffline}
+          dataDown={dataDown}
+          onDataDown={setDataDown}
           events={events}
         />
       )}

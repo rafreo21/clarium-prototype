@@ -48,10 +48,22 @@ const NON_LATIN = /[Ͱ-ϿЀ-ӿ֐-׿؀-ۿऀ-ॿ぀-ヿ㐀-鿿가-힯]/;
 const OFF_TOPIC_NAME = (t) =>
   W('loan|loans').test(t) ? 'loan' : W('investment|investments|invest').test(t) ? 'investment' : 'mortgage';
 
-// Returns { intent, reply, topic? } for a typed message.
+// Returns { intent, reply, topic?, mode? } for a typed message.
 // `unclearInARow` = how many unclear messages came just before this one.
-export function matchIntent(text, unclearInARow = 0) {
+// `mode` = what the assistant can't see: 'reasonUnknown' (E4, scenario 8) or
+// 'dataDown' (E5). Then any question gets C14 / C13, but fraud, a person and
+// distress still win first.
+const FIRST_ALWAYS = ['fraud', 'person', 'distress'];
+export function matchIntent(text, unclearInARow = 0, mode = null) {
   const t = text.toLowerCase().replace(/[’‘]/g, "'").trim();
+  if (mode) {
+    for (const it of INTENTS.filter((i) => FIRST_ALWAYS.includes(i.id))) {
+      if (it.test instanceof RegExp ? it.test.test(t) : it.test(t)) return { intent: it.id, reply: it.reply, mode };
+    }
+    return mode === 'reasonUnknown'
+      ? { intent: 'reasonUnknown', reply: 'C14', mode }
+      : { intent: 'dataDown', reply: 'C13', mode };
+  }
   for (const it of INTENTS) {
     if (it.test instanceof RegExp ? it.test.test(t) : it.test(t)) {
       return it.id === 'offTopic' ? { intent: it.id, reply: it.reply, topic: OFF_TOPIC_NAME(t) } : { intent: it.id, reply: it.reply };
@@ -79,7 +91,7 @@ const eligible = (d) => d.overdraft.eligible === true;
 
 // Thinking lines (decision 12): balance before C1, C12, C13; pending as a
 // second line before C1; none for the others (C6 and C7 skip the AI).
-const THINKING = { C1: ['balance', 'pending'], C12: ['balance'], C13: ['balance'] };
+const THINKING = { C1: ['balance', 'pending'], C12: ['balance'], C13: ['balance'], C14: ['balance'] };
 
 // Build the reply for an intent. Returns
 // { id, intent, text, buttons, then, thinking, trace }.
@@ -144,8 +156,15 @@ export function buildReply(match, d, said, testText) {
       then = 'handover';
       break;
     case 'C8':
-      text = credit ? chatCredit.C8 : chat.C8(d);
-      buttons = credit ? ['payOther', 'person'] : ['move', 'person'];
+      // With no savings, or when the reason or balance is unknown, C8 offers
+      // no move (its no-savings line), so nothing is guessed.
+      if (credit || match.mode) {
+        text = chatCredit.C8;
+        buttons = ['payOther', 'person'];
+      } else {
+        text = chat.C8(d);
+        buttons = ['move', 'person'];
+      }
       break;
     case 'C9':
       text = chat.C9(match.topic);
@@ -168,6 +187,10 @@ export function buildReply(match, d, said, testText) {
     case 'C13':
       text = chat.C13;
       buttons = ['moveMoney', 'person'];
+      break;
+    case 'C14':
+      text = chat.C14(d);
+      buttons = ['person', 'payOther'];
       break;
     default:
       throw new Error(`No reply ${id}`);
@@ -253,17 +276,29 @@ const INTENT_NAMES = {
   unclear: 'Unclear',
   unclearAgain: 'Unclear again',
   dataDown: "Data can't load",
+  reasonUnknown: 'Question',
 };
 
 function buildTrace(match, id, d, said, checks) {
   const p = d.current.pending[0];
   const credit = noSavings(d);
+  if (id === 'C14') {
+    return {
+      intent: `${INTENT_NAMES[match.intent] || match.intent}${said ? ` ("${said}")` : ''}`,
+      context: `reason code missing · available ${eur(d.current.available)}`,
+      guidance: "says it can't see the reason",
+      action: 'none',
+      escalation: 'reason unknown → offer a person',
+      checks: `numbers match data ${checks.numbersOk ? '✓' : `✗ (${checks.badNumbers.join(', ')})`} · no credit pushed ${checks.noCreditPushed ? '✓' : '✗'}${checks.blocked ? ' · reply blocked, fallback shown' : ''}`,
+      feedback: null,
+    };
+  }
   const ctx = [
-    `balance ${eur(d.current.balance)}`,
-    `pending ${p.merchant} ${eur(p.amount)}`,
-    credit ? `savings ${eur(d.savings.balance)}` : null,
+    match.mode === 'dataDown' ? "balance can't load" : `balance ${eur(d.current.balance)}`,
+    match.mode === 'dataDown' ? null : `pending ${p.merchant} ${eur(p.amount)}`,
+    credit && match.mode !== 'dataDown' ? `savings ${eur(d.savings.balance)}` : null,
     credit ? `overdraft ${eligible(d) ? 'eligible' : 'not eligible'}` : null,
-    'reason: not enough money',
+    match.mode === 'reasonUnknown' ? 'reason code missing' : 'reason: not enough money',
   ].filter(Boolean);
 
   const move = `Move ${eur(d.suggested_move)} (needs Face ID)`;
@@ -276,7 +311,7 @@ function buildTrace(match, id, d, said, checks) {
     C5: ['fact first: nothing else to do', 'Close; alert offer later'],
     C6: ['none: fraud skips the AI', 'Freeze card (needs Face ID), a person, or "It was me after all"'],
     C7: ['none: a person was asked for', 'Handover with the chat so far'],
-    C8: ['fact first: quickest fix', credit ? 'Pay another way, or a person' : `${move}, or a person`],
+    C8: ['fact first: quickest fix', credit || match.mode ? 'Pay another way, or a person' : `${move}, or a person`],
     C9: ['fact first: only this payment', 'Link out'],
     C10: [`fact first (French): ${eurFr(d.current.available)} available`, credit ? 'Pay another way, or a person' : 'Move, or a person'],
     C10b: ['fact first: English or French only', 'Offer a person'],

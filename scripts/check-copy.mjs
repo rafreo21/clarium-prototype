@@ -26,6 +26,8 @@ const lines = {
   ruleAsk: C.backup.ruleAsk, ruleActed: C.backup.ruleActed(d, 25),
   feedback: `${C.feedback.ask} ${C.feedback.yes} · ${C.feedback.no}`, feedbackThanks: C.feedback.thanks,
   c6buttons: `${C.chatButtons.freeze} · ${C.chatButtons.person} · ${C.chatButtons.itWasMe}`,
+  C14: C.chat.C14(d), payOtherCost: C.decline.payOtherCost,
+  enterPin: C.ui.enterPin, overdraftAmount: `**Overdraft confirm (scenario 2):** ${C.ui.overdraftAmount}`,
 };
 // Lines the docs give as a rule rather than word for word. Each must be built
 // only from sentences that appear in the script (no new wording).

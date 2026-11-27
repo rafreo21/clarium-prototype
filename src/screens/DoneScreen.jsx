@@ -12,7 +12,7 @@ export default function DoneScreen({ amount, available, viaOverdraft, showOffer,
       <div className="done-check" aria-hidden="true">
         <CheckCircleIcon />
       </div>
-      <p className="available-line">{done.available(available)}</p>
+      {available != null && <p className="available-line">{done.available(available)}</p>}
 
       <div className="actions">
         {!viaOverdraft && (

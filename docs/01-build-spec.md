@@ -126,7 +126,7 @@ Rules every reply follows: the fact first in one sentence, then one best next st
 | 5 | AI unsure | Typed question with no match twice; C11 then C12 |
 | 6 | Transfer fails | Screen 4 then error E1 |
 | 7 | Face ID fails | Falls back to PIN; after 3 fails, E2 |
-| 8 | Reason not stated | Decline screen uses S3 copy and the three safe options |
+| 8 | Reason not stated | Decline screen uses S3 copy and the three safe options, plus Ask a question: any question gets C14 (fraud, person and distress words still win first) |
 | 9 | SMS-only | Starts at screen 7 |
 | 0 | Reset | Back to the lock screen, data reset |
 
@@ -164,6 +164,7 @@ The demo panel gets an **Events** tab. Every event the real product would track 
 | overdraft_viewed / overdraft_used | Overdraft details or use | Guardrail: overdraft use |
 | card_frozen | Fraud flow | Guardrail: fraud |
 | undo | Undo tapped | Mistakes or second thoughts |
+| error_shown (code) | E1–E5 shown | Guardrail: where the fix breaks |
 
 At the top of the tab, a running summary: **time to fix** and **fixed: yes/no**. Reset (key 0) clears the log.
 
@@ -173,7 +174,9 @@ At the top of the tab, a running summary: **time to fix** and **fixed: yes/no**.
 - **E2 Face ID fails:** PIN fallback; after 3 tries, lock and offer a person.
 - **E3 no signal:** banner "You're offline. Your fix will still work when you're back online."
 - **E4 Reason not stated:** never guess. Script S3.
-- **E5 data can't load:** the assistant says so (script C13) and never guesses; the move-money button still works.
+- **E5 data can't load:** the assistant says so (script C13) and never guesses; the move-money button still works. The decline screen shows the skeleton, then the title, then C13 inline with a "Move money" button whose amount she can edit. No balance or "you need" figure anywhere. In the chat, any question gets C13 after its thinking line (fraud, person and distress words still win first). Switch in the panel's Errors tab.
+- **E3** is a switch in the panel's Errors tab. Banner only; the fix still goes through.
+- Every error shown is logged as an event (`error_shown` with its code, section 7b).
 
 **Fit with Clarium's app:** reuse the bank's existing transfer, Face ID and card-control screens. New pieces are only the decline screen, the chat sheet and the handover screen, so engineering builds less and customers see familiar patterns.
 

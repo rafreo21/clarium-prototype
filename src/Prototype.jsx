@@ -3,7 +3,7 @@ import PhoneFrame from './components/PhoneFrame.jsx';
 import ChatSheet from './components/ChatSheet.jsx';
 import { freshData, checkNumbers, availableAfter } from './data.js';
 import { useChat, REPLY_MS } from './useChat.js';
-import { decline as declineCopy, done as doneCopy } from './copy.js';
+import { decline as declineCopy, done as doneCopy, errors as errorCopy } from './copy.js';
 import { DEMO_PIN } from './scenarios.js';
 import LockScreen from './screens/LockScreen.jsx';
 import DeclineScreen from './screens/DeclineScreen.jsx';
@@ -59,7 +59,18 @@ const SHOWN = {
 
 // The phone. Remounted (by key) for every scenario, so each starts clean.
 // `assistantOn` and `eligible` come from the demo panel switches.
-export default function Prototype({ scenario, assistantOn, eligible, onAssistant, events, onChat, reserveWidth }) {
+// `offline` (E3) and `dataDown` (E5) come from the panel's Errors tab.
+export default function Prototype({
+  scenario,
+  assistantOn,
+  eligible,
+  offline = false,
+  dataDown = false,
+  onAssistant,
+  events,
+  onChat,
+  reserveWidth,
+}) {
   const [baseData, setData] = useState(() => {
     const d = freshData();
     scenario.setup?.(d);
@@ -133,6 +144,7 @@ export default function Prototype({ scenario, assistantOn, eligible, onAssistant
     events.log('fix_tapped', 'move');
     setNotice(null);
     setChatOpen(false);
+    if (dataDown) setAmount(stepperRange(data, true).start);
     go('confirm');
   };
 
@@ -158,6 +170,7 @@ export default function Prototype({ scenario, assistantOn, eligible, onAssistant
     if (transferFailsLeft > 0) {
       setTransferFailsLeft((n) => n - 1);
       events.log('fix_failed', faceIdFor);
+      events.log('error_shown', 'E1');
       go('e1');
       return;
     }
@@ -189,7 +202,10 @@ export default function Prototype({ scenario, assistantOn, eligible, onAssistant
     events.log('faceid_fail', 'pin');
     const n = wrongPins + 1;
     setWrongPins(n);
-    if (n >= 3) go('e2');
+    if (n >= 3) {
+      events.log('error_shown', 'E2');
+      go('e2');
+    }
   };
 
   const undo = () => {
@@ -230,7 +246,21 @@ export default function Prototype({ scenario, assistantOn, eligible, onAssistant
   // The decline screen and the chat describe the decline as it happened.
   const declineData = moved ? { ...moved.before, overdraft: data.overdraft, settings: data.settings } : data;
 
+  // Errors the decline screen and banner show, logged once each time they appear.
+  const shownErrors = useRef({});
+  const logError = (code, on) => {
+    if (on && !shownErrors.current[code]) events.log('error_shown', code);
+    shownErrors.current[code] = on;
+  };
+  useEffect(() => logError('E3', offline), [offline]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const onDecline = screen === 'decline';
+    logError('E4', onDecline && Boolean(scenario.reasonUnknown));
+    logError('E5', onDecline && dataDown && !scenario.reasonUnknown && !moved);
+  }, [screen, dataDown]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const chat = useChat({
+    mode: scenario.reasonUnknown ? 'reasonUnknown' : dataDown ? 'dataDown' : null,
     data: declineData,
     events,
     actions: {
@@ -313,6 +343,7 @@ export default function Prototype({ scenario, assistantOn, eligible, onAssistant
             notice={notice}
             assistantOn={assistantOn}
             reasonUnknown={scenario.reasonUnknown}
+            dataDown={dataDown}
             onMove={startMove}
             onOverdraft={startOverdraft}
             onPayOther={payOther}
@@ -337,6 +368,7 @@ export default function Prototype({ scenario, assistantOn, eligible, onAssistant
           onConfirm={() => scanFor('move')}
           onBack={() => go('decline')}
           onTalk={() => talk('confirm')}
+          dataDown={dataDown}
         />
       );
       break;
@@ -388,7 +420,7 @@ export default function Prototype({ scenario, assistantOn, eligible, onAssistant
       content = (
         <DoneScreen
           amount={moved.amount}
-          available={availableAfter(moved.before, moved.amount)}
+          available={dataDown ? null : availableAfter(moved.before, moved.amount)}
           viaOverdraft={moved.via === 'overdraft'}
           showOffer={!offerAsked}
           onOffer={answerOffer}
@@ -408,6 +440,7 @@ export default function Prototype({ scenario, assistantOn, eligible, onAssistant
           data={declineData}
           received={received}
           canMove={data.savings.balance > 0 && !moved && !scenario.reasonUnknown}
+          dataDown={dataDown}
           onMove={startMove}
           onPayOther={payOther}
           onBack={goBack}
@@ -436,7 +469,18 @@ export default function Prototype({ scenario, assistantOn, eligible, onAssistant
   const dark = ['lock', 'faceid', 'pin'].includes(screen);
   return (
     <div className="phone-slot" data-low-balance-alert={lowBalanceAlert ? 'on' : 'off'} data-screen={screen}>
-      <PhoneFrame time={time} darkStatus={dark} reserveWidth={reserveWidth}>
+      <PhoneFrame
+        time={time}
+        darkStatus={dark}
+        reserveWidth={reserveWidth}
+        banner={
+          offline ? (
+            <p className="offline-banner" role="status">
+              {errorCopy.E3}
+            </p>
+          ) : null
+        }
+      >
         {content}
       </PhoneFrame>
     </div>
