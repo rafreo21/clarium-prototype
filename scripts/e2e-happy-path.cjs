@@ -1,0 +1,137 @@
+// Browser test for the happy path (step 2). Needs Playwright and a running dev server.
+// Run: npm run dev, then: node scripts/e2e-happy-path.cjs [screenshot folder]
+const { chromium } = require('playwright');
+const out = process.argv[2] || require('os').tmpdir();
+const url = process.env.URL || 'http://localhost:5173';
+const results = [];
+const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  ${label}${extra ? '  — ' + extra : ''}`);
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1280, height: 960 } });
+  const external = [], errors = [];
+  p.on('request', r => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname)) external.push(r.url()); });
+  p.on('pageerror', e => errors.push(e.message));
+  p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
+  await p.goto(url, { waitUntil: 'networkidle' });
+  const shot = (n) => p.locator('.phone').screenshot({ path: `${out}/${n}.png` });
+  const text = () => p.locator('.phone').innerText();
+  const has = async (s) => (await text()).includes(s);
+
+  // --- Timed happy path, clicking like a person (short human pauses) ---
+  const pause = () => p.waitForTimeout(600);
+  await shot('1-lock');
+  check('S1 push copy', await has('Payment declined: €42.60 at Lidl. Not enough money in Current (€18.20 available). Tap to fix.'));
+  const t0 = Date.now();
+  await p.getByRole('button', { name: /Clarium notification/ }).click(); await pause();
+  await shot('2-decline');
+  check('Decline title', await has('Not enough money in Current'));
+  check('Decline body', await has('€18.20 available. €30 is held for a pending Netflix payment. You need €24.40 more for this €42.60 payment.'));
+  check('Primary button', await has('Move €25 from Savings (free)'));
+  check('Small AI line', await has('Clarium Assistant (AI) can help. You can turn it off in Settings.'));
+  const btns = await p.locator('.actions button').allInnerTexts();
+  check('Options cheapest first', JSON.stringify(btns) === JSON.stringify(['Move €25 from Savings (free)', 'Pay another way', 'Ask a question', 'Talk to us']), JSON.stringify(btns));
+  check('Heading has focus on arrival', await p.evaluate(() => document.activeElement?.id === 'decline-title'));
+  await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
+  await shot('3-confirm');
+  check('Confirm title', await has('Move €25 from Savings to Current?'));
+  check('You need €24.40.', await has('You need €24.40.'));
+  check('Free. Instant.', await has('Free. Instant.'));
+  check('Stepper minus disabled at €25', await p.getByRole('button', { name: '€5 less' }).isDisabled());
+  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.waitForTimeout(300); await shot('4-faceid');
+  check('Face ID shows scanning', await has('Face ID'));
+  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  const faceMs = Date.now();
+  await shot('5-done');
+  const elapsed = (Date.now() - t0) / 1000;
+  check('Done title', await has('€25 moved. You can try your card again now.'));
+  check('Available in Current: €43.20', await has('Available in Current: €43.20'));
+  check('Undo line', await has('Undo this move (available for 10 minutes)'));
+  check('After-the-win offer', await has('Want a heads-up when your balance gets low?'));
+  check(`Happy path under 30 s`, elapsed < 30, `${elapsed.toFixed(1)} s from push tap to Done, with human pauses`);
+
+  // Events so far
+  const ev = await p.evaluate(() => window.__clariumEvents.entries().map(e => e.name + (e.detail ? ':' + e.detail : '') + '@' + e.t));
+  const evNames = ev.map(e => e.split('@')[0]);
+  check('Events logged in order', JSON.stringify(evNames) === JSON.stringify(['decline_shown:push', 'push_opened', 'fix_tapped:move', 'faceid_ok', 'fix_done:move', 'retry_success:simulated', 'time_to_fix:' + ev[6]?.split(':')[1]?.split('@')[0]]), ev.join(', '));
+  const sum = await p.evaluate(() => window.__clariumEvents.summary());
+  check('Summary: Fixed yes, time to fix set', sum.fixed === 'yes' && sum.timeToFix.endsWith('s'), JSON.stringify(sum));
+
+  // Offer: answer once, it goes away
+  await p.getByRole('button', { name: 'Not now' }).click();
+  check('Offer gone after answer', !(await has('Want a heads-up')));
+  await shot('6-done-after-offer');
+
+  // Undo
+  await p.getByRole('button', { name: /Undo this move/ }).click(); await pause();
+  await shot('7-after-undo');
+  check('Undo notice', await has('Move undone. €25 is back in Savings.'));
+  check('Balances reset after undo', await has('€18.20 available. €30 is held'));
+  const sum2 = await p.evaluate(() => window.__clariumEvents.summary());
+  check('Undo sets Fixed back to no', sum2.fixed === 'no', JSON.stringify(sum2));
+
+  // Stepper to €40: Done follows the amount; offer not asked again
+  await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
+  for (let i = 0; i < 3; i++) await p.getByRole('button', { name: '€5 more' }).click();
+  check('Stepper €5 steps → €40', await has('Move €40 from Savings to Current?'));
+  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  check('Done follows amount', await has('€40 moved. You can try your card again now.'));
+  check('Available after €40 = €58.20', await has('Available in Current: €58.20'));
+  check('Offer asked only once', !(await has('Want a heads-up')));
+
+  // Stepper max = €620
+  await p.reload({ waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: /Clarium notification/ }).click();
+  await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
+  for (let i = 0; i < 130; i++) { const plus = p.getByRole('button', { name: '€5 more' }); if (await plus.isDisabled()) break; await plus.click(); }
+  check('Stepper stops at €620', await has('Move €620 from Savings to Current?') && await p.getByRole('button', { name: '€5 more' }).isDisabled());
+
+  // Talk to us from every screen built so far
+  const talkFrom = {};
+  await p.reload({ waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: /Clarium notification/ }).click();
+  for (const [name, setup] of [
+    ['decline', async () => {}],
+    ['confirm', async () => p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click()],
+  ]) {
+    await setup();
+    await p.getByRole('button', { name: 'Talk to us' }).click();
+    talkFrom[name] = await has('Connecting you to our team.');
+    await p.getByRole('button', { name: 'Back' }).click();
+  }
+  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.waitForTimeout(200);
+  talkFrom.faceid = await p.getByRole('button', { name: 'Talk to us' }).isVisible();
+  await p.getByRole('heading', { name: /moved/ }).waitFor();
+  await p.getByRole('button', { name: 'Talk to us' }).click();
+  talkFrom.done = await has('Connecting you to our team.');
+  await shot('8-handover');
+  await p.getByRole('button', { name: 'Back' }).click();
+  await p.reload({ waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: /Clarium notification/ }).click();
+  await p.getByRole('button', { name: 'Pay another way' }).click();
+  await shot('9-payother');
+  check('Pay another way: C5 line + offer', await has('No problem. Nothing else to do here.') && await has('Want a heads-up when your Current balance gets low?'));
+  await p.getByRole('button', { name: 'Talk to us' }).click();
+  talkFrom.payother = await has('Connecting you to our team.');
+  check('Talk to us reachable from every screen so far', Object.values(talkFrom).every(Boolean), JSON.stringify(talkFrom));
+
+  // Keyboard only: Tab to the push, Enter, Tab to primary, Enter
+  await p.reload({ waitUntil: 'networkidle' });
+  await p.keyboard.press('Tab'); await p.keyboard.press('Enter');
+  await p.waitForTimeout(200);
+  await p.keyboard.press('Tab'); await p.keyboard.press('Enter');
+  await p.waitForTimeout(200);
+  check('Keyboard: push → decline → confirm', await has('Move €25 from Savings to Current?'));
+
+  // Touch targets and text size
+  const small = await p.evaluate(() => [...document.querySelectorAll('.phone button')].filter(b => { const r = b.getBoundingClientRect(); return r.height < 48 || r.width < 48; }).map(b => b.innerText || b.getAttribute('aria-label')));
+  check('All buttons at least 48 × 48', small.length === 0, small.join(', '));
+
+  check('No requests outside localhost', external.length === 0, external.join(', '));
+  check('No console errors or warnings', errors.length === 0, errors.join(' | '));
+  console.log(results.join('\n'));
+  if (results.some(r => r.startsWith('FAIL'))) process.exitCode = 1;
+  await b.close();
+})().catch(e => { console.log(results.join('\n')); console.error('SCRIPT ERROR', e.message); process.exit(1); });

@@ -29,7 +29,8 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | 21 | "Was this helpful?" (new, step 3) | Under every assistant reply: "Was this helpful? Yes · No" as small text buttons, no emoji. After a tap: "Thanks, that helps us improve." The logic trace adds "Feedback: yes" or "Feedback: no". Added to build spec sections 6, 7 and 9, and the script. |
 | 22 | C6 after-freeze line (docs sync) | Already done under decision 4: "Your card is frozen. Our fraud team has the details and will contact you within 2 hours. A new card is on its way. If you need us now, call 0800 000 000." |
 | 23 | Events tab (new, step 4) | Build spec section 7b. Live log in the demo panel, each event with seconds since the decline: decline_shown, push_opened, fix_tapped (move / unfreeze / activate / overdraft / pay_another_way), faceid_ok / faceid_fail, fix_done / fix_failed, retry_success (simulated, on Done), time_to_fix (on Done), chat_opened, intent (name), helpful_yes / helpful_no, handover_started, overdraft_viewed / overdraft_used, card_frozen, undo. Top of the tab: "Time to fix: Xs" and "Fixed: yes/no". Reset (0) clears it. Shows how the main metric (declined purchases that succeed within 10 minutes) and the week-one signal (push opened within 60 seconds, fix completed) would be measured. Event log in `src/events.js`, tested by `npm run test:events`. |
-| 24 | Docs replaced (26 Nov, late) | CLAUDE.md, PROMPTS.md and all three docs replaced with the user's updated kit. Build spec now has 7b (events) and 9d (decisions). Where the new docs state a rule instead of a written-out line, the app derives the line from the script's own wording: the not-eligible scenario 2 lines (overdraft clause dropped), C3 not-eligible, and "Available in Current: €43.20" (build spec 2b). The script's C3 now carries a note for the builder inside its brackets ("this sentence and the Overdraft details button only appear if she's eligible"); the app shows C3 without that note. `npm run check:copy` checks the 49 word-for-word lines and the 7 derived ones. |
+| 24 | Docs replaced (26 Nov, late) | CLAUDE.md, PROMPTS.md and all three docs replaced with the user's updated kit. Build spec now has 7b (events) and 9d (decisions). Where the new docs state a rule instead of a written-out line, the app derives the line from the script's own wording: the not-eligible scenario 2 lines (overdraft clause dropped), C3 not-eligible, and "Available in Current: €43.20" (build spec 2b). `npm run check:copy` checks the word-for-word lines and the derived ones. |
+| 25 | C3 wording (27 Nov) | On screen and in the script: "Moving money from Savings is free. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure). Paying another way costs nothing from us." The builder note ("only appears if she's eligible") moved to its own line under C3 in the script. |
 
 ### Build spec 9d checked against the build (26 Nov)
 
@@ -74,16 +75,43 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 
 **Checked in Chromium:** frame measures exactly 390 × 844, Inter loaded, body 17px, zero requests to anything but localhost, no console errors.
 
+### Step 2: the 6 happy-path screens (done)
+
+- **Screens** (`src/screens/`): 1 Lock screen with the S1 push → 2 Decline → 3 Confirm with the €5 stepper → 4 simulated Face ID (1 second, then a success check for 0.4 s) → 5 Done with "Available in Current: €43.20" and Undo → 6 the after-the-win alert offer, shown as a card under Done.
+- **Also wired, so no button is a dead end:** Pay another way (C5 line and the alert offer), Talk to us → a basic handover screen (screen 9, finished in step 3), Undo → decline screen with "Move undone. €25 is back in Savings." and balances reset.
+- **Money moves only after Face ID** (`moveFromSavings` in `App.jsx`, called from the Face ID success). Amounts are worked out in cents.
+- **Stepper:** €5 steps from €25 (the €24.40 needed, rounded up to the next €5) to €620 (the Savings balance), both read from the data. "€X moved" and "Available in Current" follow the amount picked.
+- **Events** are logged as she goes (decline_shown, push_opened, fix_tapped, faceid_ok, fix_done, retry_success, time_to_fix, undo, handover_started). The Events tab that shows them comes in step 4.
+- **Accessibility:** real buttons; each screen's heading takes focus when it opens; stepper buttons have labels ("€5 less", "€5 more") and the amount is announced; Face ID state is announced; every button is at least 48 × 48.
+- **Not wired yet:** "Ask a question" does nothing until the chat exists (step 3).
+
+**UI words that aren't in the script** (all in `ui` in `copy.js`): "Back", "Face ID", and screen-reader-only labels ("Clarium notification. Opens the app.", "€5 less", "€5 more", "Amount to move", "Checking Face ID", "Face ID confirmed"). The handover screen's heading is "Talk to us", the button that leads there. The payment line on the decline screen ("Lidl · €42.60 · Sat 11:42") is data only.
+
+**Small calls (calmest, simplest option):**
+- The alert offer (screen 6) sits as a card under Done instead of a separate screen, so no new "Continue" wording is needed. Yes or Not now closes the card; the script has no confirmation line, so none is shown.
+- Face ID is a full dark screen (like the system sheet), with Talk to us at the bottom so it's reachable from every screen.
+- The overdraft Done screen (scenario 2) is built into Done already (no Undo), but reached in step 4.
+
+**Tested in Chromium** (`scripts/e2e-happy-path.cjs`, 34/34 pass):
+- Push tap to Done in **3.2 seconds** with short human pauses (target: under 30 seconds).
+- Every line on every screen matches the script; €18.20, €30, €24.40, €42.60, €25 and €43.20 shown where expected. After €40: "€40 moved" and €58.20.
+- Stepper: minus disabled at €25, plus stops at €620.
+- Undo returns to the decline screen with the notice and the original balances; the Events summary goes back to "Fixed: no".
+- Alert offer asked once in total (not again after a second move).
+- Talk to us reachable from Decline, Confirm, Face ID, Done and Pay another way.
+- Keyboard only: Tab + Enter opens the push, then Tab + Enter starts the move.
+- No requests outside localhost, no console errors.
+
 ## Done checklist (build spec section 9)
 
-- [ ] All 6 happy-path screens click through in under 30 seconds.
-- [ ] All numbers match the data object and add up. (Data and copy checked in step 1; screens still to check.)
+- [x] All 6 happy-path screens click through in under 30 seconds. (Step 2: 3.2 s push to Done.)
+- [ ] All numbers match the data object and add up. (Data and copy: step 1. Happy-path screens: step 2. Chat and scenarios still to check.)
 - [ ] Every scenario 1 to 9 works from the demo panel, and 0 resets.
 - [ ] Chat buttons always visible; typing is optional.
 - [ ] The AI never invents a number or a reason.
 - [ ] No credit option is ever pre-selected or shown first.
 - [ ] The overdraft only shows when eligible is true, and every option shows its cost before she taps.
-- [ ] "Talk to us" is reachable from every screen.
+- [ ] "Talk to us" is reachable from every screen. (All step 2 screens pass; chat, errors and extra screens still to check.)
 - [ ] Assistant off still lets Ama fix it with buttons.
 - [ ] Readable over Teams at 100% zoom; demo panel hidden by default (D key).
 - [ ] The Events tab logs every event in section 7b, with seconds since the decline, and shows time to fix. (Event log tested: `npm run test:events`, 11/11. The tab itself comes in step 4.)

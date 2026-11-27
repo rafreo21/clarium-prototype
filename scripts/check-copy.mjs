@@ -12,7 +12,7 @@ const lines = {
   S1: C.alerts.S1(d), S2: C.alerts.S2(d), S3: C.alerts.S3,
   title: C.decline.title, body: C.decline.body(d), primary: C.decline.primary(d), aiLine: C.decline.aiLine,
   creditBody: C.decline.creditBody(d), noCredit: C.decline.noCreditNeeded, tryAtTill: C.decline.tryAtTill,
-  opening: C.chat.opening(d), C1: C.chat.C1(d), C2: C.chat.C2(d),
+  opening: C.chat.opening(d), C1: C.chat.C1(d), C2: C.chat.C2(d), C3: C.chat.C3(d),
   C4: C.chat.C4(d), C5: C.chat.C5, C6: C.chat.C6, C6f: C.chat.C6frozen, C7: C.chat.C7, C8: C.chat.C8(d),
   C10: C.chat.C10(d), C10b: C.chat.C10b, C11: C.chat.C11, C12: C.chat.C12(d), C13: C.chat.C13,
   cC1: C.chatCredit.C1(d), cC2: C.chatCredit.C2,
@@ -30,8 +30,6 @@ const lines = {
 // only from sentences that appear in the script (no new wording).
 const spec = fs.readFileSync(root + '/docs/01-build-spec.md', 'utf8');
 const derived = {
-  // Script C3 carries a note for the builder in its brackets; the app shows the line without it.
-  C3: [C.chat.C3(d), 'script C3 minus the builder note "; this sentence and the Overdraft details button only appear if she\'s eligible"'],
   C3ne: [C.chat.C3notEligible, 'C3 with the overdraft sentence dropped (script: only appears if eligible)'],
   cC1ne: [C.chatCredit.C1notEligible(d), 'scenario 2 C1, overdraft mention dropped (script rule)'],
   cC2ne: [C.chatCredit.C2notEligible, 'scenario 2 C2, overdraft mention dropped (script rule)'],
@@ -43,7 +41,7 @@ const sentences = (t) => t.match(/[^.?!]+[.?!]+(\)?)?/g).map((x) => x.trim());
 let badDerived = 0;
 for (const [k, [v, why]] of Object.entries(derived)) {
   const src = k === 'avail' ? spec : script;
-  const parts = k === 'avail' ? ['Available in Current'] : k === 'C3' ? [v.replace(/\)\..*$/, '')] : sentences(v);
+  const parts = k === 'avail' ? ['Available in Current'] : sentences(v);
   // A sentence may end early where the overdraft clause was cut ("You can pay another way[, or use your overdraft…]").
   const missing = parts.filter((x) => !src.includes(x) && !src.includes(x.replace(/[.?!]$/, ',')));
   if (missing.length) { badDerived++; process.exitCode = 1; console.log('DERIVED LINE HAS NEW WORDING', k, '|', missing.join(' / ')); }

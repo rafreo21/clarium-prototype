@@ -1,0 +1,36 @@
+import { useEffect, useRef } from 'react';
+import { BackIcon } from './Icons.jsx';
+import { ui } from '../copy.js';
+
+// One in-app screen: word mark header, optional Back, a heading that takes
+// focus when the screen opens, then the screen's content.
+export default function AppScreen({ title, titleId, onBack, children, label }) {
+  const headingRef = useRef(null);
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
+
+  return (
+    <section className="app" aria-labelledby={titleId} aria-label={label}>
+      <header className="app-header">
+        {onBack ? (
+          <button type="button" className="icon-button" onClick={onBack} aria-label={ui.back}>
+            <BackIcon />
+          </button>
+        ) : (
+          <span className="icon-button-spacer" aria-hidden="true" />
+        )}
+        <span className="wordmark">{ui.wordmark}</span>
+        <span className="icon-button-spacer" aria-hidden="true" />
+      </header>
+      <div className="app-body">
+        {title && (
+          <h1 id={titleId} className="title" tabIndex={-1} ref={headingRef}>
+            {title}
+          </h1>
+        )}
+        {children}
+      </div>
+    </section>
+  );
+}

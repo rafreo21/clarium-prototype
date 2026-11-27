@@ -111,7 +111,7 @@ export const chat = {
   C2: (d) => `Moving ${eur(move(d))} from Savings to Current. It's free and instant. You'll confirm with Face ID.`,
   C3: (d) => {
     const { cost, days } = overdraftParts(d);
-    return `Moving money from Savings is free. Using your overdraft would cost about ${cost} if you repay it within ${days} days (example figure: the real app shows Ama's own rate). Paying another way costs nothing from us.`;
+    return `Moving money from Savings is free. Using your overdraft would cost about ${cost} if you repay it within ${days} days (example figure). Paying another way costs nothing from us.`;
   },
   C3notEligible: 'Moving money from Savings is free. Paying another way costs nothing from us.',
   C4: (d) =>
@@ -227,4 +227,13 @@ export const backup = {
 
 export const ui = {
   wordmark: 'Clarium',
+  back: 'Back',
+  faceId: 'Face ID',
+  // Screen-reader labels only (not visible).
+  pushLabel: 'Clarium notification. Opens the app.',
+  stepDown: (step) => `€${step} less`,
+  stepUp: (step) => `€${step} more`,
+  amount: 'Amount to move',
+  scanning: 'Checking Face ID',
+  confirmed: 'Face ID confirmed',
 };

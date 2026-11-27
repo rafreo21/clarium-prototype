@@ -137,7 +137,9 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **C3. Cost ("will this cost me?")**
 
-> Moving money from Savings is free. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure: the real app shows Ama's own rate; this sentence and the Overdraft details button only appear if she's eligible). Paying another way costs nothing from us.
+> Moving money from Savings is free. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure). Paying another way costs nothing from us.
+
+*The overdraft sentence and the Overdraft details button only appear if she's eligible.*
 
 *Buttons: Move €25 (free) · Pay another way · Overdraft details*
 
