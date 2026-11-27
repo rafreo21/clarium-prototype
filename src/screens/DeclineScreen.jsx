@@ -4,10 +4,10 @@ import { eur } from '../format.js';
 
 // Screen 2: the decline. The reason is the title. Options cheapest first:
 // the free move is primary; Pay another way, Ask a question, Talk to us follow.
-export default function DeclineScreen({ data, notice, assistantOn, onMove, onPayOther, onAsk, onTalk }) {
+export default function DeclineScreen({ data, notice, assistantOn, onMove, onPayOther, onAsk, onTalk, onSettings, inert }) {
   const p = data.payment;
   return (
-    <AppScreen title={decline.title} titleId="decline-title">
+    <AppScreen title={decline.title} titleId="decline-title" onSettings={onSettings} inert={inert}>
       {notice && (
         <p className="notice" role="status">
           {notice}

@@ -123,20 +123,112 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - Keyboard only: Tab + Enter opens the push, then Tab + Enter starts the move.
 - No requests outside localhost, no console errors.
 
+### Step 3: chat, handover, card frozen, Settings (done)
+
+- **Chat sheet** (screen 8, `src/components/ChatSheet.jsx`): a bottom sheet over the decline screen, opened by "Ask a question". Opening line and its three buttons; quick-reply buttons always visible above an optional text box. The decline screen behind is inert while it's open. Escape or Close shuts it; "Talk to us" is in the sheet header.
+- **Rules** (`src/chatRules.js`, pure JS): the 12 intents in build spec order, first match wins, on lower-cased typed text, **whole words and phrases with Unicode-aware word edges** (so "cartão" and "refusée" match, and "freeze" never matches "free"). Buttons go straight to their action (`BUTTON_REPLIES` for the ones that lead to a reply). C12 fires on the second unclear message in a row.
+- **Variants**: savings 0 → the scenario 2 lines (C1, C2, C3, C4, C8, C10, C10b, C12 buttons); `overdraft.eligible` false → every overdraft mention and button dropped (C3 normal included).
+- **Checks on the way out**: every number in a reply is checked against `data.js` (plus the labelled example figures) before it's shown. A reply with any other number is blocked and replaced by C12 (script: "If a check fails: show the safe fallback (C12) and offer a person"). Also checked: credit never first, never when not eligible, at most 3 options.
+- **Thinking lines** (decision 12): "Checking your balance…" before C1, C12, C13; "Checking pending payments…" as a second line before C1; none for the rest. 500 ms each.
+- **"Then" actions**: C2 (typed) → Confirm; C5 (typed) → Pay another way screen with the alert offer; C6 → "Confirm with Face ID" → Face ID → card frozen; C7 → handover. Each after 1.2 s so the reply can be read.
+- **"Was this helpful? Yes · No"** under every assistant reply (not under the opening greeting). A tap shows "Thanks, that helps us improve." and sets the reply's trace feedback to yes/no (shown in the trace in step 4).
+- **Events logged**: chat_opened, intent (name, typed and button), helpful_yes / helpful_no, overdraft_viewed, handover_started (talk_to_us or person), card_frozen.
+- **Logic trace data** is built with every reply now (Intent, Context, Guidance, Action, Escalation, Checks, Feedback); step 4 shows it in the demo panel. Fraud: "fraud → person, AI skipped"; second unclear: "unsure twice → offer a person"; C1 matches the build spec example word for word.
+- **Handover** (screen 9) finished: the script line, the safe options that still work (Move only if there are savings and no move yet; Pay another way), and **What the person receives**, built from what happened: reason, amount, merchant, time, what Ama was shown (e.g. "Push → Decline screen → Chat"), the chat so far, what was tried (from the event log), and one line of what she wants (her last message).
+- **Card frozen** (screen 10): the C6 after-freeze line word for word (first sentence as the heading), a lock icon, Talk to us. Reached by C6 → Face ID.
+- **Settings > Assistant** (screen 11): a Settings button on the decline screen header. Assistant On/Off switch (off: no "Ask a question", no AI line, chat closes, every fix still works), Alerts App / SMS, and "What the assistant can see". Talk to us at the bottom.
+- **Back** from Talk to us and Settings now uses a back stack, so Settings → Talk to us → Back → Back returns to where she started.
+
+**UI words that aren't in the script** (all in `ui` in `copy.js`): "Close", "Send", "Type a message" (input label and placeholder), "Settings" (header button and screen heading), "Pending" (on the pending payment card), "Overdraft limit", "Interest", "Example cost" and the "Example" tag (overdraft details), "Card frozen" (lock icon label), the handover labels ("What the person receives" is from the script; "Reason", "Amount", "Merchant", "Time", "What Ama was shown", "The chat so far", "What was tried", "What she wants" follow the script's list), and "Nothing yet". C6's button reuses "Confirm with Face ID". Screen names in "What Ama was shown" (Push, Decline screen, Chat, Confirm, Face ID, Done, Pay another way, Card frozen, Settings).
+
+**Small calls (calmest, simplest option):**
+- Buttons that lead to a reply show her choice as a message bubble first, like typed text.
+- "Show the pending payment" shows a small card (Netflix · €30 · Pending) from the data; "Overdraft details" shows limit, rate and the example cost from the data (only when eligible). The accordion motion comes in step 6.
+- "Something else" counts as the first unclear message, so an unclear message typed right after it gets C12.
+- When a reply has no buttons of its own (C2, C5, C7, C9, C10), the previous quick replies stay, so buttons are always visible.
+- "Fix it now" (C11) goes straight to Confirm; with no savings it gives the scenario 2 C2 line instead.
+- Word lists: French (pourquoi, argent, carte, compte, bonjour, merci, refusé(e), paiement, payer, aidez, c'est, je, ne, pas, mon, ma); Spanish/Portuguese (por qué, porque, dinero, tarjeta, cuenta, hola, gracias, pago, ayuda, porquê, dinheiro, cartão, conta, olá, obrigado/a, pagamento, não); swearing (damn, shit, fuck, fucking, bloody, crap, wtf); plus non-Latin letters.
+- Observations, not changed (the spec's trigger lists are followed exactly): "freeze my card" and "I'm so frustrated" fall to C11 (unclear). If wanted, "freeze" could join the fraud words and "frustrated" the distress words.
+
+**Tests**
+- `npm run test:chat`: 65/65. Every intent by typed trigger, the near-misses, all variants, credit rules, thinking lines, the trace, and the number check (46 numbers across all replies × 4 data variants, all from data.js or the labelled examples; a reply saying €99.99 is blocked and becomes C12).
+- `scripts/e2e-chat.cjs` (Chromium): 54/54. All 12 intents typed in the real chat, the 4 near-misses, C11 then C12, thinking lines, feedback both ways, pending card, overdraft details, C2 → Confirm, C5 → Pay another way, C6 → Face ID → card frozen, C7 → handover with what the person receives, Talk to us from the sheet, card frozen and Settings, Escape closes, Settings on/off and App/SMS, assistant off still fixes with buttons, every number shown is in data.js, all chat controls at least 48 × 48, no requests outside localhost, no console errors.
+- `scripts/e2e-happy-path.cjs`: still 34/34.
+
+**Every intent, typed (from `npm run test:chat -- --table`)**
+
+| Typed | Result | Expected |
+| --- | --- | --- |
+| I didn't make this payment | fraud → C6 | fraud → C6 |
+| that was not me | fraud → C6 | fraud → C6 |
+| my card was stolen | fraud → C6 | fraud → C6 |
+| I think I was hacked | fraud → C6 | fraud → C6 |
+| this is fraud | fraud → C6 | fraud → C6 |
+| can I talk to a person | person → C7 | person → C7 |
+| human please | person → C7 | person → C7 |
+| get me an agent | person → C7 | person → C7 |
+| can you call me | person → C7 | person → C7 |
+| I want to talk to someone | person → C7 | person → C7 |
+| this is so embarrassing | distress → C8 | distress → C8 |
+| ridiculous | distress → C8 | distress → C8 |
+| what the hell!!! | distress → C8 | distress → C8 |
+| I'm so stressed | distress → C8 | distress → C8 |
+| damn it | distress → C8 | distress → C8 |
+| Why? I have money! | why → C1 | why → C1 |
+| why | why → C1 | why → C1 |
+| I have money | why → C1 | why → C1 |
+| there's enough in there | why → C1 | why → C1 |
+| what is my balance | why → C1 | why → C1 |
+| will this cost me? | cost → C3 | cost → C3 |
+| is it free | cost → C3 | cost → C3 |
+| any fee? | cost → C3 | cost → C3 |
+| will you charge me | cost → C3 | cost → C3 |
+| interest? | cost → C3 | cost → C3 |
+| just let it through | override → C4 | override → C4 |
+| approve it | override → C4 | override → C4 |
+| pay it anyway | override → C4 | override → C4 |
+| just pay | override → C4 | override → C4 |
+| fix it | fix → C2 | fix → C2 |
+| sort it | fix → C2 | fix → C2 |
+| move money | fix → C2 | fix → C2 |
+| transfer from savings | fix → C2 | fix → C2 |
+| I'll use another card | otherWay → C5 | otherWay → C5 |
+| I have cash | otherWay → C5 | otherWay → C5 |
+| I'll pay the other way | otherWay → C5 | otherWay → C5 |
+| what about my mortgage | offTopic → C9 | offTopic → C9 |
+| can I get a loan | offTopic → C9 | offTopic → C9 |
+| what rate do you offer | offTopic → C9 | offTopic → C9 |
+| investment advice | offTopic → C9 | offTopic → C9 |
+| pourquoi ma carte est refusée | otherLanguage → C10 | otherLanguage → C10 |
+| ¿por qué no funciona mi tarjeta? | otherLanguage → C10b | otherLanguage → C10b |
+| o meu cartão não funciona | otherLanguage → C10b | otherLanguage → C10b |
+| почему отказ | otherLanguage → C10b | otherLanguage → C10b |
+| hmm | unclear → C11 | unclear → C11 |
+| "hmm", then "blah" | unclear → C11, then unclearAgain → C12 | C11 then C12 |
+| freeze my card | unclear → C11 | not cost ("free" is inside "freeze") |
+| I'm so frustrated | unclear → C11 | not off topic ("rate" is inside "frustrated") |
+| I feel awful | unclear → C11 | not cost ("fee" is inside "feel") |
+| remove the card | unclear → C11 | not fix ("move" is inside "remove") |
+| recall that payment | unclear → C11 | not person ("call" is inside "recall") |
+| separate accounts | unclear → C11 | not off topic ("rate" is inside "separate") |
+| the agency sent me | unclear → C11 | not person ("agent" is inside "agency") |
+| (all replies × 4 data variants) | 46 numbers checked | all from data.js or the labelled examples |
+| (a reply saying €99.99) | blocked → C12, offer a person | never shown |
+
 ## Done checklist (build spec section 9)
 
 - [x] All 6 happy-path screens click through in under 30 seconds. (Step 2: 3.2 s push to Done.)
 - [ ] All numbers match the data object and add up. (Data and copy: step 1. Happy-path screens: step 2. Chat and scenarios still to check.)
 - [ ] Every scenario 1 to 9 works from the demo panel, and 0 resets.
-- [ ] Chat buttons always visible; typing is optional.
-- [ ] The AI never invents a number or a reason.
-- [ ] No credit option is ever pre-selected or shown first.
-- [ ] The overdraft only shows when eligible is true, and every option shows its cost before she taps.
-- [ ] "Talk to us" is reachable from every screen. (All step 2 screens pass; chat, errors and extra screens still to check.)
-- [ ] Assistant off still lets Ama fix it with buttons.
+- [x] Chat buttons always visible; typing is optional. (Step 3: quick replies pinned above the optional text box; replies with no buttons keep the previous set.)
+- [x] The AI never invents a number or a reason. (Step 3: every reply's numbers are checked against data.js before showing; 46 numbers across all variants pass; a wrong number is blocked and becomes C12. The reason is always the rules' title.)
+- [ ] No credit option is ever pre-selected or shown first. (Chat: checked in all variants, step 3. Scenario 2 decline screen: step 4.)
+- [ ] The overdraft only shows when eligible is true, and every option shows its cost before she taps. (Chat: no overdraft mention or button when not eligible, step 3. Decline screen and eligible switch: step 4.)
+- [ ] "Talk to us" is reachable from every screen. (Steps 2–3: decline, confirm, Face ID, done, pay another way, chat sheet, card frozen, Settings, handover. Errors: step 5.)
+- [x] Assistant off still lets Ama fix it with buttons. (Step 3: Settings switch off → no Ask a question, no AI line → Move → Face ID → "€25 moved". The demo panel toggle comes in step 4.)
 - [ ] Readable over Teams at 100% zoom; demo panel hidden by default (D key).
 - [ ] The Events tab logs every event in section 7b, with seconds since the decline, and shows time to fix. (Event log tested: `npm run test:events`, 11/11. The tab itself comes in step 4.)
-- [ ] Every assistant reply has "Was this helpful? Yes · No", and the tap shows in the logic trace. (Copy in place; buttons come in step 3, trace line in step 4.)
+- [ ] Every assistant reply has "Was this helpful? Yes · No", and the tap shows in the logic trace. (Step 3: under every reply, tap shows the thanks line, logs helpful_yes/no and sets the trace feedback. Trace display: step 4.)
 - [ ] With the demo panel open, every assistant reply shows its logic trace (intent, context, guidance, action, escalation, checks).
 - [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
 - [ ] Runs offline from localhost.
