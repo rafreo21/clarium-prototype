@@ -1,5 +1,25 @@
 # Build notes
 
+## Plan (27 Nov)
+
+**Deadline:** dry run with the mentor on **Wed 2 Dec, 10:30**.
+
+**Build order and priorities**
+1. Must-haves before Wed 2 Dec, 10:30: **step 3** (chat), **step 4** (demo panel, scenarios, logic trace, Events tab), **step 5** (errors E1–E5), then **the 14 deck frames** (build spec 9e; static if motion isn't done yet).
+2. Then **step 6** (motion, transitions.dev), then **redo the frames with motion**.
+3. Only if there's time: the **F/G backup screens** (needed for the 6 backup frames; if they aren't built, say so and the wireframes are used instead), then **H–K**.
+
+**Rules for the rest of the build**
+- In step 4, the **logic trace and the Events tab are must-haves**, not extras: they prove "conversational logic" and "how we'd measure it". The trace shows Intent, Context, Guidance, Action, Escalation, Checks and Feedback for every assistant reply, and "Escalation: fraud → person, AI skipped" on scenario 4.
+- **If any wording changes**, update docs/02-conversation-script.md, src/copy.js and the copy check (scripts/check-copy.mjs) together, then run `npm test`.
+- **Keep the repo private.** The transitions.dev snippets are licensed.
+- transitions.dev components start in step 6 (not before), tuned to the 300ms / no-bounce rules through their own variables.
+
+**Final check (prompt 9), after step 6 or before Wed 2 Dec, whichever comes first**
+- Go through the build spec section 9 done checklist item by item: pass or fail, one line of proof each, in this file.
+- Test with Wi-Fi off. Test at 100% zoom in a shared browser window.
+- Write a one-screen cheat sheet: how to start it, keys (D, 1–9, 0, F, G), demo PIN 1234, and which scenarios to show on slide 8 (2, 3, 4; 5 and 6 if time).
+
 ## Decisions
 
 Answers to the open questions from the read-through (26 Nov 2026). The matching lines in `docs/` have been updated, so the docs stay the source of truth.
@@ -31,6 +51,7 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 | 23 | Events tab (new, step 4) | Build spec section 7b. Live log in the demo panel, each event with seconds since the decline: decline_shown, push_opened, fix_tapped (move / unfreeze / activate / overdraft / pay_another_way), faceid_ok / faceid_fail, fix_done / fix_failed, retry_success (simulated, on Done), time_to_fix (on Done), chat_opened, intent (name), helpful_yes / helpful_no, handover_started, overdraft_viewed / overdraft_used, card_frozen, undo. Top of the tab: "Time to fix: Xs" and "Fixed: yes/no". Reset (0) clears it. Shows how the main metric (declined purchases that succeed within 10 minutes) and the week-one signal (push opened within 60 seconds, fix completed) would be measured. Event log in `src/events.js`, tested by `npm run test:events`. |
 | 24 | Docs replaced (26 Nov, late) | CLAUDE.md, PROMPTS.md and all three docs replaced with the user's updated kit. Build spec now has 7b (events) and 9d (decisions). Where the new docs state a rule instead of a written-out line, the app derives the line from the script's own wording: the not-eligible scenario 2 lines (overdraft clause dropped), C3 not-eligible, and "Available in Current: €43.20" (build spec 2b). `npm run check:copy` checks the word-for-word lines and the derived ones. |
 | 25 | C3 wording (27 Nov) | On screen and in the script: "Moving money from Savings is free. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure). Paying another way costs nothing from us." The builder note ("only appears if she's eligible") moved to its own line under C3 in the script. |
+| 26 | Deck frames and plan (27 Nov) | New build spec section 9e: 14 animated SVG frames for the deck, made from the running prototype with Playwright (2x captures embedded as base64, CSS keyframes, self-contained, rounded corners, no device frame, each change 300ms or less, end state held 1.5 s or more, loop every 4–6 s, reduced motion shows the end state, under 1 MB each, PNG fallback in frames/png/, frames/index.html to check all 14). Made after step 5 (static) if motion isn't done, then redone after step 6. Checklist item added to section 9. Plan, deadline (Wed 2 Dec, 10:30) and priorities in "Plan" above. |
 
 ### Build spec 9d checked against the build (26 Nov)
 
@@ -119,3 +140,4 @@ Answers to the open questions from the read-through (26 Nov 2026). The matching 
 - [ ] With the demo panel open, every assistant reply shows its logic trace (intent, context, guidance, action, escalation, checks).
 - [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
 - [ ] Runs offline from localhost.
+- [ ] All 14 deck frames in frames/ (section 9e), each under 1 MB, looping, with a PNG fallback and frames/index.html.

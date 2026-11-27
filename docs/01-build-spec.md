@@ -194,6 +194,7 @@ At the top of the tab, a running summary: **time to fix** and **fixed: yes/no**.
 - [ ] With the demo panel open, every assistant reply shows its logic trace (intent, context, guidance, action, escalation, checks).
 - [ ] Motion matches section 2b, nothing over 300ms, and reduced-motion mode turns it all into fades.
 - [ ] Runs offline from localhost.
+- [ ] All 14 deck frames in frames/ (section 9e), each under 1 MB, looping, with a PNG fallback and frames/index.html.
 
 ## 9b. The other two moments (backup slides, 3 screens each)
 
@@ -240,6 +241,38 @@ Limits shown in the UI: never over the cap, never from credit, never twice in a 
 - **Logic trace:** part of step 4 (see section 7). **Events log:** section 7b.
 - **No Modal** transition.
 - **Repo:** private GitHub repo clarium-prototype; .claude/skills/ gitignored.
+
+## 9e. Animated SVG frames for the deck
+
+The deck has 14 phone slots. Each gets one animated SVG made from the real prototype, so the slides and the demo match. Make them after step 6 (motion). If time is short, make them after step 5 without motion, then redo them after step 6.
+
+| Slide | File | What it shows |
+| --- | --- | --- |
+| 4 The moment | frames/04-moment.svg | Lock screen, the push slides in (S1) |
+| 7 Happy path | frames/07a-decline.svg | Decline screen: reason first, then the numbers |
+| 7 | frames/07b-confirm.svg | Confirm at €25, tap, Face ID scan, tick |
+| 7 | frames/07c-done.svg | "€25 moved.", Available goes €18.20 → €43.20 |
+| 8 Not the happy path | frames/08a-credit-only.svg | Pay another way first, overdraft cost, "You don't have to use credit." |
+| 8 | frames/08b-have-money.svg | "Why? I have money!", thinking states, C1 reply |
+| 8 | frames/08c-fraud.svg | "I didn't make this payment", C6, freeze, card → lock |
+| 11 Trust | frames/11-settings.svg | Settings › Assistant: toggle, "What the assistant can see" |
+| Backup: fraud | frames/b1a-was-this-you.svg | "Was this you?" Yes / No |
+| Backup: fraud | frames/b1b-checking.svg | Yes → Face ID → "We're checking it now" |
+| Backup: fraud | frames/b1c-frozen.svg | No → card frozen, new card on its way |
+| Backup: delegated | frames/b2a-set-rule.svg | Set the rule once, €25 / €50 / €100 |
+| Backup: delegated | frames/b2b-we-moved.svg | "We moved €25…" with Undo |
+| Backup: delegated | frames/b2c-your-rules.svg | Settings › Automatic top-ups |
+
+How to make them:
+- Drive the running app with Playwright and capture each state at 2x (390 x 844, device scale 2).
+- Build each SVG from those captures: viewBox 0 0 390 844, the captures embedded as base64 images, animated with CSS keyframes inside the SVG (fade or slide between states, matching section 2b).
+- Fully self-contained: no external fonts, images or scripts, so it works inside an <img> tag in the deck.
+- Rounded screen corners (radius about 40), no device frame: the deck draws the outline.
+- Timing: a short pause at the start, each change 300ms or less, hold the end state at least 1.5 seconds, loop every 4 to 6 seconds. Calm, no bounce.
+- With prefers-reduced-motion, show the end state only.
+- Under 1 MB each. Save a PNG of each end state in frames/png/ as a fallback.
+- Make frames/index.html showing all 14 side by side, so they can be checked in one go.
+- Commit and push the frames folder. Claude in the claude.ai chat puts them into the deck.
 
 ## 10. Not in scope
 
