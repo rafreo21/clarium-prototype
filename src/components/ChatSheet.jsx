@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { buttonLabel } from '../useChat.js';
-import { decline, feedback as fbCopy, settings, thinking as thinkingCopy, ui } from '../copy.js';
+import { decline, feedback as fbCopy, settings, thinking as thinkingCopy, trust, ui } from '../copy.js';
 import { eur } from '../format.js';
 import { CloseIcon } from './Icons.jsx';
 import { cssMs, StreamText, ThinkingLine, useOpened } from './Motion.jsx';
@@ -172,7 +172,11 @@ function Message({ m, data, onFeedback }) {
   // opening and assistant replies
   return (
     <div className="bubble bubble-ai" data-reply={m.replyId}>
-      <span className="visually-hidden">{settings.assistant}: </span>
+      {m.replyId === 'C6' ? (
+        <span className="safety-label">{trust.safetyLabel}</span>
+      ) : (
+        <span className="visually-hidden">{settings.assistant}: </span>
+      )}
       {m.kind === 'assistant' ? <StreamText text={m.text} /> : <p>{m.text}</p>}
       {m.kind === 'assistant' && (
         <div className="feedback">

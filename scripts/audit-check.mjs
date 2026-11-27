@@ -53,6 +53,7 @@ walk(EXAMPLES);
 for (let a = 5; a <= baseData.savings.balance; a += 5) {
   add(a); // stepper amounts (whole €5 steps up to Savings)
   add(baseData.current.available + a); // Available in Current after moving a
+  add(baseData.savings.balance - a); // Savings after moving a
 }
 [25, 50, 100].forEach(add); // G limits (script)
 for (let d = 0; d <= 9; d++) add(d); // PIN pad, counts

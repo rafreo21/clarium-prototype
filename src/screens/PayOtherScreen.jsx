@@ -1,10 +1,10 @@
 import AppScreen from '../components/AppScreen.jsx';
 import AlertOffer from '../components/AlertOffer.jsx';
-import { chat, decline } from '../copy.js';
+import { chat, decline, trust } from '../copy.js';
 
 // Pay another way (button on the decline screen): the C5 line and the alert
 // offer (decision 13). Nothing else to do here.
-export default function PayOtherScreen({ showOffer, offerAnswered, headsUp, onHeadsUp, onOffer, onBack, onTalk }) {
+export default function PayOtherScreen({ data, showOffer, offerAnswered, headsUp, onHeadsUp, onOffer, onBack, onTalk }) {
   return (
     <AppScreen
       title={chat.C5}
@@ -16,6 +16,7 @@ export default function PayOtherScreen({ showOffer, offerAnswered, headsUp, onHe
         </button>
       }
     >
+      <p className="body-text">{trust.notCharged(data)}</p>
       {showOffer && <AlertOffer variant="afterPayOther" answered={offerAnswered} on={headsUp} onAnswer={onOffer} onToggle={onHeadsUp} />}
     </AppScreen>
   );

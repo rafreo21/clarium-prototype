@@ -175,6 +175,7 @@ export const confirm = {
   freeInstant: 'Free. Instant.',
   need: (d) => `You need ${eur(d.needed)}.`,
   button: 'Confirm with Face ID',
+  savingsAfter: (d, amount) => `Savings after this: ${eur(d.savings.balance - amount)}`,
   // The button after Face ID (text states swap, build spec 2b).
   moving: 'Moving…',
   moved: (amount) => `${eur(amount)} moved`,
@@ -232,6 +233,14 @@ export const shownNames = {
   grules: 'Automatic top-ups',
 };
 
+// Trust lines from the design critique (decision 41).
+export const trust = {
+  // Shown above the fraud reply (C6): a fixed safety rule, not the AI.
+  safetyLabel: 'Safety step from Clarium',
+  // Pay another way: the payment wasn't charged.
+  notCharged: (d) => `This ${eur(pay(d).amount)} payment wasn't charged.`,
+};
+
 export const handover = {
   text: `Connecting you to our team. They'll see: the payment, the reason, and what we've tried. Expected wait: about ${EXAMPLES.waitMinutes} minutes. While you wait, you can still move money yourself or pay another way.`,
 };
@@ -246,7 +255,7 @@ export const settings = {
   app: 'App',
   sms: 'SMS',
   canSeeTitle: 'What the assistant can see',
-  canSee: "your balances and pending payments. It can't move money without your Face ID, and it can't approve payments.",
+  canSee: "Your balances and pending payments. It can't move money or approve payments. Only you can move money, with Face ID.",
 };
 
 // ---------- Backup slide lines (keys F and G) ----------

@@ -1711,3 +1711,12 @@ body {
   justify-content: space-between;
   text-align: left;
 }
+
+/* Above the fraud reply: a fixed safety rule from Clarium, not the AI. */
+.bubble .safety-label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: var(--meta);
+  font-weight: 600;
+  color: var(--body);
+}

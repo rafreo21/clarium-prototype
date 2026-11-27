@@ -154,11 +154,15 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 > No problem. Nothing else to do here.
 
+*On the Pay another way screen, under it:* This €42.60 payment wasn't charged.
+
 *Later, once only:* Want a heads-up when your Current balance gets low? Yes · Not now
 
 **C6. Fraud ("I didn't make this payment")**
 
 > Thanks for telling us. Let's freeze your card now to protect your money. Confirm with Face ID.
+
+*Above this reply, so she knows it's a fixed safety rule, not the AI:* Safety step from Clarium
 
 *Buttons: Freeze with Face ID · Talk to a person · It was me after all*
 
@@ -249,7 +253,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 - Clarium Assistant (AI): **On** / Off
 - Alerts: App / SMS
-- **What the assistant can see:** your balances and pending payments. It can't move money without your Face ID, and it can't approve payments.
+- **What the assistant can see:** Your balances and pending payments. It can't move money or approve payments. Only you can move money, with Face ID.
 
 ## Screen labels
 
@@ -268,6 +272,7 @@ Small labels on screens, not said by the assistant.
 - **Confirm stepper (screen-reader labels on − and +):** Amount to move · €5 less · €5 more
 - **Screen-reader only:** Clarium notification. Opens the app. · Checking Face ID · Face ID confirmed · Face ID didn't recognise you · Delete (on the PIN pad) · 2 of 4 digits entered (the count changes)
 - **After she answers the heads-up question (and in Settings):** the card becomes a switch: Heads-up when your balance gets low · On / Off. Yes turns it on, Not now leaves it off; she can change it there or in Settings at any time.
+- **Confirm, under the amount:** Savings after this: €595 (Savings minus the amount she chose).
 - **Confirm button after Face ID:** Moving… then €25 moved (the amount she chose), then the Done screen. Build spec 2b ("Text states swap").
 - **Decline screen, money card:** This payment · In Current · Held for Netflix (pending) · Available · Still needed. The figures beside them come from the data (€42.60 with "Lidl · Sat 11:42" under it, €48.20, −€30.00, €18.20, €24.40) and always show cents, so the column lines up. The credit-only screen uses the same card. When the data can't load (E5) or the reason isn't stated (E4), the card shows only the payment row.
 

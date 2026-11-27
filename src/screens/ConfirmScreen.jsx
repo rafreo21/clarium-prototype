@@ -58,6 +58,7 @@ export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBa
         </button>
       </div>
 
+      <p className="small-line">{confirm.savingsAfter(data, amount)}</p>
       {!dataDown && <p className="need-line">{confirm.need(data)}</p>}
       <p className="free-line">{confirm.freeInstant}</p>
     </AppScreen>

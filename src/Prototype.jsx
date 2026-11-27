@@ -544,7 +544,7 @@ export default function Prototype({
       break;
     case 'payother':
       content = (
-        <PayOtherScreen showOffer offerAnswered={offerAsked} headsUp={lowBalanceAlert} onHeadsUp={setLowBalanceAlert} onOffer={answerOffer} onBack={goBack} onTalk={() => talk('payother')} />
+        <PayOtherScreen data={declineData} showOffer offerAnswered={offerAsked} headsUp={lowBalanceAlert} onHeadsUp={setLowBalanceAlert} onOffer={answerOffer} onBack={goBack} onTalk={() => talk('payother')} />
       );
       break;
     case 'handover':

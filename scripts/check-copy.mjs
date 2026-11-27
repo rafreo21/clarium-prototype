@@ -47,6 +47,7 @@ const TEMPLATES = {
   'ui.pinEntered': () => C.ui.pinEntered(2),
   'backup.fromSavings': () => C.backup.fromSavings(25),
   'backup.ruleActed': () => C.backup.ruleActed(d, 25),
+  'confirm.savingsAfter': () => C.confirm.savingsAfter(d, 25),
 };
 const DERIVED = ['chat.C3notEligible', 'chatCredit.C1notEligible', 'chatCredit.C2notEligible', 'chatCredit.C3notEligible', 'chatCredit.C4notEligible', 'done.available'];
 const labelMiss = [];
