@@ -31,7 +31,7 @@ export default function HandoverScreen({ data, received, canMove, dataDown, onMo
             </button>
           )}
           <button type="button" className="btn btn-secondary" onClick={onPayOther}>
-            {decline.payOther}
+            {decline.payOtherWithCost}
           </button>
         </>
       }

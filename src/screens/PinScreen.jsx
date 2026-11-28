@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { decline, otherReasons, ui } from '../copy.js';
+import { decline, fix48, otherReasons, ui } from '../copy.js';
 import { cssMs } from '../components/Motion.jsx';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
@@ -7,7 +7,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
 // Face ID fallback (E2): enter the PIN. Each wrong PIN is reported; after the
 // third, the app pauses and offers a person. The only shake in the app will
 // be on this field (step 6).
-export default function PinScreen({ pin, onOk, onWrong, onTalk }) {
+export default function PinScreen({ pin, onOk, onWrong, onTalk, onCancel, purpose, triesLeft = 3 }) {
   const [entry, setEntry] = useState('');
   const [wrong, setWrong] = useState(false);
   const ref = useRef(null);
@@ -58,6 +58,7 @@ export default function PinScreen({ pin, onOk, onWrong, onTalk }) {
       <h1 id="pin-title" className="pin-title" tabIndex={-1} ref={ref}>
         {ui.enterPin}
       </h1>
+      {purpose && <p className="pin-purpose">{purpose}</p>}
       <div className={`t-input-wrap${wrong ? ' is-error' : ''}`}>
       <div
         ref={dotsRef}
@@ -71,7 +72,13 @@ export default function PinScreen({ pin, onOk, onWrong, onTalk }) {
       </div>
       </div>
       <p className="pin-message" role="alert">
-        {wrong ? otherReasons.wrongPin.line() : ''}
+        {wrong && triesLeft > 0 ? (
+          <>
+            {otherReasons.wrongPin.line()} <span className="pill pin-tries">{fix48.triesLeft(triesLeft)}</span>
+          </>
+        ) : (
+          ''
+        )}
       </p>
       <div className="pin-pad">
         {KEYS.map((k, i) =>
@@ -90,9 +97,16 @@ export default function PinScreen({ pin, onOk, onWrong, onTalk }) {
           )
         )}
       </div>
-      <button type="button" className="btn btn-quiet pin-talk" onClick={onTalk}>
-        {decline.talk}
-      </button>
+      <div className="pin-actions">
+        {onCancel && (
+          <button type="button" className="btn btn-quiet" onClick={onCancel}>
+            {fix48.cancel}
+          </button>
+        )}
+        <button type="button" className="btn btn-quiet pin-talk" onClick={onTalk}>
+          {decline.talk}
+        </button>
+      </div>
     </section>
   );
 }

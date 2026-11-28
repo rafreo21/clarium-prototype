@@ -82,8 +82,8 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   const t7 = await box(['.title']);
   // "Balances as of 11:42" belongs to the numbers: it appears with the card.
   const i7 = await box(['.money-card', '.as-of']);
-  const a7 = await box(['.app-footer', '.app-body > .small-line']);
-  await setVis(['.title', '.money-card', '.as-of', '.app-footer', '.app-body > .small-line'], 'hidden');
+  const a7 = await box(['.app-footer']);
+  await setVis(['.title', '.money-card', '.as-of', '.app-footer'], 'hidden');
   await cap('base');
   write({
     slide: '7 Happy path',
@@ -178,8 +178,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   // "Balances as of 11:42" belongs to the numbers: it appears with the card.
   const i8 = await box(['.money-card', '.as-of']);
   const a8 = await box(['.app-footer']);
-  const s8 = await box(['.app-body > .small-line']);
-  await setVis(['.title', '.money-card', '.as-of', '.app-footer', '.app-body > .small-line'], 'hidden');
+  await setVis(['.title', '.money-card', '.as-of', '.app-footer'], 'hidden');
   await cap('base');
   write({
     slide: '8 Not the happy path',
@@ -188,7 +187,6 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
       { img: 'end', crop: t8, at: 500, rise: 12 },
       { img: 'end', crop: i8, at: 900, rise: 12 },
       { img: 'end', crop: a8, at: 1500, rise: 12 },
-      { img: 'end', crop: s8, at: 1900 },
     ],
   });
 
@@ -303,13 +301,12 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await page.waitForTimeout(400);
   const hudY = await box(['.faceid-hud', '.faceid-talk']);
   await cap('scan');
-  await page.getByRole('heading', { name: 'Thanks.' }).waitFor({ timeout: 5000 });
+  await page.getByRole('heading', { name: "Checking it's you" }).waitFor({ timeout: 5000 });
   await settle(200);
   await cap('checking');
-  await page.locator('.released').waitFor({ timeout: 5000 });
+  await page.getByRole('heading', { name: 'You can try your card again now.' }).waitFor({ timeout: 5000 });
   await page.waitForTimeout(100);
   await cap('released');
-  const rel = await box(['.released']);
   write({
     slide: 'Backup: fraud',
     taps: [{ ...tapYes, at: 900 }],
@@ -318,7 +315,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
       { dim: 0.72, at: 1200, out: 2300 },
       { img: 'scan', crop: hudY, at: 1200, out: 2300 },
       { img: 'checking', at: 2300 },
-      { img: 'released', crop: rel, at: 3100, rise: 6 },
+      { img: 'released', at: 3100 },
     ],
   });
 

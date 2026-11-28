@@ -54,18 +54,18 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   reach.F1 = await talkVisible();
   await shot('b-f1-ask');
   await p.getByRole('button', { name: 'Yes', exact: true }).click();
-  await p.getByRole('heading', { name: 'Thanks.' }).waitFor({ timeout: 4000 });
+  await p.getByRole('heading', { name: "Checking it's you" }).waitFor({ timeout: 4000 });
   check('F2 Yes → Face ID → "Thanks. We\'re checking it now and will let you know shortly."', await has(C.backup.fraudYes) && (await events()).includes('faceid_ok'));
   check('F2 not released yet: no "try again" before the rules decide', !(await has(C.backup.fraudReleased)));
   reach.F2 = await talkVisible();
   await shot('b-f2-checking');
-  await p.locator('.released').waitFor({ timeout: 4000 });
-  check('F2 when released: "You can try your card again now."', await has(C.backup.fraudReleased));
+  await p.getByRole('heading', { name: C.backup.fraudReleased }).waitFor({ timeout: 4000 });
+  check('F2 when released: the title is "You can try your card again now." and the checking line has gone', await has(C.backup.fraudReleased) && !(await has(C.backup.fraudYes)));
   await shot('b-f2-released');
   await key('f');
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   await p.getByRole('button', { name: 'No', exact: true }).click();
-  check('F3 No → "We\'ve frozen your card to protect you." + fraud team + new card', (await (await settle(), p.locator('h1').innerText())) === "We've frozen your card to protect you." && await has('Our fraud team has the details. Your new card is on its way.'));
+  check('F3 No → "Your card is frozen." + fraud team + new card (same screen as C6)', (await (await settle(), p.locator('h1').innerText())) === C.fix48.frozenTitle && await has(C.fix48.frozenTeam) && await has(C.fix48.frozenCard));
   check('F3 call number shown', await has('If you need us now, call 0800 000 000.'));
   check('F3 card_frozen logged', (await events()).includes('card_frozen'));
   reach.F3 = await talkVisible();
@@ -73,7 +73,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
 
   // ---- G: delegated recovery ----
   await key('g');
-  check('G1 "Next time you\'re short at a till, should we top up from Savings automatically?"', (await (await settle(), p.locator('h1').innerText())) === C.ruleParts.question);
+  check('G1 "Automatic top-ups", then "Next time you\'re short at a till, should we top up from Savings automatically?"', (await (await settle(), p.locator('h1').innerText())) === C.backup.topUpsTitle && await has(C.ruleParts.question));
   const limits = await p.getByRole('radio').allInnerTexts();
   check('G1 limits €25 / €50 / €100', limits.join(' / ') === '€25 / €50 / €100', limits.join(' / '));
   check('G1 "You can change or turn this off any time." + the three limits', await has(C.ruleParts.note) && await has(C.backup.guardrails));

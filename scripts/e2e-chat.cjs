@@ -100,7 +100,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.waitForFunction(() => document.querySelectorAll('.bubble-ai[data-reply="C1"]').length === 1);
   check('Thinking lines before C1 (balance, then pending)', true);
   await shot('c3-c1');
-  check('C1 buttons', JSON.stringify(await p.locator('.quick .chip').allInnerTexts()) === JSON.stringify(['Move €25', 'Show the pending payment', 'Something else']));
+  check('C1 buttons', JSON.stringify(await p.locator('.quick .chip').allInnerTexts()) === JSON.stringify(['Move €25 (free)', 'Show the pending payment', 'Something else']));
   check('"Was this helpful? Yes · No" under the reply', (await lastAi().innerText()).includes('Was this helpful?'));
   await lastAi().getByRole('button', { name: 'Yes' }).click();
   check('Feedback tap shows the thanks line', (await lastAi().innerText()).includes('Thanks, that helps us improve.'));
@@ -200,7 +200,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('Talk to us from Settings', await has('Connecting you to our team.'));
   await p.getByRole('button', { name: 'Back' }).click();
   await p.getByRole('button', { name: 'Back' }).click();
-  check('Assistant off: no "Ask a question", no AI line', !(await has('Ask a question')) && !(await has('Clarium Assistant (AI) can help')));
+  check('Assistant off: no "Ask a question", no AI line', !(await has('Ask a question')) && !(await has('You can turn it off in Settings.')));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);

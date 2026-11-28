@@ -239,8 +239,8 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 ## Errors
 
-- **E1. Transfer fails:** The transfer didn't go through, and no money moved. Try again, pay another way, or talk to us.
-- **E2. Face ID fails 3 times:** For your security, we've paused this. Please talk to us to continue.
+- **E1. Transfer fails:** The transfer didn't go through, and no money moved. Try again, pay another way, or talk to us. *(On screen since decision 48 as the short version: see "E1, short".)*
+- **E2. Face ID fails 3 times:** For your security, we've paused this. Please talk to us to continue. *(On screen as "E2, short".)*
 - **E3. No signal:** You're offline. Your fix will still work when you're back online.
 - **E4. Reason not stated:** use S3. Never guess. "Ask a question" stays; the assistant answers with C14.
 - **E5. Data can't load:** use C13. The move-money button still works.
@@ -285,12 +285,20 @@ Small labels on screens, not said by the assistant.
 - **Overdraft confirm (scenario 2), with the cost:** To repay · about €25.40 if repaid in 30 days (example) · After 30 days, interest keeps adding at 19.9% a year until you repay it. (€25.40 is the €25 plus the data's example cost of €0.40.)
 - **SMS screen (prototype only, under the message):** Open Clarium (stands in for her opening the app)
 - **Decline screen, under the money card (small):** Balances as of 11:42 (the payment time from the data)
-- **Confirm, under the amount:** Savings after this: €595 (Savings minus the amount she chose).
+- **Confirm, under the amount:** Savings after this: €595.00 (Savings minus the amount she chose).
 - **Decline screen, the payment at the top:** Declined (a pill beside the struck-through €42.60)
 - **Confirm, the From → To card:** From · Savings · To · Current · Available (with each account's balance; no balances when the data can't load)
 - **Confirm, beside the button:** Free · Instant (the "Free. Instant." line as two pills)
 - **Under an assistant reply that shows numbers (what it used, and when):** From your accounts, 11:42
 - **Talk to us, "What you tried" in plain words:** Started moving money · Looked at the overdraft · Chose to pay another way · Moved money · The transfer didn't go through · Face ID didn't recognise you · Undid the move · Froze the card
+- **Decline screen, under "Ask a question" (replaces the AI line above the buttons):** an "AI" pill, then: You can turn it off in Settings.
+- **PIN screen, under "Enter your PIN" (what it's for):** To move €25 from Savings · To use your overdraft · To freeze your card · To confirm it was you · To turn on automatic top-ups. *After a wrong PIN:* 2 tries left · 1 try left. *Button:* Cancel (back to the screen that asked).
+- **E1, short:** The transfer didn't go through. (title) · No money moved (pill). The buttons say the rest: Try again · Pay another way (no cost from us) · Talk to us.
+- **E2, short:** For your security, we've paused this. (title) · No money moved (pill) · Please talk to us to continue.
+- **Card frozen (C6 and F), one screen:** Your card is frozen. (title), then three ticked lines: Our fraud team has the details and will contact you within 2 hours. · A new card is on its way. · If you need us now, call 0800 000 000.
+- **F after Yes:** Checking it's you (title), then the fraudYes line; when released, the title becomes "You can try your card again now." and the checking line goes.
+- **G rule offer and Settings:** Automatic top-ups (title), the question as a line under it, the three limits as pills.
+- **Chat chip:** Move €25 (free) (the cost on the chip, as on the button).
 - **Confirm button after Face ID:** Moving… then €25 moved (the amount she chose), then the Done screen. Build spec 2b ("Text states swap").
 - **Decline screen, money card:** In Current · Held for Netflix (with a Pending pill) · Available · Still needed. (Since decision 46 the payment itself leads the screen: the shop icon with a Declined pill, €42.60 struck through, and Lidl · Sat 11:42; the card holds the balances.) The figures beside them come from the data (€42.60 with "Lidl · Sat 11:42" under it, €48.20, −€30.00, €18.20, €24.40) and always show cents, so the column lines up. The credit-only screen uses the same card. When the data can't load (E5) or the reason isn't stated (E4), the card shows only the payment row.
 

@@ -116,7 +116,8 @@ export default function ChatSheet({ data, chat, onClose, onTalk }) {
                 onClick={() => chat.button(id)}
                 aria-disabled={chat.busy ? 'true' : undefined}
               >
-                {buttonLabel(id, data)}
+                {/* Every option shows its cost: the move chip says it's free (decision 48). */}
+                {buttonLabel(id === 'move' ? 'moveFree' : id, data)}
               </button>
             ))}
           </div>

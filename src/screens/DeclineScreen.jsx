@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cssMs } from '../components/Motion.jsx';
 import AppScreen from '../components/AppScreen.jsx';
 import ButtonWithNote from '../components/ButtonWithNote.jsx';
-import { alerts, chat, chatButtons, decline, extraScenarios as xs, moneyCard, pass46, ui } from '../copy.js';
+import { alerts, chat, chatButtons, decline, extraScenarios as xs, fix48, moneyCard, pass46, ui } from '../copy.js';
 import { eurCents } from '../format.js';
 
 export const SKELETON_MS = 800; // E5: how long the reason "loads" before the screen shows what it can
@@ -129,10 +129,16 @@ export default function DeclineScreen({
   }, [phase]);
   const loading = phase === 'loading';
 
+  // The AI note sits under its own button, so the footer never hides it.
   const askButton = assistantOn && (
-    <button type="button" className="btn btn-secondary" onClick={onAsk}>
-      {decline.ask}
-    </button>
+    <div className="ask-group">
+      <button type="button" className="btn btn-secondary" onClick={onAsk} aria-describedby="ai-note">
+        {decline.ask}
+      </button>
+      <p className="ai-note" id="ai-note">
+        <span className="pill pill-accent">{fix48.aiPill}</span> {fix48.aiOff}
+      </p>
+    </div>
   );
   const talkButton = (
     <button type="button" className="btn btn-quiet" onClick={onTalk}>
@@ -185,7 +191,6 @@ export default function DeclineScreen({
         }
       >
         <p className="body-text">{alerts.S3.slice(i + 2)}</p>
-        {assistantOn && <p className="small-line">{decline.aiLine}</p>}
       </AppScreen>
     );
   }
@@ -248,7 +253,6 @@ export default function DeclineScreen({
         <p className="body-text" role="status">
           {chat.C13}
         </p>
-        {assistantOn && <p className="small-line">{decline.aiLine}</p>}
       </AppScreen>
     );
   }
@@ -309,7 +313,6 @@ export default function DeclineScreen({
           </button>
         </p>
       )}
-      {assistantOn && <p className="small-line">{decline.aiLine}</p>}
     </AppScreen>
   );
 }

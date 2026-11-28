@@ -10,10 +10,10 @@ const d = freshData();
 const noElig = freshData(); noElig.overdraft.eligible = false;
 const lines = {
   S1: C.alerts.S1(d), S2: C.alerts.S2(d), S3: C.alerts.S3,
-  title: C.decline.title, body: C.decline.body(d), primary: C.decline.primary(d), aiLine: C.decline.aiLine,
+  title: C.decline.title, body: C.decline.body(d), primary: C.decline.primary(d),
   creditBody: C.decline.creditBody(d), noCredit: C.decline.noCreditNeeded, tryAtTill: C.decline.tryAtTill,
   opening: C.chat.opening(d), C1: C.chat.C1(d), C2: C.chat.C2(d), C3: C.chat.C3(d),
-  C4: C.chat.C4(d), C5: C.chat.C5, C6: C.chat.C6, C6f: C.chat.C6frozen, C7: C.chat.C7, C8: C.chat.C8(d),
+  C4: C.chat.C4(d), C5: C.chat.C5, C6: C.chat.C6, C7: C.chat.C7, C8: C.chat.C8(d),
   C10: C.chat.C10(d), C10b: C.chat.C10b, C11: C.chat.C11, C12: C.chat.C12(d), C13: C.chat.C13,
   cC1: C.chatCredit.C1(d), cC2: C.chatCredit.C2,
   cC3: C.chatCredit.C3(d), cC4: C.chatCredit.C4,
@@ -21,8 +21,8 @@ const lines = {
   confirm: `${C.confirm.title(25)} ${C.confirm.freeInstant} ${C.confirm.need(d)}`,
   done: C.done.title(25), undo: C.done.undo, afterUndo: C.done.afterUndo(25),
   odDone: C.done.overdraft(25), offer1: C.alertOffer.afterWin, offer2: C.alertOffer.afterPayOther,
-  E1: C.errors.E1, E2: C.errors.E2, E3: C.errors.E3, handover: C.handover.title,
-  canSee: C.settings.canSee, fraudAsk: C.backup.fraudAsk(d), fraudYes: C.backup.fraudYes, fraudNo: C.backup.fraudNo,
+  E1: C.fix48.e1Title, E2: C.fix48.e2Title, E3: C.errors.E3, handover: C.handover.title,
+  canSee: C.settings.canSee, fraudAsk: C.backup.fraudAsk(d), fraudYes: C.backup.fraudYes,
   ruleAsk: C.backup.ruleAsk, ruleActed: C.backup.ruleActed(d, 25),
   feedback: `${C.feedback.ask} ${C.feedback.yes} · ${C.feedback.no}`, feedbackThanks: C.feedback.thanks,
   c6buttons: `${C.chatButtons.freeze} · ${C.chatButtons.person} · ${C.chatButtons.itWasMe}`,
@@ -48,6 +48,8 @@ const TEMPLATES = {
   'backup.fromSavings': () => C.backup.fromSavings(25),
   'backup.ruleActed': () => C.backup.ruleActed(d, 25),
   'confirm.savingsAfter': () => C.confirm.savingsAfter(d, 25),
+  'fix48.triesLeft': () => `${C.fix48.triesLeft(2)} · ${C.fix48.triesLeft(1)}`,
+  'fix48.pinFor.move': () => C.fix48.pinFor.move(25),
 };
 const DERIVED = ['chat.C3notEligible', 'chatCredit.C1notEligible', 'chatCredit.C2notEligible', 'chatCredit.C3notEligible', 'chatCredit.C4notEligible', 'done.available'];
 const labelMiss = [];

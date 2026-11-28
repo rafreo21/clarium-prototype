@@ -38,11 +38,14 @@ export default function OverdraftConfirmScreen({ data, onConfirm, onBack, onTalk
           <dd>{data.overdraft.rate_text}</dd>
         </div>
         <div>
+          <dt>{ui.overdraftExample}</dt>
+          <dd>{data.overdraft.cost_example}</dd>
+        </div>
+        <div>
           <dt>{decline.toRepay}</dt>
           <dd>{decline.repayExample(data)}</dd>
         </div>
       </dl>
-      <p className="need-line">{decline.overdraftCost(data)}</p>
       <p className="body-text">{decline.afterDays(data)}</p>
       <p className="free-line">{confirm.need(data)}</p>
     </AppScreen>

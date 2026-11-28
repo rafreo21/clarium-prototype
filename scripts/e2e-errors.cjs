@@ -33,7 +33,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   const actionLabels = async () => (await settle(), p.$$eval('.actions button', (bs) => bs.map((b) => {
     const n = b.getAttribute('aria-describedby');
     const t = b.innerText.trim();
-    return n ? `${t} / ${document.getElementById(n).innerText.trim()}` : t;
+    return n ? `${t} / ${document.getElementById(n).innerText.trim().replace(/\s+/g, " ")}` : t;
   })));
   const shot = (n, full) => (full ? p.screenshot({ path: `${out}/${n}.png` }) : phone().screenshot({ path: `${out}/${n}.png` }));
   const events = () => p.evaluate(() => window.__clariumEvents.entries().map((e) => e.name + (e.detail ? ':' + e.detail : '')));
@@ -117,7 +117,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: 'Not enough money in Current' }).waitFor({ timeout: 3000 });
   check('E5 then the title, then C13 inline', await has(C.chat.C13));
   const e5btns = await actionLabels();
-  check('E5 buttons: Move money · Pay another way (no cost from us) · Ask a question · Talk to us', e5btns.join(' · ') === 'Move money · Pay another way (no cost from us) · Ask a question · Talk to us', e5btns.join(' · '));
+  check('E5 buttons: Move money · Pay another way (no cost from us) · Ask a question · Talk to us', e5btns.join(' · ') === 'Move money · Pay another way (no cost from us) · Ask a question / AI You can turn it off in Settings. · Talk to us', e5btns.join(' · '));
   const e5nums = await numbersOnPhone();
   check('E5 never a guessed number: only the payment amount shows', e5nums.join() === '€42.60', e5nums.join());
   check('E5 error_shown logged', (await events()).includes('error_shown:E5'));

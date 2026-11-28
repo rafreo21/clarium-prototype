@@ -3,7 +3,7 @@ import PhoneFrame from './components/PhoneFrame.jsx';
 import ChatSheet from './components/ChatSheet.jsx';
 import { freshData, checkNumbers, availableAfter } from './data.js';
 import { useChat, REPLY_MS } from './useChat.js';
-import { decline as declineCopy, done as doneCopy, errors as errorCopy } from './copy.js';
+import { decline as declineCopy, done as doneCopy, errors as errorCopy, fix48 as fixCopy } from './copy.js';
 import { DEMO_PIN } from './scenarios.js';
 import LockScreen from './screens/LockScreen.jsx';
 import DeclineScreen from './screens/DeclineScreen.jsx';
@@ -98,6 +98,7 @@ export default function Prototype({
   const [faceIdRun, setFaceIdRun] = useState(0); // remounts Face ID for each attempt
   const [faceIdFailsLeft, setFaceIdFailsLeft] = useState(scenario.faceIdFails ? 1 : 0);
   const [wrongPins, setWrongPins] = useState(0);
+  const [pinFrom, setPinFrom] = useState('confirm'); // the screen that asked (PIN Cancel goes back to it)
   const [transferFailsLeft, setTransferFailsLeft] = useState(scenario.transferFails ? 1 : 0);
   // Backup G: the top-up rule and its automatic moves.
   const [ruleLimit, setRuleLimit] = useState(backupCopy.ruleLimits[0]);
@@ -230,6 +231,7 @@ export default function Prototype({
   const faceIdFail = () => {
     events.log('faceid_fail', 'face');
     setFaceIdFailsLeft((n) => n - 1);
+    setPinFrom(screen);
     go('pin');
   };
   const pinOk = () => {
@@ -515,6 +517,9 @@ export default function Prototype({
           pin={DEMO_PIN}
           onOk={pinOk}
           onWrong={pinWrong}
+          purpose={faceIdFor === 'move' ? fixCopy.pinFor.move(amount) : fixCopy.pinFor[faceIdFor]}
+          triesLeft={3 - wrongPins}
+          onCancel={() => go(pinFrom, false, true)}
           onTalk={() => talk(faceIdFor === 'overdraft' ? 'odconfirm' : faceIdFor === 'freeze' ? 'decline' : 'confirm')}
         />
       );

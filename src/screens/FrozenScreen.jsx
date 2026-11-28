@@ -1,15 +1,15 @@
 import AppScreen from '../components/AppScreen.jsx';
+import FrozenBody from '../components/FrozenBody.jsx';
 import { CardIcon, LockIcon } from '../components/Icons.jsx';
 import { CardToLock } from '../components/Motion.jsx';
-import { chat, decline, ui } from '../copy.js';
+import { decline, fix48, ui } from '../copy.js';
 
 // Screen 10: card frozen, after "I didn't make this" (C6) and Face ID.
-// The C6 after-freeze line, word for word: its first sentence is the heading.
+// Same screen as F's "No" (decision 48).
 export default function FrozenScreen({ onTalk }) {
-  const [first, ...rest] = chat.C6frozen.split(/(?<=\.)\s+/);
   return (
     <AppScreen
-      title={first}
+      title={fix48.frozenTitle}
       titleId="frozen-title"
       variant="status"
       hero={<CardToLock label={ui.cardFrozen} card={<CardIcon />} lock={<LockIcon />} />}
@@ -19,7 +19,7 @@ export default function FrozenScreen({ onTalk }) {
         </button>
       }
     >
-      <p className="body-text">{rest.join(' ')}</p>
+      <FrozenBody />
     </AppScreen>
   );
 }

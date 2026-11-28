@@ -98,3 +98,47 @@ export function LockIcon({ size = 56 }) {
     </svg>
   );
 }
+
+// Small tick for ticked lines and pills (decision 48).
+export function TickIcon({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 7.5 5.8 10 11 4" />
+    </svg>
+  );
+}
+
+// Status icons for E1 (a transfer that stopped) and E2 (paused for security).
+export function TransferStopIcon({ size = 32 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 8h13l-3-3M20 16H7l3 3" />
+      <path d="M3 21 21 3" />
+    </svg>
+  );
+}
+
+export function ShieldIcon({ size = 32 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z" />
+      <path d="M10 10v4M14 10v4" />
+    </svg>
+  );
+}
+
+// Ticked lines: what is already true or already done.
+export function TickList({ items }) {
+  return (
+    <ul className="tick-list">
+      {items.map((t, i) => (
+        <li key={i}>
+          <span className="tick" aria-hidden="true">
+            <TickIcon />
+          </span>
+          <span>{t}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -61,7 +61,6 @@ export const decline = {
   payOtherWithCost: 'Pay another way (no cost from us)', // the button on every decline screen
   ask: 'Ask a question',
   talk: 'Talk to us',
-  aiLine: 'Clarium Assistant (AI) can help. You can turn it off in Settings.',
   // Credit-only version (scenario 2, no savings)
   creditBody: (d) => `${eur(d.current.available)} available. You need ${eur(d.needed)} more.`,
   useOverdraft: 'Use your overdraft (credit)',
@@ -143,7 +142,7 @@ export const chat = {
     `I can't approve a payment when there isn't enough money in the account. I can move ${eur(move(d))} from Savings for free, so you can try your card again.`,
   C5: 'No problem. Nothing else to do here.',
   C6: "Thanks for telling us. Let's freeze your card now to protect your money. Confirm with Face ID.",
-  C6frozen: `Your card is frozen. Our fraud team has the details and will contact you within ${EXAMPLES.fraudContactHours} hours. A new card is on its way. If you need us now, call ${EXAMPLES.phone}.`,
+  // C6 after the freeze: fix48.frozenTitle and its ticked lines (decision 48).
   C7: `Of course. I'm connecting you to our team now. They'll see everything we've talked about, so you won't need to repeat yourself. Expected wait: about ${EXAMPLES.waitMinutes} minutes (example).`,
   C8: (d) =>
     `I'm sorry, that's a stressful moment at a till. The quickest fix is moving ${eur(move(d))} from Savings, or I can connect you to someone right now.`,
@@ -187,7 +186,7 @@ export const confirm = {
   freeInstant: 'Free. Instant.',
   need: (d) => `You need ${eur(d.needed)}.`,
   button: 'Confirm with Face ID',
-  savingsAfter: (d, amount) => `Savings after this: ${eur(d.savings.balance - amount)}`,
+  savingsAfter: (d, amount) => `Savings after this: €${(d.savings.balance - amount).toFixed(2)}`,
   // The button after Face ID (text states swap, build spec 2b).
   moving: 'Moving…',
   moved: (amount) => `${eur(amount)} moved`,
@@ -212,8 +211,7 @@ export const alertOffer = {
 // ---------- Errors ----------
 
 export const errors = {
-  E1: "The transfer didn't go through, and no money moved. Try again, pay another way, or talk to us.",
-  E2: "For your security, we've paused this. Please talk to us to continue.",
+  // E1 and E2 are shown as a title and a pill: fix48.e1Title, e2Title, noMoneyMoved.
   E3: "You're offline. Your fix will still work when you're back online.",
 };
 
@@ -253,6 +251,34 @@ export const extraScenarios = {
   helpline: 'Support: National Gambling Helpline',
   // I: repeated shortfalls. Never credit.
   tight: 'Money feeling tight? We can help you look at your options.',
+};
+
+// Fixes from the full audit (decision 48). Short lines, one idea each.
+export const fix48 = {
+  // The AI note on the decline screen, as a caption under "Ask a question"
+  aiPill: 'AI',
+  aiOff: 'You can turn it off in Settings.',
+  // PIN: what it's for, tries left, a way out
+  pinFor: {
+    move: (amount) => `To move ${eur(amount)} from Savings`,
+    overdraft: 'To use your overdraft',
+    freeze: 'To freeze your card',
+    fraudYes: 'To confirm it was you',
+    rule: 'To turn on automatic top-ups',
+  },
+  triesLeft: (n) => (n === 1 ? '1 try left' : `${n} tries left`),
+  cancel: 'Cancel',
+  // Errors: what's still true, as a pill
+  e1Title: "The transfer didn't go through.",
+  e2Title: "For your security, we've paused this.",
+  e2Body: 'Please talk to us to continue.',
+  noMoneyMoved: 'No money moved',
+  // Card frozen (C6 and F): one screen, three ticked lines
+  frozenTitle: 'Your card is frozen.',
+  frozenTeam: `Our fraud team has the details and will contact you within ${EXAMPLES.fraudContactHours} hours.`,
+  frozenCard: 'A new card is on its way.',
+  // F: checking, then released
+  checkingTitle: "Checking it's you",
 };
 
 // Hierarchy, typography and trust pass (decision 46).
@@ -315,7 +341,6 @@ export const backup = {
   no: 'No',
   fraudYes: "Thanks. We're checking it now and will let you know shortly.",
   fraudReleased: 'You can try your card again now.',
-  fraudNo: "We've frozen your card to protect you. Our fraud team has the details. Your new card is on its way.",
   ruleAsk:
     "Next time you're short at a till, should we top up from Savings automatically? Choose a limit: €25 · €50 · €100. You can change or turn this off any time.",
   ruleLimits: [25, 50, 100],

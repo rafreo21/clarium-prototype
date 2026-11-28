@@ -2259,3 +2259,123 @@ body {
 .pay-icon {
   flex-shrink: 0;
 }
+
+/* ---------- Fixes from the full audit (decision 48) ---------- */
+
+/* The AI note under "Ask a question": part of the footer, never cut off. */
+.ask-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-note {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: var(--meta);
+  color: var(--body);
+}
+.ai-note .pill {
+  line-height: 20px;
+  padding: 0 8px;
+}
+
+/* PIN: what it's for, tries left, Cancel beside Talk to us. */
+.pin-purpose {
+  margin: -8px 0 0;
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.pin-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pin-tries {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.pin-actions {
+  position: absolute;
+  bottom: 40px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  gap: 8px;
+}
+.pin-actions .btn {
+  flex: 1;
+  color: #fff;
+}
+.pin-actions .pin-talk {
+  position: static;
+}
+
+/* Overdraft confirm: one card holds every figure. */
+.od-facts div {
+  gap: 16px;
+  align-items: baseline;
+}
+.od-facts dt {
+  flex: none;
+}
+.od-facts dd {
+  text-align: right;
+}
+
+/* What's still true (E1, E2): a pill with a tick. */
+.pill-safe {
+  background: var(--accent-tint);
+  color: var(--accent);
+  padding: 6px 12px;
+}
+.pill-safe svg {
+  flex: none;
+}
+
+/* Ticked lines (card frozen, G guardrails). */
+.tick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+.tick-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 17px;
+}
+.tick-list .tick {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Type: 17px body for every figure in a row or card (decision 48). */
+.money-needed dd {
+  font-size: 17px;
+}
+.available-card {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Face ID: one "Talk to us" (the one on the scan), not the page's behind it. */
+.page[inert]:not([aria-hidden]) .app-footer .btn-quiet {
+  visibility: hidden;
+}

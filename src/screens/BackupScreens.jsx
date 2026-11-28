@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react';
 import AppScreen from '../components/AppScreen.jsx';
-import { CardIcon, CheckCircleIcon, LockIcon } from '../components/Icons.jsx';
+import FrozenBody from '../components/FrozenBody.jsx';
+import { CardIcon, LockIcon, ShieldIcon, TickIcon, TickList } from '../components/Icons.jsx';
 import { CardToLock, SwitchTrack } from '../components/Motion.jsx';
-import { alertOffer, backup, confirm, decline, done, ruleParts, settings, ui } from '../copy.js';
+import { alertOffer, backup, confirm, decline, done, fix48, ruleParts, settings, ui } from '../copy.js';
 import { eur } from '../format.js';
 
 // Backup moments (build spec 9b), reached with keys F and G from the panel.
 // Words from the script's "Backup slide lines" and "Screen labels".
 
-const firstSentence = (s) => {
-  const i = s.indexOf('. ');
-  return i < 0 ? [s, ''] : [s.slice(0, i + 1), s.slice(i + 2)];
-};
 
 // ---------- F: suspected fraud block ----------
 
@@ -55,36 +52,35 @@ export function FraudCheckingScreen({ onTalk }) {
     const t = setTimeout(() => setReleased(true), RELEASE_MS);
     return () => clearTimeout(t);
   }, []);
-  const [title, body] = firstSentence(backup.fraudYes);
   return (
     <AppScreen
-      title={title}
+      title={released ? backup.fraudReleased : fix48.checkingTitle}
       titleId="f-check-title"
+      variant="status"
+      hero={
+        <span className={`status-icon${released ? ' status-icon-accent' : ''}`} aria-hidden="true">
+          {released ? <TickIcon size={32} /> : <ShieldIcon />}
+        </span>
+      }
       footer={
         <button type="button" className="btn btn-quiet" onClick={onTalk}>
           {decline.talk}
         </button>
       }
     >
-      <p className="body-text">{body}</p>
-      {released && (
-        <div className="released" role="status">
-          <span className="released-icon" aria-hidden="true">
-            <CheckCircleIcon size={28} />
-          </span>
-          <span>{backup.fraudReleased}</span>
-        </div>
-      )}
+      {!released && <p className="body-text">{backup.fraudYes}</p>}
+      <p className="visually-hidden" role="status">
+        {released ? backup.fraudReleased : ''}
+      </p>
     </AppScreen>
   );
 }
 
 // F3 No → card frozen, new card on its way, call number shown.
 export function FraudFrozenScreen({ onTalk }) {
-  const [title, body] = firstSentence(backup.fraudNo);
   return (
     <AppScreen
-      title={title}
+      title={fix48.frozenTitle}
       titleId="f-frozen-title"
       variant="status"
       hero={<CardToLock label={ui.cardFrozen} card={<CardIcon />} lock={<LockIcon />} />}
@@ -94,19 +90,21 @@ export function FraudFrozenScreen({ onTalk }) {
         </button>
       }
     >
-      <p className="body-text">{body}</p>
-      <p className="body-text">{backup.callLine}</p>
+      <FrozenBody />
     </AppScreen>
   );
 }
 
 // ---------- G: delegated recovery ----------
 
+// The three limits, one ticked line each.
+const guardrails = backup.guardrails.split(/(?<=\.)\s+/);
+
 // G1 Set the rule once: choose a limit, Face ID to switch on.
 export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk }) {
   return (
     <AppScreen
-      title={ruleParts.question}
+      title={backup.topUpsTitle}
       titleId="g-offer-title"
       footer={
         <>
@@ -122,6 +120,7 @@ export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk })
         </>
       }
     >
+      <p className="body-text">{ruleParts.question}</p>
       <div role="radiogroup" aria-labelledby="g-limit-label" className="limit-group">
         <span id="g-limit-label" className="setting-label">
           {ruleParts.choose}
@@ -142,7 +141,7 @@ export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk })
         </div>
       </div>
       <p className="free-line">{ruleParts.note}</p>
-      <p className="small-line">{backup.guardrails}</p>
+      <TickList items={guardrails} />
     </AppScreen>
   );
 }
@@ -151,8 +150,14 @@ export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk })
 export function RuleActedScreen({ data, amount, undone, onUndo, onChange, onTalk }) {
   return (
     <AppScreen
-      title={backup.ruleActed(data, amount)}
+      title={confirm.moved(amount)}
       titleId="g-acted-title"
+      variant="status"
+      hero={
+        <span className="status-icon status-icon-accent" aria-hidden="true">
+          <TickIcon size={32} />
+        </span>
+      }
       footer={
         <>
           {!undone && (
@@ -171,6 +176,7 @@ export function RuleActedScreen({ data, amount, undone, onUndo, onChange, onTalk
         </>
       }
     >
+      <p className="body-text">{backup.ruleActed(data, amount)}</p>
       {undone && (
         <p className="notice" role="status">
           {done.afterUndo(amount)}
@@ -215,7 +221,7 @@ export function RulesScreen({ data, on, limit, moves, onToggle, onBack, onTalk }
         <span className="setting-label">{backup.limitLabel}</span>
         <span className="setting-value">{eur(limit)}</span>
       </div>
-      <p className="small-line">{backup.guardrails}</p>
+      <TickList items={guardrails} />
       <section className="moves" aria-labelledby="g-moves-title">
         <h2 id="g-moves-title" className="can-see-title">
           {backup.movesTitle}

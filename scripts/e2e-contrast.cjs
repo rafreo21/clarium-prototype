@@ -110,7 +110,7 @@ const measure = () => {
   await key('1'); await click(/Clarium notification/); await click('Talk to us'); await take('handover');
   await key('1'); await click(/Clarium notification/); await click('Settings'); await take('settings');
   await key('f'); await click(/Clarium notification/); await take('F was this you');
-  await click('Yes'); await p.locator('.released').waitFor({ timeout: 6000 }); await take('F released');
+  await click('Yes'); await p.getByRole('heading', { name: 'You can try your card again now.' }).waitFor({ timeout: 6000 }); await take('F released');
   await key('g'); await p.getByRole('radio', { name: '€50' }).click(); await take('G offer, €50 selected');
   await key('1'); await p.getByRole('tab', { name: 'Errors' }).click(); await p.getByRole('switch', { name: 'E3 Offline' }).click(); await click(/Clarium notification/); await take('E3 banner');
 
