@@ -162,9 +162,9 @@ export const chat = {
 // Scenario 2 (no savings). `notEligible` versions drop every overdraft mention.
 export const chatCredit = {
   C1: (d) =>
-    `You have ${eur(d.current.balance)}, but ${eur(pend(d).amount)} is held for a pending payment to ${pend(d).merchant}. That leaves ${eur(d.current.available)}, and this payment is ${eur(pay(d).amount)}. You can pay another way, or use your overdraft, which has a cost.`,
+    `You have ${eur(d.current.balance)}, but ${eur(pend(d).amount)} is held for a pending payment to ${pend(d).merchant}. That leaves ${eur(d.current.available)}, and this payment is ${eur(pay(d).amount)}. You can pay with cash, another card or your phone wallet, which costs nothing from us. Or use your overdraft, which has a cost.`,
   C1notEligible: (d) =>
-    `You have ${eur(d.current.balance)}, but ${eur(pend(d).amount)} is held for a pending payment to ${pend(d).merchant}. That leaves ${eur(d.current.available)}, and this payment is ${eur(pay(d).amount)}. You can pay another way.`,
+    `You have ${eur(d.current.balance)}, but ${eur(pend(d).amount)} is held for a pending payment to ${pend(d).merchant}. That leaves ${eur(d.current.available)}, and this payment is ${eur(pay(d).amount)}. You can pay with cash, another card or your phone wallet, which costs nothing from us.`,
   C2: "There's no money in Savings to move. You can pay another way, or use your overdraft. The cost is shown first.",
   C2notEligible: "There's no money in Savings to move. You can pay another way.",
   C3: (d) => {
@@ -222,6 +222,7 @@ export const shownNames = {
   lock: 'Push',
   sms: 'SMS',
   decline: 'Decline screen',
+  transactions: 'Transactions',
   chat: 'Chat',
   confirm: 'Confirm',
   odconfirm: 'Use your overdraft',
@@ -287,6 +288,11 @@ export const fix48 = {
   groupAssistant: 'Assistant',
   groupAlerts: 'Alerts',
   sendAlertsBy: 'Send alerts by',
+  // Transactions (Back from the decline screen, decision 53)
+  transactions: 'Transactions',
+  openPayment: (merchant) => `Open the declined ${merchant} payment`,
+  txFromSavings: 'From Savings',
+  txFromOverdraft: 'From your overdraft',
 };
 
 // Hierarchy, typography and trust pass (decision 46).

@@ -8,7 +8,7 @@
 | --- | --- |
 | **D** | Show / hide the demo panel (logic trace on the left, scenarios on the right) |
 | **1** | Happy path: push → decline (Move €25 · Ask Clarium Assistant · Talk to us) → Move €25 → Face ID → "€25 moved." |
-| **2** | Credit only (no savings): Pay another way first, overdraft with its cost |
+| **2** | Credit only (no savings): Pay another way first, overdraft with its cost. In chat, "I have money" says: pay with cash, another card or your phone wallet (nothing from us), or the overdraft (has a cost) |
 | **3** | "Why? I have money!": thinking states, then the facts (C1) |
 | **4** | "I didn't make this": freeze the card (C6) → "Your card is frozen." with three ticked lines |
 | **5** | AI unsure: two unclear messages ("hmm", "what does that mean") → offers a person (C12) |
@@ -18,7 +18,7 @@
 | **F** / **G** | Backup: fraud block ("Was this you?") / delegated recovery (top-up rule) |
 | **H** / **I** | Optional: gambling block she set (no fix, helpline) / repeated shortfalls ("Money feeling tight?", never credit) |
 
-**Demo PIN: 1234** (shown in the panel). The Errors tab switches on E3 (offline banner) and E5 (data can't load). The Events tab shows time to fix.
+**Back** on the decline screen opens Transactions; tap the Lidl row to return. **Close (X)** on Done, Card frozen and E2 goes to Transactions. **Demo PIN: 1234** (shown in the panel). The Errors tab switches on E3 (offline banner) and E5 (data can't load). The Events tab shows time to fix.
 
 **Slide 8 (not the happy path).** Open the panel, then:
 1. **2**: tap the push. Point out that Pay another way comes first, the overdraft shows its cost, and "You don't have to use credit."

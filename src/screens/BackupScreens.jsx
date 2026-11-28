@@ -14,11 +14,12 @@ import { eur } from '../format.js';
 
 // F1 "Was this you?" Yes / No. No detail on why it was paused. Neither answer
 // is pre-selected.
-export function FraudAskScreen({ data, onYes, onNo, onTalk }) {
+export function FraudAskScreen({ data, onYes, onNo, onTalk, onClose }) {
   const line = backup.fraudAsk(data);
   const [body, question] = [line.slice(0, line.indexOf('. ') + 1), line.slice(line.indexOf('. ') + 2)];
   return (
     <AppScreen
+      onClose={onClose}
       title={question}
       titleId="f-ask-title"
       footer={
@@ -46,7 +47,7 @@ export const RELEASE_MS = 2500; // the risk rules decide; in the demo they relea
 
 // F2 Yes → (Face ID) → "Thanks. We're checking it now…" The risk rules decide,
 // not the AI. If released: "You can try your card again now."
-export function FraudCheckingScreen({ onTalk }) {
+export function FraudCheckingScreen({ onTalk, onClose }) {
   const [released, setReleased] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setReleased(true), RELEASE_MS);
@@ -54,6 +55,7 @@ export function FraudCheckingScreen({ onTalk }) {
   }, []);
   return (
     <AppScreen
+      onClose={onClose}
       title={released ? backup.fraudReleased : fix48.checkingTitle}
       titleId="f-check-title"
       variant="status"
@@ -77,9 +79,10 @@ export function FraudCheckingScreen({ onTalk }) {
 }
 
 // F3 No → card frozen, new card on its way, call number shown.
-export function FraudFrozenScreen({ onTalk }) {
+export function FraudFrozenScreen({ onTalk, onClose }) {
   return (
     <AppScreen
+      onClose={onClose}
       title={fix48.frozenTitle}
       titleId="f-frozen-title"
       variant="status"
@@ -101,9 +104,10 @@ export function FraudFrozenScreen({ onTalk }) {
 const guardrails = backup.guardrails.split(/(?<=\.)\s+/);
 
 // G1 Set the rule once: choose a limit, Face ID to switch on.
-export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk }) {
+export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk, onClose }) {
   return (
     <AppScreen
+      onClose={onClose}
       title={backup.topUpsTitle}
       titleId="g-offer-title"
       footer={
@@ -147,9 +151,10 @@ export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk })
 }
 
 // G2 It acts: after a payment goes through. Undo / Change your rule.
-export function RuleActedScreen({ data, amount, undone, onUndo, onChange, onTalk }) {
+export function RuleActedScreen({ data, amount, undone, onUndo, onChange, onTalk, onClose }) {
   return (
     <AppScreen
+      onClose={onClose}
       title={confirm.moved(amount)}
       titleId="g-acted-title"
       variant="status"

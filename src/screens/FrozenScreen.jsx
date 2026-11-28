@@ -6,9 +6,10 @@ import { decline, fix48, ui } from '../copy.js';
 
 // Screen 10: card frozen, after "I didn't make this" (C6) and Face ID.
 // Same screen as F's "No" (decision 48).
-export default function FrozenScreen({ onTalk }) {
+export default function FrozenScreen({ onTalk, onClose }) {
   return (
     <AppScreen
+      onClose={onClose}
       title={fix48.frozenTitle}
       titleId="frozen-title"
       variant="status"

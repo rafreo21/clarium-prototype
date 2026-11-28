@@ -74,7 +74,7 @@ export function MoneyCard({ data }) {
   );
 }
 
-function BagIcon() {
+export function BagIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" />
@@ -107,6 +107,7 @@ export default function DeclineScreen({
   onTalk,
   onTryAgain,
   onSettings,
+  onBack,
   inert,
 }) {
   const noSavings = data.savings.balance <= 0;
@@ -153,6 +154,7 @@ export default function DeclineScreen({
         variant="decline"
         hero={<PaymentHeader data={data} />}
         onSettings={onSettings}
+        onBack={onBack}
         inert={inert}
         footer={
           <button type="button" className="btn btn-secondary" onClick={onTalk}>
@@ -175,6 +177,7 @@ export default function DeclineScreen({
         variant="decline"
         hero={<PaymentHeader data={data} />}
         onSettings={onSettings}
+        onBack={onBack}
         inert={inert}
         footer={
           <>
@@ -235,6 +238,7 @@ export default function DeclineScreen({
         variant="decline"
         hero={<PaymentHeader data={data} />}
         onSettings={onSettings}
+        onBack={onBack}
         inert={inert}
         footer={
           <>
@@ -263,6 +267,7 @@ export default function DeclineScreen({
         variant="decline"
         hero={<PaymentHeader data={data} />}
       onSettings={onSettings}
+      onBack={onBack}
       inert={inert}
       reveal
       footer={

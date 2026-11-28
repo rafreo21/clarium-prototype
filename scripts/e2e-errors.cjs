@@ -163,6 +163,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await push(); await talkHere('decline');
   await p.getByRole('button', { name: 'Settings' }).click(); await talkHere('settings');
   await p.getByRole('button', { name: 'Back' }).click();
+  await p.getByRole('button', { name: 'Back' }).click(); await talkHere('transactions');
+  await p.getByRole('button', { name: 'Open the declined Lidl payment' }).click();
   await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click(); await talkHere('chat');
   await p.getByLabel('Type a message').fill('I have cash'); await p.getByRole('button', { name: 'Send' }).click();
   await p.getByRole('heading', { name: 'Pay with cash or another card.' }).waitFor({ timeout: 6000 }); await talkHere('payother');

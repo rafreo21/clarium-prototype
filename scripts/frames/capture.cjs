@@ -176,9 +176,9 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await cap('end');
   const t8 = await box(['.title']);
   // "Balances as of 11:42" belongs to the numbers: it appears with the card.
-  const i8 = await box(['.money-card', '.as-of']);
+  const i8 = await box(['.money-card', '.as-of', '.credit-note']);
   const a8 = await box(['.app-footer']);
-  await setVis(['.title', '.money-card', '.as-of', '.app-footer'], 'hidden');
+  await setVis(['.title', '.money-card', '.as-of', '.credit-note', '.app-footer'], 'hidden');
   await cap('base');
   write({
     slide: '8 Not the happy path',

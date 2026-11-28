@@ -48,6 +48,13 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
     await p.keyboard.press('Tab');
   }
   check('Keyboard order: Move, Ask Clarium Assistant, Talk to us', JSON.stringify(tabOrder) === JSON.stringify(['Move €25 from Savings (free)', 'Ask Clarium Assistant (AI)', 'Talk to us']), JSON.stringify(tabOrder));
+  // Back on the decline → Transactions (decision 53), and the Lidl row opens it again.
+  await p.getByRole('button', { name: 'Back' }).click(); await pause();
+  check('Back → Transactions', (await (await settle(), p.locator('h1').innerText())) === 'Transactions');
+  check('Transactions: Lidl declined, Netflix pending, two that went through, then Talk to us', await has('Transactions Lidl Sat 11:42 €42.60 Declined Netflix −€30.00 Pending Bus fare Fri 18:05 −€2.40 Pharmacy Fri 09:14 −€8.90 Talk to us'));
+  await shot('2b-transactions');
+  await p.getByRole('button', { name: 'Open the declined Lidl payment' }).click(); await pause();
+  check('Lidl row → the decline screen', (await (await settle(), p.locator('h1').innerText())).replace(/\s+/g, ' ') === 'Not enough money in Current');
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
   await shot('3-confirm');
   check('Confirm title', await has('Move €25 from Savings to Current?'));
@@ -139,6 +146,14 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: 'Pay with cash or another card.' }).waitFor({ timeout: 6000 });
   await shot('9-payother');
   check('Pay another way: C5 line + offer', await has('Pay with cash or another card.') && await has('Want a heads-up when your Current balance gets low?'));
+  // ---- Navigation (decision 54): Close on Done → Transactions, with the move listed ----
+  await p.reload({ waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: /Clarium notification/ }).click();
+  await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
+  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
+  await p.getByRole('button', { name: 'Close' }).click(); await pause();
+  check('Done → Close → Transactions, the move on top', (await (await settle(), p.locator('h1').innerText())) === 'Transactions' && await has('From Savings Sat 11:42 +€25.00 Lidl'));
   await p.getByRole('button', { name: 'Talk to us' }).click();
   talkFrom.payother = await has('Connecting you to our team.');
   check('Talk to us reachable from every screen so far', Object.values(talkFrom).every(Boolean), JSON.stringify(talkFrom));

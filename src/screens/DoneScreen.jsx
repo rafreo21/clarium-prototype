@@ -14,7 +14,7 @@ const split = (line) => {
 // Success is the hero: a large tick, "€25 moved." large, the line under it,
 // then what's available now. Undo sits at the bottom, in thumb reach.
 // The bank can't finish the purchase: Ama tries her card again at the till.
-export default function DoneScreen({ amount, available, availableBefore, viaOverdraft, showOffer, offerAnswered, headsUp, onHeadsUp, onOffer, onUndo, onTalk }) {
+export default function DoneScreen({ amount, available, availableBefore, viaOverdraft, showOffer, offerAnswered, headsUp, onHeadsUp, onOffer, onUndo, onTalk, onClose }) {
   // "Undo this move (available for 10 minutes)": the label on the button, the
   // time limit as its caption, so the button stays on one line.
   const cut = done.undo.indexOf(' (');
@@ -22,6 +22,7 @@ export default function DoneScreen({ amount, available, availableBefore, viaOver
   const [title, line] = split(viaOverdraft ? done.overdraft(amount) : done.title(amount));
   return (
     <AppScreen
+      onClose={onClose}
       title={title}
       titleId="done-title"
       variant="hero"

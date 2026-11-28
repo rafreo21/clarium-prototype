@@ -13,6 +13,7 @@ import PageStage from './components/PageStage.jsx';
 import { cssMs, OfflineBanner } from './components/Motion.jsx';
 import FaceIdScreen from './screens/FaceIdScreen.jsx';
 import PinScreen from './screens/PinScreen.jsx';
+import TransactionsScreen from './screens/TransactionsScreen.jsx';
 import DoneScreen from './screens/DoneScreen.jsx';
 import PayOtherScreen from './screens/PayOtherScreen.jsx';
 import HandoverScreen from './screens/HandoverScreen.jsx';
@@ -395,14 +396,15 @@ export default function Prototype({
             go('ffrozen');
           }}
           onTalk={() => talk('fask')}
+          onClose={() => go('gnone', false, true)}
         />
       );
       break;
     case 'fchecking':
-      content = <FraudCheckingScreen onTalk={() => talk('fchecking')} />;
+      content = <FraudCheckingScreen onTalk={() => talk('fchecking')} onClose={() => go('gnone', false, true)} />;
       break;
     case 'ffrozen':
-      content = <FraudFrozenScreen onTalk={() => talk('ffrozen')} />;
+      content = <FraudFrozenScreen onTalk={() => talk('ffrozen')} onClose={() => go('gnone', false, true)} />;
       break;
     case 'goffer':
       content = (
@@ -412,6 +414,7 @@ export default function Prototype({
           onConfirm={() => scanFor('rule')}
           onNotNow={() => go('gnone')}
           onTalk={() => talk('goffer')}
+          onClose={() => go('gnone', false, true)}
         />
       );
       break;
@@ -441,6 +444,7 @@ export default function Prototype({
           }}
           onChange={() => goFrom('gacted', 'grules')}
           onTalk={() => talk('gacted')}
+          onClose={() => go('gnone', false, true)}
         />
       );
       break;
@@ -478,12 +482,24 @@ export default function Prototype({
             onTalk={() => talk('decline')}
             onTryAgain={tryAtTill}
             onSettings={() => goFrom('decline', 'settings')}
+            onBack={() => go('transactions', false, true)}
             inert={chatOpen}
           />
           {chatOpen && (
             <ChatSheet data={declineData} chat={chat} onClose={() => setChatOpen(false)} onTalk={() => talk('decline')} />
           )}
         </>
+      );
+      break;
+    case 'transactions':
+      content = (
+        <TransactionsScreen
+          data={declineData}
+          moved={moved}
+          onOpen={() => go('decline')}
+          onSettings={() => goFrom('transactions', 'settings')}
+          onTalk={() => talk('transactions')}
+        />
       );
       break;
     case 'confirm':
@@ -531,11 +547,12 @@ export default function Prototype({
           onTryAgain={() => scanFor(faceIdFor)}
           onPayOther={payOther}
           onTalk={() => talk('e1')}
+          onBack={() => go(faceIdFor === 'overdraft' ? 'odconfirm' : 'confirm', false, true)}
         />
       );
       break;
     case 'e2':
-      content = <ErrorScreen code="E2" onTalk={() => talk('e2')} />;
+      content = <ErrorScreen code="E2" onTalk={() => talk('e2')} onClose={() => go('transactions', false, true)} />;
       break;
     case 'done':
       content = (
@@ -551,12 +568,13 @@ export default function Prototype({
           onOffer={answerOffer}
           onUndo={undo}
           onTalk={() => talk('done')}
+          onClose={() => go('transactions', false, true)}
         />
       );
       break;
     case 'payother':
       content = (
-        <PayOtherScreen data={declineData} showOffer offerAnswered={offerAsked} headsUp={lowBalanceAlert} onHeadsUp={setLowBalanceAlert} onOffer={answerOffer} onBack={goBack} onTalk={() => talk('payother')} />
+        <PayOtherScreen data={declineData} showOffer offerAnswered={offerAsked} headsUp={lowBalanceAlert} onHeadsUp={setLowBalanceAlert} onOffer={answerOffer} onBack={goBack} onClose={() => go('transactions', false, true)} onTalk={() => talk('payother')} />
       );
       break;
     case 'handover':
@@ -573,7 +591,7 @@ export default function Prototype({
       );
       break;
     case 'frozen':
-      content = <FrozenScreen onTalk={() => talk('frozen')} />;
+      content = <FrozenScreen onTalk={() => talk('frozen')} onClose={() => go('transactions', false, true)} />;
       break;
     case 'settings':
       content = (

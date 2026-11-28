@@ -244,6 +244,7 @@ Limits shown in the UI: never over the cap, never from credit, never twice in a 
 - **Logic trace:** part of step 4 (see section 7). **Events log:** section 7b.
 - **No Modal** transition.
 - **Pay another way (28 Nov, replaces "on every decline screen", BUILD-NOTES 33):** Pay another way shows where it's the free alternative to credit or a way out of a dead end (credit only, assistant off, E1, E2, E4, handover), not on the normal decline screen, so there's one clear fix at the till.
+- **Transactions (28 Nov):** Back on the decline screen opens a Transactions list: the declined payment and the pending one, from the data only. Tapping the declined payment opens the decline screen again. Talk to us at the bottom.
 - **Repo:** private GitHub repo clarium-prototype; .claude/skills/ gitignored.
 
 ## 9e. Animated SVG frames for the deck

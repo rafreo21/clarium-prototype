@@ -98,6 +98,8 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 - **Other buttons:** Ask Clarium Assistant (with the assistant's mark and an "AI" pill on the button; was "Ask a question") · Talk to us. With the assistant off: Pay another way · Talk to us.
 - **The "Pay another way" button (where it's a real choice: credit only, assistant off, E1, E2, E4, handover; not on the normal decline screen, decision 51):** Pay another way (no cost from us)
 - **Under "Balances as of 11:42" (normal decline screen):** This €42.60 payment wasn't charged.
+- **Transactions (Back from the decline screen, decision 53):** Transactions (title). Rows, from the data only: Lidl · Sat 11:42 · €42.60 with a "Declined" pill (tap: back to the decline screen; screen readers: Open the declined Lidl payment) · Netflix · −€30.00 with a "Pending" pill. Then two earlier payments that went through (example data): Bus fare · Fri 18:05 · −€2.40 · Pharmacy · Fri 09:14 · −€8.90. Each row has an icon for its kind (groceries, entertainment, transport, health, savings). After a move, a row on top: From Savings (or From your overdraft) · Sat 11:42 · +€25.00. Then Talk to us.
+- **Navigation (decision 54):** Back (top left) goes one step back; Close (X, top right) ends a finished flow. Done, Card frozen, E2 and Pay another way: Close → Transactions (Pay another way keeps Back too). E1: Back → Confirm. F (Was this you?, Checking, Frozen) and G (offer, €25 moved): Close → the lock screen.
 - **Small line:** Clarium Assistant (AI) can help. You can turn it off in Settings.
 
 **Credit-only version (no savings)**
@@ -108,7 +110,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **Chat lines when there are no savings (scenario 2).** The assistant still helps here, because guiding a costly choice is where AI adds value. If she isn't eligible, drop every overdraft mention and button.
 
-- **C1:** You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. You can pay another way, or use your overdraft, which has a cost. *Buttons: Pay another way · Overdraft details · Talk to a person*
+- **C1:** You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. You can pay with cash, another card or your phone wallet, which costs nothing from us. Or use your overdraft, which has a cost. *(Not eligible: the overdraft sentence is dropped. Decision 51.)* *Buttons: Pay another way · Overdraft details · Talk to a person*
 - **C2:** There's no money in Savings to move. You can pay another way, or use your overdraft. The cost is shown first. *Buttons: Pay another way · Overdraft details*
 - **C3:** Paying another way costs nothing from us. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure). You don't have to use credit. *Buttons: Pay another way · Overdraft details*
 - **C4:** I can't approve a payment when there isn't enough money in the account. You can pay another way, or use your overdraft. The cost is shown first. *Buttons: Pay another way · Overdraft details*

@@ -5,7 +5,7 @@ import { decline, fix48, trust } from '../copy.js';
 
 // Pay another way (button on the decline screen): the C5 line and the alert
 // offer (decision 13). Nothing else to do here.
-export default function PayOtherScreen({ data, showOffer, offerAnswered, headsUp, onHeadsUp, onOffer, onBack, onTalk }) {
+export default function PayOtherScreen({ data, showOffer, offerAnswered, headsUp, onHeadsUp, onOffer, onBack, onClose, onTalk }) {
   return (
     <AppScreen
       title={fix48.payOtherTitle}
@@ -17,6 +17,7 @@ export default function PayOtherScreen({ data, showOffer, offerAnswered, headsUp
         </span>
       }
       onBack={onBack}
+      onClose={onClose}
       footer={
         <button type="button" className="btn btn-quiet" onClick={onTalk}>
           {decline.talk}

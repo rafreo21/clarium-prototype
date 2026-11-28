@@ -6,10 +6,12 @@ import { decline, fix48 } from '../copy.js';
 // and what's still true as a pill. The buttons say the rest.
 //   E1 transfer fails: Try again (succeeds the second time) / Pay another way / Talk to us
 //   E2 Face ID and PIN failed: Talk to us
-export default function ErrorScreen({ code, onTryAgain, onPayOther, onTalk }) {
+export default function ErrorScreen({ code, onTryAgain, onPayOther, onTalk, onClose, onBack }) {
   const e1 = code === 'E1';
   return (
     <AppScreen
+      onClose={onClose}
+      onBack={onBack}
       title={e1 ? fix48.e1Title : fix48.e2Title}
       titleId={`error-${code}`}
       variant="status"
