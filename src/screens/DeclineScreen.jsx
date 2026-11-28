@@ -280,7 +280,6 @@ export default function DeclineScreen({
                 note={decline.overdraftCost(data)}
               />
             )}
-            {eligible && <p className="small-line credit-line">{decline.noCreditNeeded}</p>}
             {askButton}
             {talkButton}
           </>
@@ -305,6 +304,7 @@ export default function DeclineScreen({
         <MoneyCard data={data} />
         <p className="as-of">{moneyCard.asOf(data)}</p>
       </div>
+      {noSavings && eligible && <p className="credit-note">{decline.noCreditNeeded}</p>}
       {repeatedShortfalls && (
         <p className="tight-card">
           {xs.tight}{' '}

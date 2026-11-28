@@ -2379,3 +2379,35 @@ body {
 .page[inert]:not([aria-hidden]) .app-footer .btn-quiet {
   visibility: hidden;
 }
+
+/* Settings: two groups. */
+.settings-group {
+  margin: 8px 0 -4px;
+  font-size: var(--meta);
+  font-weight: 600;
+  color: var(--body);
+}
+.can-see {
+  gap: 12px;
+}
+.can-see-title {
+  font-weight: 600;
+}
+
+/* Credit only: "You don't have to use credit." above the buttons. */
+.credit-note {
+  margin: 0;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+/* One status icon style: a 72px circle on every status screen. */
+.frozen-card {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+.frozen-card svg {
+  width: 36px;
+  height: 36px;
+}

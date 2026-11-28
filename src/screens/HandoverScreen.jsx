@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { cssMs } from '../components/Motion.jsx';
 import AppScreen from '../components/AppScreen.jsx';
 import { chatButtons, decline, handover, settings, ui } from '../copy.js';
 import { eur } from '../format.js';
@@ -11,6 +12,17 @@ export default function HandoverScreen({ data, received, canMove, dataDown, onMo
   const p = data.payment;
   const r = ui.receives;
   const [open, setOpen] = useState(false);
+  const shareRef = useRef(null);
+  // Opened: once it has grown, bring the whole list into view (nothing hides under the footer).
+  useEffect(() => {
+    if (!open) return undefined;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = setTimeout(
+      () => shareRef.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }),
+      cssMs('--accordion-dur', 250)
+    );
+    return () => clearTimeout(t);
+  }, [open]);
   return (
     <AppScreen
       title={handover.title}
@@ -44,7 +56,7 @@ export default function HandoverScreen({ data, received, canMove, dataDown, onMo
         {handover.wait}
       </p>
 
-      <section className="share" aria-labelledby="receives-title">
+      <section className="share" aria-labelledby="receives-title" ref={shareRef}>
         <button
           type="button"
           className="share-head"

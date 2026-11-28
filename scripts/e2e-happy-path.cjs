@@ -55,7 +55,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   const elapsed = (Date.now() - t0) / 1000;
   check('Done title', await has('€25 moved. You can try your card again now.'));
   check('Available in Current: €43.20', await has('Available in Current: €43.20'));
-  check('Undo line', await has('Undo this move (available for 10 minutes)'));
+  check('Undo line', await has('Undo this move Available for 10 minutes'));
   check('After-the-win offer', await has('Want a heads-up when your balance gets low?'));
   check(`Happy path under 30 s`, elapsed < 30, `${elapsed.toFixed(1)} s from push tap to Done, with human pauses`);
 
@@ -126,7 +126,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   await p.getByRole('button', { name: 'Pay another way' }).click();
   await shot('9-payother');
-  check('Pay another way: C5 line + offer', await has('No problem. Nothing else to do here.') && await has('Want a heads-up when your Current balance gets low?'));
+  check('Pay another way: C5 line + offer', await has('Pay with cash or another card.') && await has('Want a heads-up when your Current balance gets low?'));
   await p.getByRole('button', { name: 'Talk to us' }).click();
   talkFrom.payother = await has('Connecting you to our team.');
   check('Talk to us reachable from every screen so far', Object.values(talkFrom).every(Boolean), JSON.stringify(talkFrom));

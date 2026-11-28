@@ -3,7 +3,7 @@ import { SubtleNumber, SuccessCheck } from '../components/Motion.jsx';
 import { eur } from '../format.js';
 import AlertOffer from '../components/AlertOffer.jsx';
 import ButtonWithNote from '../components/ButtonWithNote.jsx';
-import { decline, done } from '../copy.js';
+import { decline, done, fix48 } from '../copy.js';
 
 const split = (line) => {
   const i = line.indexOf('. ');
@@ -18,7 +18,7 @@ export default function DoneScreen({ amount, available, availableBefore, viaOver
   // "Undo this move (available for 10 minutes)": the label on the button, the
   // time limit as its caption, so the button stays on one line.
   const cut = done.undo.indexOf(' (');
-  const [undoLabel, undoNote] = [done.undo.slice(0, cut), done.undo.slice(cut + 1)];
+  const [undoLabel, undoNote] = [done.undo.slice(0, cut), fix48.undoNote];
   const [title, line] = split(viaOverdraft ? done.overdraft(amount) : done.title(amount));
   return (
     <AppScreen

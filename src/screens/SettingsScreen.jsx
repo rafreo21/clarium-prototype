@@ -1,7 +1,8 @@
 import AppScreen from '../components/AppScreen.jsx';
 import { SwitchTrack } from '../components/Motion.jsx';
 import { HeadsUpSwitch } from '../components/AlertOffer.jsx';
-import { decline, settings, ui } from '../copy.js';
+import { TickList } from '../components/Icons.jsx';
+import { decline, fix48, settings, ui } from '../copy.js';
 
 // Screen 11: Settings > Assistant. Turn the AI on or off, choose App or SMS
 // alerts, and see what the assistant can see.
@@ -17,6 +18,7 @@ export default function SettingsScreen({ assistantOn, alerts, headsUp, onHeadsUp
         </button>
       }
     >
+      <h2 className="settings-group">{fix48.groupAssistant}</h2>
       <div className="setting-row">
         <span id="assistant-label" className="setting-label">
           {settings.assistant}
@@ -34,9 +36,15 @@ export default function SettingsScreen({ assistantOn, alerts, headsUp, onHeadsUp
         </button>
       </div>
 
+      <div className="can-see">
+        <h3 className="can-see-title">{settings.canSeeTitle}</h3>
+        <TickList items={settings.canSee.split(/(?<=\.)\s+/)} />
+      </div>
+
+      <h2 className="settings-group">{fix48.groupAlerts}</h2>
       <div className="setting-row" role="radiogroup" aria-labelledby="alerts-label">
         <span id="alerts-label" className="setting-label">
-          {settings.alerts}
+          {fix48.sendAlertsBy}
         </span>
         <div className="segmented">
           {[
@@ -58,11 +66,6 @@ export default function SettingsScreen({ assistantOn, alerts, headsUp, onHeadsUp
       </div>
 
       <HeadsUpSwitch on={headsUp} onToggle={onHeadsUp} />
-
-      <div className="can-see">
-        <h2 className="can-see-title">{settings.canSeeTitle}</h2>
-        <p className="body-text">{settings.canSee}</p>
-      </div>
     </AppScreen>
   );
 }

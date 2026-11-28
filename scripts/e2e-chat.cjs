@@ -132,7 +132,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('C2 then goes to Confirm', true);
   await freshChat();
   await type('I have cash');
-  await p.getByRole('heading', { name: 'No problem. Nothing else to do here.' }).waitFor({ timeout: 4000 });
+  await p.getByRole('heading', { name: 'Pay with cash or another card.' }).waitFor({ timeout: 4000 });
   check('C5 then closes the chat and shows the alert offer', await has('Want a heads-up when your Current balance gets low?'));
 
   // ---- Fraud: C6 → Face ID → card frozen ----

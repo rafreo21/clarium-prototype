@@ -279,6 +279,14 @@ export const fix48 = {
   frozenCard: 'A new card is on its way.',
   // F: checking, then released
   checkingTitle: "Checking it's you",
+  // Pay another way: say what to do, not "nothing else to do"
+  payOtherTitle: 'Pay with cash or another card.',
+  // Done: the Undo note without brackets
+  undoNote: 'Available for 10 minutes',
+  // Settings: two groups, and a clearer alerts label
+  groupAssistant: 'Assistant',
+  groupAlerts: 'Alerts',
+  sendAlertsBy: 'Send alerts by',
 };
 
 // Hierarchy, typography and trust pass (decision 46).
