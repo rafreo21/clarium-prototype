@@ -2,11 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { buttonLabel } from '../useChat.js';
 import { decline, feedback as fbCopy, settings, thinking as thinkingCopy, trust, ui } from '../copy.js';
 import { eur } from '../format.js';
-import { CloseIcon } from './Icons.jsx';
+import { CloseIcon, LockIcon, Logo } from './Icons.jsx';
 import { cssMs, StreamText, ThinkingLine, useOpened } from './Motion.jsx';
 
 // Screen 8: the chat, as a bottom sheet over the decline screen.
 // Quick-reply buttons are always visible; typing is optional.
+// Direction C (decision 45): a header that says who she's talking to (logo,
+// name, Talk to us under it), a sender label on every reply (the safety step
+// has its own), the chips and the message box on a white dock, the send arrow
+// inside the field, and a taller sheet.
 export default function ChatSheet({ data, chat, onClose, onTalk }) {
   const [draft, setDraft] = useState('');
   const listRef = useRef(null);
@@ -26,11 +30,29 @@ export default function ChatSheet({ data, chat, onClose, onTalk }) {
     headingRef.current?.focus();
   }, []);
 
-  // Keep the newest message in view.
+  // Keep the newest message in view: also when a card opens or a row is added
+  // inside a reply, which changes the height without a new message.
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [chat.messages.length, chat.thinking]);
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => {
+      el.scrollTop = el.scrollHeight;
+    });
+    [...el.children].forEach((c) => ro.observe(c));
+    const mo = new MutationObserver(() => {
+      ro.disconnect();
+      [...el.children].forEach((c) => ro.observe(c));
+    });
+    mo.observe(el, { childList: true });
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, []);
 
   // Escape closes the sheet.
   useEffect(() => {
@@ -59,12 +81,15 @@ export default function ChatSheet({ data, chat, onClose, onTalk }) {
         aria-labelledby="chat-title"
       >
         <header className="sheet-header">
-          <h2 id="chat-title" className="sheet-title" tabIndex={-1} ref={headingRef}>
-            {settings.assistant}
-          </h2>
-          <button type="button" className="btn-link" onClick={onTalk}>
-            {decline.talk}
-          </button>
+          <Logo size={36} className="sheet-avatar" />
+          <div className="sheet-who">
+            <h2 id="chat-title" className="sheet-title" tabIndex={-1} ref={headingRef}>
+              {settings.assistant}
+            </h2>
+            <button type="button" className="btn-link sheet-talk" onClick={onTalk}>
+              {decline.talk}
+            </button>
+          </div>
           <button type="button" className="icon-button" onClick={close} aria-label={ui.close}>
             <CloseIcon />
           </button>
@@ -84,7 +109,13 @@ export default function ChatSheet({ data, chat, onClose, onTalk }) {
         <div className="chat-footer">
           <div className="quick" role="group" aria-label={settings.assistant}>
             {chat.quick.map((id) => (
-              <button key={id} type="button" className="chip" onClick={() => chat.button(id)} disabled={chat.busy}>
+              <button
+                key={id}
+                type="button"
+                className={`chip${id === 'freeze' ? ' chip-primary' : ''}`}
+                onClick={() => chat.button(id)}
+                aria-disabled={chat.busy ? 'true' : undefined}
+              >
                 {buttonLabel(id, data)}
               </button>
             ))}
@@ -101,8 +132,10 @@ export default function ChatSheet({ data, chat, onClose, onTalk }) {
               placeholder={ui.messageLabel}
               autoComplete="off"
             />
-            <button type="submit" className="btn btn-primary btn-send" disabled={!draft.trim() || chat.busy}>
-              {ui.send}
+            <button type="submit" className="btn-send" disabled={!draft.trim() || chat.busy} aria-label={ui.send}>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" />
+              </svg>
             </button>
           </form>
         </div>
@@ -171,11 +204,17 @@ function Message({ m, data, onFeedback, onTag }) {
   }
   // opening and assistant replies
   return (
-    <div className="bubble bubble-ai" data-reply={m.replyId}>
+    <div className={`bubble bubble-ai${m.replyId === 'C6' ? ' bubble-safety' : ''}`} data-reply={m.replyId}>
       {m.replyId === 'C6' ? (
-        <span className="safety-label">{trust.safetyLabel}</span>
+        <span className="sender safety-label">
+          <LockIcon size={16} />
+          {trust.safetyLabel}
+        </span>
       ) : (
-        <span className="visually-hidden">{settings.assistant}: </span>
+        <span className="sender">
+          <Logo size={16} />
+          {settings.assistant}
+        </span>
       )}
       {m.kind === 'assistant' ? <StreamText text={m.text} /> : <p>{m.text}</p>}
       {m.kind === 'assistant' && (
