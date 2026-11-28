@@ -175,10 +175,11 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await settle();
   await cap('end');
   const t8 = await box(['.title']);
-  const i8 = await box(['.money-card']);
+  // "Balances as of 11:42" belongs to the numbers: it appears with the card.
+  const i8 = await box(['.money-card', '.as-of']);
   const a8 = await box(['.app-footer']);
   const s8 = await box(['.app-body > .small-line']);
-  await setVis(['.title', '.money-card', '.app-footer', '.app-body > .small-line'], 'hidden');
+  await setVis(['.title', '.money-card', '.as-of', '.app-footer', '.app-body > .small-line'], 'hidden');
   await cap('base');
   write({
     slide: '8 Not the happy path',
