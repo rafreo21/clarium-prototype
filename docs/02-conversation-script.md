@@ -95,7 +95,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 - **Title:** Not enough money in Current
 - **Body:** €18.20 available. €30 is held for a pending Netflix payment. You need €24.40 more for this €42.60 payment.
 - **Primary button:** Move €25 from Savings (free)
-- **Other buttons:** Pay another way · Ask a question · Talk to us
+- **Other buttons:** Pay another way · Ask Clarium Assistant (with the assistant's mark and an "AI" pill on the button; was "Ask a question") · Talk to us
 - **The "Pay another way" button (on every decline screen):** Pay another way (no cost from us)
 - **Small line:** Clarium Assistant (AI) can help. You can turn it off in Settings.
 
@@ -120,7 +120,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 *Under every assistant reply:* "Was this helpful? Yes · No". *After Yes:* "Thanks, that helps us improve." *After No, one optional row:* "What went wrong? Wrong answer · Not what I asked · Didn't help", *then:* "Thanks, that helps us improve." *(No is logged as helpful_no at once; the reason she picks is added to it and shows in the logic trace.)* *This is the "was this helpful?" loop from ColdTrace: in production, the misses are reviewed weekly.*
 
-**Opening line (when Ama taps Ask a question)**
+**Opening line (when Ama taps Ask Clarium Assistant)**
 
 > Hi Ama, I'm Clarium Assistant (AI). I can explain what happened and help you fix it. What would you like to know?
 
@@ -242,7 +242,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 - **E1. Transfer fails:** The transfer didn't go through, and no money moved. Try again, pay another way, or talk to us. *(On screen since decision 48 as the short version: see "E1, short".)*
 - **E2. Face ID fails 3 times:** For your security, we've paused this. Please talk to us to continue. *(On screen as "E2, short".)*
 - **E3. No signal:** You're offline. Your fix will still work when you're back online.
-- **E4. Reason not stated:** use S3. Never guess. "Ask a question" stays; the assistant answers with C14.
+- **E4. Reason not stated:** use S3. Never guess. "Ask Clarium Assistant" stays; the assistant answers with C14.
 - **E5. Data can't load:** use C13. The move-money button still works.
 
 ## Handover screen (what Ama sees)
@@ -291,7 +291,7 @@ Small labels on screens, not said by the assistant.
 - **Confirm, beside the button:** Free · Instant (the "Free. Instant." line as two pills)
 - **Under an assistant reply that shows numbers (what it used, and when):** From your accounts, 11:42
 - **Talk to us, "What you tried" in plain words:** Started moving money · Looked at the overdraft · Chose to pay another way · Moved money · The transfer didn't go through · Face ID didn't recognise you · Undid the move · Froze the card
-- **Decline screen, under "Ask a question" (replaces the AI line above the buttons):** an "AI" pill, then: You can turn it off in Settings.
+- **AI line (replaces the line above the decline buttons):** the "AI" pill is on the Ask Clarium Assistant button; "You can turn it off in Settings." is the first line in the chat, under its title.
 - **PIN screen, under "Enter your PIN" (what it's for):** To move €25 from Savings · To use your overdraft · To freeze your card · To confirm it was you · To turn on automatic top-ups. *After a wrong PIN:* 2 tries left · 1 try left. *Button:* Cancel (back to the screen that asked).
 - **E1, short:** The transfer didn't go through. (title) · No money moved (pill). The buttons say the rest: Try again · Pay another way (no cost from us) · Talk to us.
 - **E2, short:** For your security, we've paused this. (title) · No money moved (pill) · Please talk to us to continue.

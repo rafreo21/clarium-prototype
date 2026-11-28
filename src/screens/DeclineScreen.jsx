@@ -1,3 +1,4 @@
+import { Logo } from '../components/Icons.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cssMs } from '../components/Motion.jsx';
 import AppScreen from '../components/AppScreen.jsx';
@@ -83,7 +84,7 @@ function BagIcon() {
 }
 
 // Screen 2: the decline. The reason is the title. Options cheapest first.
-//   Normal: the free move is primary; Pay another way, Ask a question, Talk to us.
+//   Normal: the free move is primary; Pay another way, Ask Clarium Assistant, Talk to us.
 //   No savings (scenario 2): Pay another way first; the overdraft (only if
 //     eligible) shows its cost and is never pre-selected; "You don't have to
 //     use credit." (only when credit is on screen).
@@ -130,15 +131,11 @@ export default function DeclineScreen({
   const loading = phase === 'loading';
 
   // The AI note sits under its own button, so the footer never hides it.
+  // The AI pill says it's AI; how to turn it off is said in the chat (decision 50).
   const askButton = assistantOn && (
-    <div className="ask-group">
-      <button type="button" className="btn btn-secondary" onClick={onAsk} aria-describedby="ai-note">
-        {decline.ask}
-      </button>
-      <p className="ai-note" id="ai-note">
-        <span className="pill pill-accent">{fix48.aiPill}</span> {fix48.aiOff}
-      </p>
-    </div>
+    <button type="button" className="btn btn-secondary btn-ask" onClick={onAsk} aria-label={`${decline.ask} (${fix48.aiPill})`}>
+      <Logo size={22} /> <span>{decline.ask}</span> <span className="pill pill-accent">{fix48.aiPill}</span>
+    </button>
   );
   const talkButton = (
     <button type="button" className="btn btn-quiet" onClick={onTalk}>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { buttonLabel } from '../useChat.js';
-import { decline, feedback as fbCopy, pass46, settings, thinking as thinkingCopy, trust, ui } from '../copy.js';
+import { decline, feedback as fbCopy, fix48, pass46, settings, thinking as thinkingCopy, trust, ui } from '../copy.js';
 import { eur } from '../format.js';
 import { CloseIcon, LockIcon, Logo } from './Icons.jsx';
 import { cssMs, StreamText, ThinkingLine, useOpened } from './Motion.jsx';
@@ -96,6 +96,7 @@ export default function ChatSheet({ data, chat, onClose, onTalk }) {
         </header>
 
         <div className="chat-list" ref={listRef} aria-live="polite">
+          <p className="chat-ai-off">{fix48.aiOff}</p>
           {chat.messages.map((m) => (
             <Message key={m.id} m={m} data={data} onFeedback={chat.feedback} onTag={chat.feedbackTag} />
           ))}

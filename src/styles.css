@@ -2262,7 +2262,7 @@ body {
 
 /* ---------- Fixes from the full audit (decision 48) ---------- */
 
-/* The AI note under "Ask a question": part of the footer, never cut off. */
+/* The AI note under "Ask Clarium Assistant": part of the footer, never cut off. */
 .ask-group {
   display: flex;
   flex-direction: column;
@@ -2410,4 +2410,29 @@ body {
 .frozen-card svg {
   width: 36px;
   height: 36px;
+}
+
+/* Ask Clarium Assistant: who answers is on the button (mark, name, AI pill). */
+.btn-ask {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-ask img,
+.btn-ask svg {
+  flex: none;
+  border-radius: 6px;
+}
+.btn-ask .pill {
+  line-height: 20px;
+  padding: 0 8px;
+}
+
+/* "You can turn it off in Settings." opens the chat, quietly. */
+.chat-ai-off {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: var(--meta);
+  color: var(--body);
 }

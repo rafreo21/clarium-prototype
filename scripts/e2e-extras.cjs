@@ -67,7 +67,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await key('h');
   check('H: "Your gambling block stopped this payment."', (await (await settle(), p.locator('h1')).innerText()) === C.extraScenarios.blockTitle);
   check('H: "Turning the block off takes 48 hours (example)" and the helpline', await has('Turning the block off takes 48 hours (example)') && await has('Support: National Gambling Helpline'));
-  check('H: no fix button, no assistant, no credit', (await p.locator('.phone .btn-primary').count()) === 0 && !(await has('Ask a question')) && !(await has('overdraft')) && !(await has('Move €')));
+  check('H: no fix button, no assistant, no credit', (await p.locator('.phone .btn-primary').count()) === 0 && !(await has('Ask Clarium Assistant')) && !(await has('overdraft')) && !(await has('Move €')));
   check('H: Talk to us', await p.locator('.phone').getByRole('button', { name: 'Talk to us' }).isVisible());
   check('H: the payment is to an online casino (not Lidl)', await has('Online casino'));
   await shot('x-h');

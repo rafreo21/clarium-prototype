@@ -14,7 +14,7 @@
 | **5** | AI unsure: two unclear messages ("hmm", "what does that mean") → offers a person (C12) |
 | **6** | Transfer fails once (E1): "The transfer didn't go through." with a "No money moved" pill; Try again works |
 | **7** | Face ID fails → PIN ("To move €25 from Savings", tries left, Cancel) → 3 wrong PINs → "paused for security" with "No money moved" (E2) |
-| **8** | Reason not stated (E4): Try again, Pay another way, Ask a question (C14) · **9** SMS only (tap "Open Clarium" under the text) · **0** Reset |
+| **8** | Reason not stated (E4): Try again, Pay another way, Ask Clarium Assistant (C14) · **9** SMS only (tap "Open Clarium" under the text) · **0** Reset |
 | **F** / **G** | Backup: fraud block ("Was this you?") / delegated recovery (top-up rule) |
 | **H** / **I** | Optional: gambling block she set (no fix, helpline) / repeated shortfalls ("Money feeling tight?", never credit) |
 

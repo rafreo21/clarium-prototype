@@ -31,7 +31,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   // Each action button's label, with its caption (cost, undo time) after " / ".
   const actionLabels = async () => (await settle(), p.$$eval('.actions button', (bs) => bs.map((b) => {
     const n = b.getAttribute('aria-describedby');
-    const t = b.innerText.trim();
+    const t = b.innerText.trim().replace(/\s+/g, ' ');
     return n ? `${t} / ${document.getElementById(n).innerText.trim().replace(/\s+/g, " ")}` : t;
   })));
   const shot = (n, full) => (full ? p.screenshot({ path: `${out}/${n}.png` }) : phone().screenshot({ path: `${out}/${n}.png` }));
@@ -96,7 +96,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('2 Credit only: overdraft not pre-selected (not the primary button)', !(await p.locator('.btn-primary', { hasText: 'Use your overdraft' }).count()));
   check('2 Credit only: no Move from Savings', !(await has('Move €25 from Savings')));
   await shot('p2-credit');
-  await p.getByRole('button', { name: 'Ask a question' }).click();
+  await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
   await p.getByRole('button', { name: 'Why was it declined?' }).click();
   await waitReply('C1');
   check('2 Credit only: chat uses the no-savings C1', (await p.locator('.bubble-ai').last().locator('p').innerText()) === C.chatCredit.C1(credit));
@@ -113,7 +113,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('switch', { name: 'Overdraft eligible' }).click();
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   check('Eligible off: overdraft gone from the decline screen', !(await has('overdraft')) && !(await has("You don't have to use credit.")));
-  await p.getByRole('button', { name: 'Ask a question' }).click();
+  await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
   await p.getByRole('button', { name: 'Will it cost me?' }).click();
   await waitReply('C3');
   const c3ne = await p.locator('.bubble-ai').last().locator('p').innerText();
@@ -216,7 +216,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   check('8 S3 copy, never a guess', await has("We can't see the exact reason for this one yet.") && await has('You can try again, pay another way, or talk to us.') && !(await has('Not enough money')));
   const s8 = await actionLabels();
-  check('8 The three safe options, plus Ask a question', s8.join(' · ') === 'Try again · Pay another way (no cost from us) · Ask a question / AI You can turn it off in Settings. · Talk to us', s8.join(' · '));
+  check('8 The three safe options, plus Ask a question', s8.join(' · ') === 'Try again · Pay another way (no cost from us) · Ask Clarium Assistant AI · Talk to us', s8.join(' · '));
   await shot('p10-s3');
   await p.getByRole('button', { name: 'Try again' }).click();
   check('8 Try again → lock screen: "Try your card at the till again."', await has('Try your card at the till again.'));
@@ -233,7 +233,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await scenario('1');
   await p.getByRole('switch', { name: 'Assistant' }).click();
   await p.getByRole('button', { name: /Clarium notification/ }).click();
-  check('Assistant off: no "Ask a question", no AI line', !(await has('Ask a question')) && !(await has('You can turn it off in Settings.')));
+  check('Assistant off: no "Ask a question", no AI line', !(await has('Ask Clarium Assistant')) && !(await has('You can turn it off in Settings.')));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);

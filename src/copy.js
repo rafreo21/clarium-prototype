@@ -59,7 +59,7 @@ export const decline = {
   primary: (d) => `Move ${eur(move(d))} from Savings (free)`,
   payOther: 'Pay another way',
   payOtherWithCost: 'Pay another way (no cost from us)', // the button on every decline screen
-  ask: 'Ask a question',
+  ask: 'Ask Clarium Assistant', // with the assistant's mark and an AI pill on the button (decision 50)
   talk: 'Talk to us',
   // Credit-only version (scenario 2, no savings)
   creditBody: (d) => `${eur(d.current.available)} available. You need ${eur(d.needed)} more.`,
@@ -255,7 +255,7 @@ export const extraScenarios = {
 
 // Fixes from the full audit (decision 48). Short lines, one idea each.
 export const fix48 = {
-  // The AI note on the decline screen, as a caption under "Ask a question"
+  // The AI note on the decline screen, as a caption under "Ask Clarium Assistant"
   aiPill: 'AI',
   aiOff: 'You can turn it off in Settings.',
   // PIN: what it's for, tries left, a way out

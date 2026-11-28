@@ -22,7 +22,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   // Each action button's label, with its caption (cost, undo time) after " / ".
   const actionLabels = async () => (await settle(), p.$$eval('.actions button', (bs) => bs.map((b) => {
     const n = b.getAttribute('aria-describedby');
-    const t = b.innerText.trim();
+    const t = b.innerText.trim().replace(/\s+/g, ' ');
     return n ? `${t} / ${document.getElementById(n).innerText.trim().replace(/\s+/g, " ")}` : t;
   })));
 
@@ -36,9 +36,9 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('Decline title', await has('Not enough money in Current'));
   check('Decline: the payment leads (Declined), then the reason, then the balances', await has('€42.60 Declined Lidl · Sat 11:42 Not enough money in Current In Current €48.20 Held for Netflix Pending −€30.00 Available €18.20 Still needed €24.40'));
   check('Primary button', await has('Move €25 from Savings (free)'));
-  check('AI note under Ask a question', await has('AI You can turn it off in Settings.'));
+  check('AI pill on the Ask Clarium Assistant button', await has('Ask Clarium Assistant AI') && !(await has('You can turn it off in Settings.')));
   const btns = await actionLabels();
-  check('Options cheapest first, each with its cost', JSON.stringify(btns) === JSON.stringify(['Move €25 from Savings (free)', 'Pay another way (no cost from us)', 'Ask a question / AI You can turn it off in Settings.', 'Talk to us']), JSON.stringify(btns));
+  check('Options cheapest first, each with its cost', JSON.stringify(btns) === JSON.stringify(['Move €25 from Savings (free)', 'Pay another way (no cost from us)', 'Ask Clarium Assistant AI', 'Talk to us']), JSON.stringify(btns));
   check('Heading has focus on arrival', await p.evaluate(() => document.activeElement?.id === 'decline-title'));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
   await shot('3-confirm');

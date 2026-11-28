@@ -32,7 +32,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   // Each action button's label, with its caption (cost, undo time) after " / ".
   const actionLabels = async () => (await settle(), p.$$eval('.actions button', (bs) => bs.map((b) => {
     const n = b.getAttribute('aria-describedby');
-    const t = b.innerText.trim();
+    const t = b.innerText.trim().replace(/\s+/g, ' ');
     return n ? `${t} / ${document.getElementById(n).innerText.trim().replace(/\s+/g, " ")}` : t;
   })));
   const shot = (n, full) => (full ? p.screenshot({ path: `${out}/${n}.png` }) : phone().screenshot({ path: `${out}/${n}.png` }));
@@ -59,9 +59,9 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('Decline (reason not stated): Pay another way / No cost from us', (await payOtherLabel()) === 'Pay another way (no cost from us)');
 
   // ---- Scenario 8: Ask a question → C14 ----
-  check('8 Ask a question is back', await p.getByRole('button', { name: 'Ask a question' }).isVisible());
+  check('8 Ask a question is back', await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).isVisible());
   check('8 error_shown E4 logged', (await events()).includes('error_shown:E4'));
-  await p.getByRole('button', { name: 'Ask a question' }).click();
+  await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
   await p.getByLabel('Type a message').fill('why was it declined?');
   await p.getByRole('button', { name: 'Send' }).click();
   await p.locator('.chat-thinking', { hasText: 'Checking your balance…' }).waitFor({ timeout: 2000 });
@@ -79,7 +79,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: 'Connecting you to our team.' }).waitFor({ timeout: 4000 });
   check('8 C14 → Talk to a person reaches the handover', await has('Connecting you to our team.'));
   await key('8'); await push();
-  await p.getByRole('button', { name: 'Ask a question' }).click();
+  await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
   await p.getByRole('button', { name: 'Why was it declined?' }).click();
   await waitReply('C14');
   check('8 The "Why was it declined?" button also gets C14 (never C1)', (await lastAi()) === C.chat.C14(d));
@@ -117,12 +117,12 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: 'Not enough money in Current' }).waitFor({ timeout: 3000 });
   check('E5 then the title, then C13 inline', await has(C.chat.C13));
   const e5btns = await actionLabels();
-  check('E5 buttons: Move money · Pay another way (no cost from us) · Ask a question · Talk to us', e5btns.join(' · ') === 'Move money · Pay another way (no cost from us) · Ask a question / AI You can turn it off in Settings. · Talk to us', e5btns.join(' · '));
+  check('E5 buttons: Move money · Pay another way (no cost from us) · Ask a question · Talk to us', e5btns.join(' · ') === 'Move money · Pay another way (no cost from us) · Ask Clarium Assistant AI · Talk to us', e5btns.join(' · '));
   const e5nums = await numbersOnPhone();
   check('E5 never a guessed number: only the payment amount shows', e5nums.join() === '€42.60', e5nums.join());
   check('E5 error_shown logged', (await events()).includes('error_shown:E5'));
   await shot('e-e5-decline');
-  await p.getByRole('button', { name: 'Ask a question' }).click();
+  await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
   await p.getByRole('button', { name: 'Will it cost me?' }).click();
   await p.locator('.chat-thinking', { hasText: 'Checking your balance…' }).waitFor({ timeout: 2000 });
   await waitReply('C13');
@@ -163,7 +163,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await push(); await talkHere('decline');
   await p.getByRole('button', { name: 'Settings' }).click(); await talkHere('settings');
   await p.getByRole('button', { name: 'Back' }).click();
-  await p.getByRole('button', { name: 'Ask a question' }).click(); await talkHere('chat');
+  await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click(); await talkHere('chat');
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   await p.getByRole('button', { name: /Pay another way/ }).click(); await talkHere('payother');
   await p.getByRole('button', { name: 'Back' }).click();

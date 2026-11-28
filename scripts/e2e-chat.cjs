@@ -36,7 +36,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   async function freshChat() {
     await p.goto(url, { waitUntil: 'networkidle' });
     await p.getByRole('button', { name: /Clarium notification/ }).click();
-    await p.getByRole('button', { name: 'Ask a question' }).click();
+    await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
     await p.getByRole('dialog').waitFor();
   }
   async function type(text) {
@@ -51,6 +51,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
 
   // ---- Opening ----
   await freshChat();
+  check("Chat opens with \"You can turn it off in Settings.\"", (await p.locator(".chat-ai-off").innerText()) === "You can turn it off in Settings.");
   await shot('c1-opening');
   check('Opening line', await has(C.chat.opening(d)));
   const chips = await p.locator('.quick .chip').allInnerTexts();
@@ -200,7 +201,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('Talk to us from Settings', await has('Connecting you to our team.'));
   await p.getByRole('button', { name: 'Back' }).click();
   await p.getByRole('button', { name: 'Back' }).click();
-  check('Assistant off: no "Ask a question", no AI line', !(await has('Ask a question')) && !(await has('You can turn it off in Settings.')));
+  check('Assistant off: no "Ask a question", no AI line', !(await has('Ask Clarium Assistant')) && !(await has('You can turn it off in Settings.')));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
@@ -221,7 +222,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('…and Back again returns to Done', await has('€25 moved. You can try your card again now.') && !(await has('Not enough money in Current')));
   await p.getByRole('button', { name: /Undo this move/ }).click();
   check('Undo still returns to the decline with the original numbers', await has('Move undone. €25 is back in Savings.') && await has('€42.60 Declined Lidl · Sat 11:42') && await has('In Current €48.20 Held for Netflix Pending −€30.00 Available €18.20 Still needed €24.40'));
-  await p.getByRole('button', { name: 'Ask a question' }).click();
+  await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
   const afterUndo = await type('Why? I have money!');
   check('Chat after undo uses the decline numbers (€48.20, €18.20)', afterUndo === C.chat.C1(d), afterUndo);
 
