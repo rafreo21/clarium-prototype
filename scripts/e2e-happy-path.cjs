@@ -34,7 +34,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: /Clarium notification/ }).click(); await pause();
   await shot('2-decline');
   check('Decline title', await has('Not enough money in Current'));
-  check('Decline money card: payment, In Current, held, Available, Still needed', await has('This payment Lidl · Sat 11:42 €42.60 In Current €48.20 Held for Netflix (pending) −€30.00 Available €18.20 Still needed €24.40'));
+  check('Decline: the payment leads (Declined), then the reason, then the balances', await has('€42.60 Declined Lidl · Sat 11:42 Not enough money in Current In Current €48.20 Held for Netflix Pending −€30.00 Available €18.20 Still needed €24.40'));
   check('Primary button', await has('Move €25 from Savings (free)'));
   check('Small AI line', await has('Clarium Assistant (AI) can help. You can turn it off in Settings.'));
   const btns = await actionLabels();
@@ -44,7 +44,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await shot('3-confirm');
   check('Confirm title', await has('Move €25 from Savings to Current?'));
   check('You need €24.40.', await has('You need €24.40.'));
-  check('Free. Instant.', await has('Free. Instant.'));
+  check('Free and Instant as pills by the button', (await p.locator('.app-footer .pill').allInnerTexts()).map((t) => t.trim()).join(' · ') === 'Free · Instant');
   check('Stepper minus disabled at €25', await p.getByRole('button', { name: '€5 less' }).isDisabled());
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await p.waitForTimeout(300); await shot('4-faceid');
@@ -80,7 +80,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: /Undo this move/ }).click(); await pause();
   await shot('7-after-undo');
   check('Undo notice', await has('Move undone. €25 is back in Savings.'));
-  check('Balances reset after undo', await has('This payment Lidl · Sat 11:42 €42.60 In Current €48.20 Held for Netflix (pending) −€30.00 Available €18.20 Still needed €24.40'));
+  check('Balances reset after undo', await has('€42.60 Declined Lidl · Sat 11:42') && await has('In Current €48.20 Held for Netflix Pending −€30.00 Available €18.20 Still needed €24.40'));
   const sum2 = await p.evaluate(() => window.__clariumEvents.summary());
   check('Undo sets Fixed back to no', sum2.fixed === 'no', JSON.stringify(sum2));
 

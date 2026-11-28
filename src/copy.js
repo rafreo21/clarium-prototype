@@ -81,9 +81,8 @@ export const decline = {
 
 // The money card on the decline screen (Screen labels in the script).
 export const moneyCard = {
-  thisPayment: 'This payment',
   inCurrent: 'In Current',
-  held: (merchant) => `Held for ${merchant} (pending)`,
+  held: (merchant) => `Held for ${merchant}`, // with a "Pending" pill beside it (decision 46)
   available: 'Available',
   stillNeeded: 'Still needed',
   // Under the card: when the balances were read (the payment time in data.js).
@@ -256,6 +255,28 @@ export const extraScenarios = {
   tight: 'Money feeling tight? We can help you look at your options.',
 };
 
+// Hierarchy, typography and trust pass (decision 46).
+export const pass46 = {
+  declined: 'Declined', // pill beside the struck-through payment amount
+  from: 'From',
+  to: 'To',
+  savings: 'Savings',
+  current: 'Current',
+  // Under an assistant reply that shows numbers: what it used, and when.
+  source: (d) => `From your accounts, ${pay(d).time.split(' ').pop()}`,
+  // "What you tried" on the handover card, in plain words (not event names).
+  tried: {
+    'fix_tapped:move': 'Started moving money',
+    'fix_tapped:overdraft': 'Looked at the overdraft',
+    'fix_tapped:pay_another_way': 'Chose to pay another way',
+    fix_done: 'Moved money',
+    fix_failed: "The transfer didn't go through",
+    faceid_fail: "Face ID didn't recognise you",
+    undo: 'Undid the move',
+    card_frozen: 'Froze the card',
+  },
+};
+
 // Trust lines from the design critique (decision 41).
 export const trust = {
   // Shown above the fraud reply (C6): a fixed safety rule, not the AI.
@@ -265,7 +286,11 @@ export const trust = {
 };
 
 export const handover = {
-  text: `Connecting you to our team. They'll see: the payment, the reason, and what we've tried. Expected wait: about ${EXAMPLES.waitMinutes} minutes (example). While you wait, you can still move money yourself or pay another way.`,
+  // Short lines, not a paragraph (decision 47).
+  title: 'Connecting you to our team.',
+  wait: `About ${EXAMPLES.waitMinutes} minutes (example)`,
+  sharing: ['Payment', 'Reason', 'What you tried'],
+  whileYouWait: 'While you wait:',
 };
 
 // ---------- Settings > Assistant ----------

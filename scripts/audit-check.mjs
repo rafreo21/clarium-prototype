@@ -96,6 +96,7 @@ const explained = (l) => {
   if (dataLine(l)) return ok(l, 'built only from data values');
   if (theirWords(l)) return ok(l, 'Ama typing in the chat (test input)');
   if (withAmount(l)) return ok(l, 'the amount she chose in the stepper');
+  if (l.includes(' · ') && l.split(' · ').every((x) => script.includes(x))) return ok(l, 'a list of labels from the script');
   const sa = l.match(/^Savings after this: €(\d+)$/);
   if (sa && script.includes('Savings after this: €595') && (baseData.savings.balance - Number(sa[1])) % 5 === 0)
     return ok(l, 'Savings minus the amount she chose');

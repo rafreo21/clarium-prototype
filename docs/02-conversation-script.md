@@ -247,7 +247,15 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 ## Handover screen (what Ama sees)
 
-> Connecting you to our team. They'll see: the payment, the reason, and what we've tried. Expected wait: about 3 minutes (example). While you wait, you can still move money yourself or pay another way.
+Short lines, not a paragraph (decision 47):
+
+> Connecting you to our team.
+
+*Wait, as a pill with a clock:* About 3 minutes (example)
+
+*What we'll share, as three ticked pills:* Payment · Reason · What you tried
+
+*Above the buttons (Move €25 from Savings (free) · Pay another way):* While you wait:
 
 **What we'll share** (shown to Ama, in her words: "you"): reason code, amount, merchant, time, what you saw, your chat so far, what you tried, and one line of what you want.
 
@@ -278,8 +286,13 @@ Small labels on screens, not said by the assistant.
 - **SMS screen (prototype only, under the message):** Open Clarium (stands in for her opening the app)
 - **Decline screen, under the money card (small):** Balances as of 11:42 (the payment time from the data)
 - **Confirm, under the amount:** Savings after this: €595 (Savings minus the amount she chose).
+- **Decline screen, the payment at the top:** Declined (a pill beside the struck-through €42.60)
+- **Confirm, the From → To card:** From · Savings · To · Current · Available (with each account's balance; no balances when the data can't load)
+- **Confirm, beside the button:** Free · Instant (the "Free. Instant." line as two pills)
+- **Under an assistant reply that shows numbers (what it used, and when):** From your accounts, 11:42
+- **Talk to us, "What you tried" in plain words:** Started moving money · Looked at the overdraft · Chose to pay another way · Moved money · The transfer didn't go through · Face ID didn't recognise you · Undid the move · Froze the card
 - **Confirm button after Face ID:** Moving… then €25 moved (the amount she chose), then the Done screen. Build spec 2b ("Text states swap").
-- **Decline screen, money card:** This payment · In Current · Held for Netflix (pending) · Available · Still needed. The figures beside them come from the data (€42.60 with "Lidl · Sat 11:42" under it, €48.20, −€30.00, €18.20, €24.40) and always show cents, so the column lines up. The credit-only screen uses the same card. When the data can't load (E5) or the reason isn't stated (E4), the card shows only the payment row.
+- **Decline screen, money card:** In Current · Held for Netflix (with a Pending pill) · Available · Still needed. (Since decision 46 the payment itself leads the screen: the shop icon with a Declined pill, €42.60 struck through, and Lidl · Sat 11:42; the card holds the balances.) The figures beside them come from the data (€42.60 with "Lidl · Sat 11:42" under it, €48.20, −€30.00, €18.20, €24.40) and always show cents, so the column lines up. The credit-only screen uses the same card. When the data can't load (E5) or the reason isn't stated (E4), the card shows only the payment row.
 
 ## Optional scenarios H and I (keys H and I)
 

@@ -1972,3 +1972,290 @@ body {
   color: var(--disabled-ink);
   cursor: not-allowed;
 }
+
+/* ---------- Hierarchy, typography and pills (decisions 46–47) ----------
+   Four type sizes only: 28 titles, 17 body, 15 labels and secondary lines,
+   and the big amounts. Pills always carry words (never colour alone). */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--meta);
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.pill-accent {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.pill-ink {
+  background: var(--ink);
+  color: #fff;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+}
+
+/* Decline: the payment leads, then the reason, then the balances. */
+.pay-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pay-icon {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pay-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pay-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pay-amount-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pay-amount {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-meta {
+  font-size: var(--meta);
+  color: var(--body);
+}
+
+.title--decline {
+  margin-top: 8px;
+}
+
+.money-row dt .pill {
+  margin-left: 4px;
+}
+
+/* Confirm: From → To, then the amount, then what it means. */
+.transfer {
+  position: relative;
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 4px 16px;
+}
+
+.transfer-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.transfer-row + .transfer-arrow + .transfer-row {
+  border-top: 1px solid var(--line);
+}
+
+.acct-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.acct-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.acct-meta {
+  font-size: var(--meta);
+  font-weight: 400;
+  color: var(--body);
+}
+
+.acct-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.transfer-arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.amount-notes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: -8px;
+  text-align: center;
+}
+
+.app-footer .pill-row {
+  margin-bottom: 4px;
+}
+
+/* Status screens: an icon, then the title, then what's next. */
+.status-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-icon-accent {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.app-body--status .offer,
+.app-body--status .share {
+  width: 100%;
+  text-align: left;
+}
+
+/* Talk to us */
+.pill-wait {
+  gap: 6px;
+  padding: 6px 12px;
+  margin: -4px 0 0;
+}
+
+.share {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 4px 16px 12px;
+}
+
+.share-head {
+  width: 100%;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.share-head .receives-title {
+  margin: 0;
+}
+
+.share-chevron {
+  display: inline-flex;
+  transition: transform var(--acc-chevron, 250ms) var(--acc-ease, ease);
+}
+
+.share-chevron.is-open {
+  transform: scaleY(-1);
+}
+
+.share-pills {
+  justify-content: flex-start;
+}
+
+.receives-list {
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-note {
+  margin: 0 0 4px;
+  font-size: var(--meta);
+  font-weight: 600;
+  color: var(--body);
+}
+
+/* Under an AI reply with figures: what it used, and when. */
+.bubble .reply-source {
+  display: block;
+  margin: 8px 0 0;
+  font-size: var(--meta);
+  color: var(--body);
+}
+
+/* The Pending pill sits beside its label, white on the card. */
+.money-row dt:has(.pill) {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.money-card .pill {
+  background: #fff;
+  margin-left: 8px;
+}
+
+/* Status icons keep their size when the page scrolls. */
+.status-icon,
+.pay-icon {
+  flex-shrink: 0;
+}

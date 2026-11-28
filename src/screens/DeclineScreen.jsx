@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cssMs } from '../components/Motion.jsx';
 import AppScreen from '../components/AppScreen.jsx';
 import ButtonWithNote from '../components/ButtonWithNote.jsx';
-import { alerts, chat, chatButtons, decline, extraScenarios as xs, moneyCard } from '../copy.js';
+import { alerts, chat, chatButtons, decline, extraScenarios as xs, moneyCard, pass46, ui } from '../copy.js';
 import { eurCents } from '../format.js';
 
 export const SKELETON_MS = 800; // E5: how long the reason "loads" before the screen shows what it can
@@ -16,45 +16,69 @@ function PayOtherButton({ primary, onClick }) {
   );
 }
 
-// The money card answers "why?" at a glance: the payment, what's in Current,
-// what's held, what's available, and what's still needed. Every figure from
-// the data. `paymentOnly` (E4, E5): just the payment row, no balances.
-export function MoneyCard({ data, paymentOnly = false }) {
+// The payment leads (decision 46, as Revolut does): a shop icon with a
+// declined badge, the amount struck through (it wasn't charged), a Declined
+// pill, and the shop and time. Every figure from the data.
+export function PaymentHeader({ data }) {
   const p = data.payment;
   return (
+    <div className="pay-head">
+      <span className="pay-icon" aria-hidden="true">
+        <BagIcon />
+        <span className="pay-badge">
+          <svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M2 2l6 6M8 2 2 8" />
+          </svg>
+        </span>
+      </span>
+      <span className="pay-text">
+        <span className="pay-amount-row">
+          <s className="pay-amount">{eurCents(p.amount)}</s>
+          <span className="pill pill-ink">{pass46.declined}</span>
+        </span>
+        <span className="pay-meta">
+          {p.merchant} · {p.time}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+// The money card answers "why?" at a glance: what's in Current, what's held,
+// what's available, and what's still needed.
+export function MoneyCard({ data }) {
+  return (
     <dl className="money-card">
-      <div className="money-row money-payment">
-        <dt>
-          {moneyCard.thisPayment}
-          <span className="money-meta">
-            {p.merchant} · {p.time}
-          </span>
-        </dt>
-        <dd>{eurCents(p.amount)}</dd>
+      <div className="money-row">
+        <dt>{moneyCard.inCurrent}</dt>
+        <dd>{eurCents(data.current.balance)}</dd>
       </div>
-      {!paymentOnly && (
-        <>
-          <div className="money-row">
-            <dt>{moneyCard.inCurrent}</dt>
-            <dd>{eurCents(data.current.balance)}</dd>
-          </div>
-          {data.current.pending.map((h) => (
-            <div className="money-row" key={h.merchant}>
-              <dt>{moneyCard.held(h.merchant)}</dt>
-              <dd>−{eurCents(h.amount)}</dd>
-            </div>
-          ))}
-          <div className="money-row money-available">
-            <dt>{moneyCard.available}</dt>
-            <dd>{eurCents(data.current.available)}</dd>
-          </div>
-          <div className="money-row money-needed">
-            <dt>{moneyCard.stillNeeded}</dt>
-            <dd>{eurCents(data.needed)}</dd>
-          </div>
-        </>
-      )}
+      {data.current.pending.map((h) => (
+        <div className="money-row" key={h.merchant}>
+          <dt>
+            {moneyCard.held(h.merchant)} <span className="pill">{ui.pending}</span>
+          </dt>
+          <dd>−{eurCents(h.amount)}</dd>
+        </div>
+      ))}
+      <div className="money-row money-available">
+        <dt>{moneyCard.available}</dt>
+        <dd>{eurCents(data.current.available)}</dd>
+      </div>
+      <div className="money-row money-needed">
+        <dt>{moneyCard.stillNeeded}</dt>
+        <dd>{eurCents(data.needed)}</dd>
+      </div>
     </dl>
+  );
+}
+
+function BagIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" />
+      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+    </svg>
   );
 }
 
@@ -123,6 +147,8 @@ export default function DeclineScreen({
       <AppScreen
         title={xs.blockTitle}
         titleId="decline-title"
+        variant="decline"
+        hero={<PaymentHeader data={data} />}
         onSettings={onSettings}
         inert={inert}
         footer={
@@ -131,7 +157,6 @@ export default function DeclineScreen({
           </button>
         }
       >
-        <MoneyCard data={data} paymentOnly />
         <p className="body-text">{xs.blockOff}</p>
         <p className="body-text">{xs.helpline}</p>
       </AppScreen>
@@ -144,6 +169,8 @@ export default function DeclineScreen({
       <AppScreen
         title={alerts.S3.slice(0, i + 1)}
         titleId="decline-title"
+        variant="decline"
+        hero={<PaymentHeader data={data} />}
         onSettings={onSettings}
         inert={inert}
         footer={
@@ -158,7 +185,6 @@ export default function DeclineScreen({
         }
       >
         <p className="body-text">{alerts.S3.slice(i + 2)}</p>
-        <MoneyCard data={data} paymentOnly />
         {assistantOn && <p className="small-line">{decline.aiLine}</p>}
       </AppScreen>
     );
@@ -204,6 +230,8 @@ export default function DeclineScreen({
       <AppScreen
         title={decline.title}
         titleId="decline-title"
+        variant="decline"
+        hero={<PaymentHeader data={data} />}
         onSettings={onSettings}
         inert={inert}
         footer={
@@ -217,7 +245,6 @@ export default function DeclineScreen({
           </>
         }
       >
-        <MoneyCard data={data} paymentOnly />
         <p className="body-text" role="status">
           {chat.C13}
         </p>
@@ -232,6 +259,8 @@ export default function DeclineScreen({
     <AppScreen
       title={decline.title}
       titleId="decline-title"
+        variant="decline"
+        hero={<PaymentHeader data={data} />}
       onSettings={onSettings}
       inert={inert}
       reveal

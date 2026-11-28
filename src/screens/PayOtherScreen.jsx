@@ -1,5 +1,6 @@
 import AppScreen from '../components/AppScreen.jsx';
 import AlertOffer from '../components/AlertOffer.jsx';
+import { CardIcon } from '../components/Icons.jsx';
 import { chat, decline, trust } from '../copy.js';
 
 // Pay another way (button on the decline screen): the C5 line and the alert
@@ -9,6 +10,12 @@ export default function PayOtherScreen({ data, showOffer, offerAnswered, headsUp
     <AppScreen
       title={chat.C5}
       titleId="payother-title"
+      variant="status"
+      hero={
+        <span className="status-icon" aria-hidden="true">
+          <CardIcon size={32} />
+        </span>
+      }
       onBack={onBack}
       footer={
         <button type="button" className="btn btn-quiet" onClick={onTalk}>

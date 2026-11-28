@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { buttonLabel } from '../useChat.js';
-import { decline, feedback as fbCopy, settings, thinking as thinkingCopy, trust, ui } from '../copy.js';
+import { decline, feedback as fbCopy, pass46, settings, thinking as thinkingCopy, trust, ui } from '../copy.js';
 import { eur } from '../format.js';
 import { CloseIcon, LockIcon, Logo } from './Icons.jsx';
 import { cssMs, StreamText, ThinkingLine, useOpened } from './Motion.jsx';
@@ -217,6 +217,8 @@ function Message({ m, data, onFeedback, onTag }) {
         </span>
       )}
       {m.kind === 'assistant' ? <StreamText text={m.text} /> : <p>{m.text}</p>}
+      {/* What it used, and when: under any reply that shows a figure. */}
+      {m.kind === 'assistant' && m.text.includes('€') && <span className="reply-source">{pass46.source(data)}</span>}
       {m.kind === 'assistant' && (
         <div className="feedback">
           {m.feedback === 'no' && !m.feedbackTag ? (

@@ -21,7 +21,7 @@ const lines = {
   confirm: `${C.confirm.title(25)} ${C.confirm.freeInstant} ${C.confirm.need(d)}`,
   done: C.done.title(25), undo: C.done.undo, afterUndo: C.done.afterUndo(25),
   odDone: C.done.overdraft(25), offer1: C.alertOffer.afterWin, offer2: C.alertOffer.afterPayOther,
-  E1: C.errors.E1, E2: C.errors.E2, E3: C.errors.E3, handover: C.handover.text,
+  E1: C.errors.E1, E2: C.errors.E2, E3: C.errors.E3, handover: C.handover.title,
   canSee: C.settings.canSee, fraudAsk: C.backup.fraudAsk(d), fraudYes: C.backup.fraudYes, fraudNo: C.backup.fraudNo,
   ruleAsk: C.backup.ruleAsk, ruleActed: C.backup.ruleActed(d, 25),
   feedback: `${C.feedback.ask} ${C.feedback.yes} · ${C.feedback.no}`, feedbackThanks: C.feedback.thanks,
@@ -32,7 +32,7 @@ const lines = {
   ruleQ: C.ruleParts.question, ruleChoose: C.ruleParts.choose, ruleNote: C.ruleParts.note,
   fraudReleased: C.backup.fraudReleased,
   confirmSwap: `${C.confirm.moving} then ${C.confirm.moved(25)}`,
-  moneyCard: `${C.moneyCard.thisPayment} · ${C.moneyCard.inCurrent} · ${C.moneyCard.held(d.current.pending[0].merchant)} · ${C.moneyCard.available} · ${C.moneyCard.stillNeeded}`, overdraftAmount: `**Overdraft confirm (scenario 2):** ${C.ui.overdraftAmount}`,
+  moneyCard: `${C.moneyCard.inCurrent} · ${C.moneyCard.held(d.current.pending[0].merchant)} (with a Pending pill) · ${C.moneyCard.available} · ${C.moneyCard.stillNeeded}`, overdraftAmount: `**Overdraft confirm (scenario 2):** ${C.ui.overdraftAmount}`,
 };
 // Every other string in copy.js (labels, buttons, screen-reader text) must be
 // in the script too. Lines checked above as derived or as a template are

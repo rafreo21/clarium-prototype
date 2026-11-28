@@ -161,14 +161,14 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await freshChat();
   await type('I lost my card');
   await p.getByRole('button', { name: 'Talk to a person' }).click();
-  await p.getByRole('heading', { name: 'Talk to us' }).waitFor({ timeout: 4000 });
+  await p.getByRole('heading', { name: 'Connecting you to our team.' }).waitFor({ timeout: 4000 });
   check('C6 → Talk to a person reaches the handover', await has('Connecting you to our team.'));
 
   // ---- Person: C7 → handover with what the person receives ----
   await freshChat();
   await type('Why? I have money!');
   await type('can I talk to a person');
-  await p.getByRole('heading', { name: 'Talk to us' }).waitFor({ timeout: 4000 });
+  await p.getByRole('heading', { name: 'Connecting you to our team.' }).waitFor({ timeout: 4000 });
   await shot('c6-handover');
   const h = (await phone().innerText()).replace(/\s+/g, ' ');
   check('Handover: what we will share, in her words ("you")', h.includes("What we'll share") && h.includes('Not enough money in Current') && h.includes('€42.60') && h.includes('Lidl') && h.includes('Sat 11:42') && h.includes('Push → Decline screen → Chat') && h.includes('You: Why? I have money!') && h.includes('"can I talk to a person"'), h.slice(h.indexOf('What we'), h.indexOf('What we') + 400));
@@ -216,11 +216,11 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('After a move, handover offers no second move', !(await has('Move €25 from Savings (free)')));
   await p.getByRole('button', { name: 'Pay another way' }).click();
   await p.getByRole('button', { name: 'Back' }).click();
-  check('Done → Talk to us → Pay another way → Back returns to Talk to us, not the decline', (await (await settle(), p.locator('h1').innerText())) === 'Talk to us');
+  check('Done → Talk to us → Pay another way → Back returns to Talk to us, not the decline', (await (await settle(), p.locator('h1').innerText())) === 'Connecting you to our team.');
   await p.getByRole('button', { name: 'Back' }).click();
   check('…and Back again returns to Done', await has('€25 moved. You can try your card again now.') && !(await has('Not enough money in Current')));
   await p.getByRole('button', { name: /Undo this move/ }).click();
-  check('Undo still returns to the decline with the original numbers', await has('Move undone. €25 is back in Savings.') && await has('This payment Lidl · Sat 11:42 €42.60 In Current €48.20 Held for Netflix (pending) −€30.00 Available €18.20 Still needed €24.40'));
+  check('Undo still returns to the decline with the original numbers', await has('Move undone. €25 is back in Savings.') && await has('€42.60 Declined Lidl · Sat 11:42') && await has('In Current €48.20 Held for Netflix Pending −€30.00 Available €18.20 Still needed €24.40'));
   await p.getByRole('button', { name: 'Ask a question' }).click();
   const afterUndo = await type('Why? I have money!');
   check('Chat after undo uses the decline numbers (€48.20, €18.20)', afterUndo === C.chat.C1(d), afterUndo);

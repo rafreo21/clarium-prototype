@@ -28,7 +28,7 @@ import {
   RuleActedScreen,
   RulesScreen,
 } from './screens/BackupScreens.jsx';
-import { backup as backupCopy, extraScenarios as extraCopy, shownNames } from './copy.js';
+import { backup as backupCopy, extraScenarios as extraCopy, pass46 as passCopy, shownNames } from './copy.js';
 
 const DAYS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
@@ -350,14 +350,19 @@ export default function Prototype({
     const chatLines = chat.messages
       .filter((m) => m.kind === 'user' || m.kind === 'assistant')
       .map((m) => ({ who: m.kind, text: m.text }));
-    const tried = events
-      .entries()
-      .filter((e) => ['fix_tapped', 'faceid_fail', 'fix_failed', 'fix_done', 'undo', 'card_frozen'].includes(e.name))
-      .map((e) => (e.detail ? `${e.name} (${e.detail})` : e.name));
+    // In plain words, each once (decision 46): never raw event names.
+    const tried = [
+      ...new Set(
+        events
+          .entries()
+          .map((e) => passCopy.tried[`${e.name}:${e.detail}`] || passCopy.tried[e.name])
+          .filter(Boolean)
+      ),
+    ];
     const lastUser = [...chat.messages].reverse().find((m) => m.kind === 'user');
     return {
       reason: scenario.reasonUnknown ? '' : scenario.gamblingBlock ? extraCopy.blockTitle : declineCopy.title,
-      shown,
+      shown: [...new Set(shown)], // each screen once
       chat: chatLines,
       tried,
       wants: lastUser ? `"${lastUser.text}"` : `"${declineCopy.talk}"`,

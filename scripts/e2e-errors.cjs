@@ -76,7 +76,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('8 Trace: Escalation', (await traceRow('escalation')) === 'reason unknown → offer a person');
   await shot('e-c14', true);
   await p.getByRole('button', { name: 'Talk to a person' }).click();
-  await p.getByRole('heading', { name: 'Talk to us' }).waitFor({ timeout: 4000 });
+  await p.getByRole('heading', { name: 'Connecting you to our team.' }).waitFor({ timeout: 4000 });
   check('8 C14 → Talk to a person reaches the handover', await has('Connecting you to our team.'));
   await key('8'); await push();
   await p.getByRole('button', { name: 'Ask a question' }).click();

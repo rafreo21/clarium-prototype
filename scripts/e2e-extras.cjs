@@ -81,7 +81,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('I: the free fix is still first, and no credit', (await p.locator('.phone .btn-primary').innerText()) === 'Move €25 from Savings (free)' && !(await has('overdraft')));
   await shot('x-i');
   await p.locator('.tight-card').getByRole('button', { name: 'Talk to us' }).click();
-  check('I: its Talk to us opens the handover', (await (await settle(), p.locator('h1')).innerText()) === 'Talk to us');
+  check('I: its Talk to us opens the handover', (await (await settle(), p.locator('h1')).innerText()) === 'Connecting you to our team.');
 
   // H and I keys only with the panel open.
   await key('0');
