@@ -202,6 +202,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Back' }).click();
   await p.getByRole('button', { name: 'Back' }).click();
   check('Assistant off: no "Ask a question", no AI line', !(await has('Ask Clarium Assistant')) && !(await has('You can turn it off in Settings.')));
+  const offBtns = await p.locator('.actions button').allInnerTexts();
+  check('Assistant off: Move · Pay another way comes back · Talk to us (decision 51)', offBtns.join(' · ') === 'Move €25 from Savings (free) · Pay another way (no cost from us) · Talk to us', offBtns.join(' · '));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);

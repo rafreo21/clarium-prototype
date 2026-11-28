@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cssMs } from '../components/Motion.jsx';
 import AppScreen from '../components/AppScreen.jsx';
 import ButtonWithNote from '../components/ButtonWithNote.jsx';
-import { alerts, chat, chatButtons, decline, extraScenarios as xs, fix48, moneyCard, pass46, ui } from '../copy.js';
+import { alerts, chat, chatButtons, decline, extraScenarios as xs, fix48, moneyCard, pass46, trust, ui } from '../copy.js';
 import { eurCents } from '../format.js';
 
 export const SKELETON_MS = 800; // E5: how long the reason "loads" before the screen shows what it can
@@ -285,7 +285,8 @@ export default function DeclineScreen({
             <button type="button" className="btn btn-primary" onClick={onMove}>
               {decline.primary(data)}
             </button>
-            <PayOtherButton onClick={onPayOther} />
+            {/* One clear fix at the till: Pay another way only when the assistant is off (decision 51). */}
+            {!assistantOn && <PayOtherButton onClick={onPayOther} />}
             {askButton}
             {talkButton}
           </>
@@ -300,6 +301,7 @@ export default function DeclineScreen({
       <div className="t-stagger-line t-stagger-line--2">
         <MoneyCard data={data} />
         <p className="as-of">{moneyCard.asOf(data)}</p>
+        {!noSavings && <p className="not-charged">{trust.notCharged(data)}</p>}
       </div>
       {noSavings && eligible && <p className="credit-note">{decline.noCreditNeeded}</p>}
       {repeatedShortfalls && (

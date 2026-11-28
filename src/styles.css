@@ -2436,3 +2436,10 @@ body {
   font-size: var(--meta);
   color: var(--body);
 }
+
+/* Normal decline: what is still true, under the balances (decision 51). */
+.not-charged {
+  margin: 12px 0 0;
+  font-size: 17px;
+  color: var(--ink);
+}

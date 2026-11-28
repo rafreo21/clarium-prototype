@@ -52,7 +52,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   // ---- "No cost from us" under Pay another way, on every decline screen ----
   const payOtherLabel = async () => (await actionLabels()).find((t) => t.startsWith('Pay another way')).replace(' / ', ' ');
   await key('1'); await push();
-  check('Decline (normal): Pay another way / No cost from us', (await payOtherLabel()) === 'Pay another way (no cost from us)');
+  check('Decline (normal): no Pay another way, one clear fix (decision 51)', !(await actionLabels()).some((t) => t.startsWith('Pay another way')));
   await key('2'); await push();
   check('Decline (credit only): Pay another way / No cost from us', (await payOtherLabel()) === 'Pay another way (no cost from us)');
   await key('8'); await push();
@@ -164,8 +164,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Settings' }).click(); await talkHere('settings');
   await p.getByRole('button', { name: 'Back' }).click();
   await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click(); await talkHere('chat');
-  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
-  await p.getByRole('button', { name: /Pay another way/ }).click(); await talkHere('payother');
+  await p.getByLabel('Type a message').fill('I have cash'); await p.getByRole('button', { name: 'Send' }).click();
+  await p.getByRole('heading', { name: 'Pay with cash or another card.' }).waitFor({ timeout: 6000 }); await talkHere('payother');
   await p.getByRole('button', { name: 'Back' }).click();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await talkHere('confirm');
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click(); await p.waitForTimeout(200); await talkHere('faceid');

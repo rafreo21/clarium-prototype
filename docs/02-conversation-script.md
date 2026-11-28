@@ -95,8 +95,9 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 - **Title:** Not enough money in Current
 - **Body:** €18.20 available. €30 is held for a pending Netflix payment. You need €24.40 more for this €42.60 payment.
 - **Primary button:** Move €25 from Savings (free)
-- **Other buttons:** Pay another way · Ask Clarium Assistant (with the assistant's mark and an "AI" pill on the button; was "Ask a question") · Talk to us
-- **The "Pay another way" button (on every decline screen):** Pay another way (no cost from us)
+- **Other buttons:** Ask Clarium Assistant (with the assistant's mark and an "AI" pill on the button; was "Ask a question") · Talk to us. With the assistant off: Pay another way · Talk to us.
+- **The "Pay another way" button (where it's a real choice: credit only, assistant off, E1, E2, E4, handover; not on the normal decline screen, decision 51):** Pay another way (no cost from us)
+- **Under "Balances as of 11:42" (normal decline screen):** This €42.60 payment wasn't charged.
 - **Small line:** Clarium Assistant (AI) can help. You can turn it off in Settings.
 
 **Credit-only version (no savings)**

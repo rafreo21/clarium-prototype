@@ -38,8 +38,16 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('Primary button', await has('Move €25 from Savings (free)'));
   check('AI pill on the Ask Clarium Assistant button', await has('Ask Clarium Assistant AI') && !(await has('You can turn it off in Settings.')));
   const btns = await actionLabels();
-  check('Options cheapest first, each with its cost', JSON.stringify(btns) === JSON.stringify(['Move €25 from Savings (free)', 'Pay another way (no cost from us)', 'Ask Clarium Assistant AI', 'Talk to us']), JSON.stringify(btns));
+  check('One clear fix: Move · Ask Clarium Assistant · Talk to us (decision 51)', JSON.stringify(btns) === JSON.stringify(['Move €25 from Savings (free)', 'Ask Clarium Assistant AI', 'Talk to us']), JSON.stringify(btns));
+  check('"This €42.60 payment wasn\'t charged." under "Balances as of 11:42"', await has("Balances as of 11:42 This €42.60 payment wasn't charged."));
   check('Heading has focus on arrival', await p.evaluate(() => document.activeElement?.id === 'decline-title'));
+  const tabOrder = [];
+  await p.locator('.actions .btn-primary').focus();
+  for (let i = 0; i < 3; i++) {
+    tabOrder.push(await p.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.innerText.trim()));
+    await p.keyboard.press('Tab');
+  }
+  check('Keyboard order: Move, Ask Clarium Assistant, Talk to us', JSON.stringify(tabOrder) === JSON.stringify(['Move €25 from Savings (free)', 'Ask Clarium Assistant (AI)', 'Talk to us']), JSON.stringify(tabOrder));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
   await shot('3-confirm');
   check('Confirm title', await has('Move €25 from Savings to Current?'));
@@ -124,7 +132,11 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Back' }).click();
   await p.reload({ waitUntil: 'networkidle' });
   await p.getByRole('button', { name: /Clarium notification/ }).click();
-  await p.getByRole('button', { name: 'Pay another way' }).click();
+  // Pay another way is no longer on the normal decline (decision 51): reach it through the assistant (C5).
+  await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
+  await p.getByLabel('Type a message').fill('I have cash');
+  await p.getByRole('button', { name: 'Send' }).click();
+  await p.getByRole('heading', { name: 'Pay with cash or another card.' }).waitFor({ timeout: 6000 });
   await shot('9-payother');
   check('Pay another way: C5 line + offer', await has('Pay with cash or another card.') && await has('Want a heads-up when your Current balance gets low?'));
   await p.getByRole('button', { name: 'Talk to us' }).click();

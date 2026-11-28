@@ -7,7 +7,7 @@
 | Key | Does |
 | --- | --- |
 | **D** | Show / hide the demo panel (logic trace on the left, scenarios on the right) |
-| **1** | Happy path: push → decline → Move €25 → Face ID → "€25 moved." |
+| **1** | Happy path: push → decline (Move €25 · Ask Clarium Assistant · Talk to us) → Move €25 → Face ID → "€25 moved." |
 | **2** | Credit only (no savings): Pay another way first, overdraft with its cost |
 | **3** | "Why? I have money!": thinking states, then the facts (C1) |
 | **4** | "I didn't make this": freeze the card (C6) → "Your card is frozen." with three ticked lines |

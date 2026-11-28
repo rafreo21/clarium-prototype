@@ -80,7 +80,7 @@ The numbers must add up: €48.20 minus €30 pending = €18.20 available. €4
 ## 4. Screens, happy path (6)
 
 1. **Lock screen push.** Copy: script S1. Tap opens screen 2. (If the scenario is SMS-only, show screen 7 instead.)
-2. **Decline screen.** Title: the reason in plain words. Shows available balance, the pending Netflix payment, and how much is needed. Options, cheapest first: **Move €25 from Savings (free)** (primary), Pay another way, Ask a question, Talk to us. Small line: "Clarium Assistant (AI) can help. You can turn it off in Settings."
+2. **Decline screen.** Title: the reason in plain words. Shows available balance, the pending Netflix payment, and how much is needed. Options, cheapest first: **Move €25 from Savings (free)** (primary), Ask a question, Talk to us (Pay another way only with the assistant off; see 9d). Small line: "Clarium Assistant (AI) can help. You can turn it off in Settings."
 3. **Confirm.** "Move €25 from Savings to Current?" Amount editable (stepper or field), shows "You need €24.40". "Free. Instant." Button: Confirm with Face ID.
 4. **Face ID.** Simulated scan, about 1 second, then success.
 5. **Done.** Big and clear: "€25 moved. You can try your card again now." The bank can't finish the purchase; Ama has to retry. Secondary: Undo (within 10 minutes, an assumption we'd check).
@@ -243,6 +243,7 @@ Limits shown in the UI: never over the cap, never from credit, never twice in a 
 - **Demo panel:** tabs Scenarios / Errors / Events / Backup; an "eligible" switch; keys 1–9 and 0 only work while the panel is open and are ignored while typing.
 - **Logic trace:** part of step 4 (see section 7). **Events log:** section 7b.
 - **No Modal** transition.
+- **Pay another way (28 Nov, replaces "on every decline screen", BUILD-NOTES 33):** Pay another way shows where it's the free alternative to credit or a way out of a dead end (credit only, assistant off, E1, E2, E4, handover), not on the normal decline screen, so there's one clear fix at the till.
 - **Repo:** private GitHub repo clarium-prototype; .claude/skills/ gitignored.
 
 ## 9e. Animated SVG frames for the deck

@@ -80,10 +80,10 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await settle();
   await cap('end');
   const t7 = await box(['.title']);
-  // "Balances as of 11:42" belongs to the numbers: it appears with the card.
-  const i7 = await box(['.money-card', '.as-of']);
+  // "Balances as of 11:42" and "This €42.60 payment wasn't charged." belong to the numbers: they appear with the card.
+  const i7 = await box(['.money-card', '.as-of', '.not-charged']);
   const a7 = await box(['.app-footer']);
-  await setVis(['.title', '.money-card', '.as-of', '.app-footer'], 'hidden');
+  await setVis(['.title', '.money-card', '.as-of', '.not-charged', '.app-footer'], 'hidden');
   await cap('base');
   write({
     slide: '7 Happy path',
