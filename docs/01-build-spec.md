@@ -153,7 +153,7 @@ The demo panel gets an **Events** tab. Every event the real product would track 
 | --- | --- | --- |
 | decline_shown | Push or SMS appears | Start of every metric |
 | push_opened | Push tapped (with seconds since decline) | Push opened within 60 seconds |
-| fix_tapped (type) | Move, unfreeze, activate, overdraft, pay another way | Which fix people choose |
+| fix_tapped (type) | Move, unfreeze, activate, overdraft, pay another way; "(chat)" when tapped in the chat | Which fix people choose, and where |
 | faceid_ok / faceid_fail | Face ID result | Friction and security |
 | fix_done / fix_failed | Transfer succeeds or E1 | Fix completed |
 | retry_success (simulated) | Done screen shown | Main metric: succeeds within 10 minutes |
@@ -165,6 +165,7 @@ The demo panel gets an **Events** tab. Every event the real product would track 
 | card_frozen | Fraud flow | Guardrail: fraud |
 | undo | Undo tapped | Mistakes or second thoughts |
 | error_shown (code) | E1–E5 shown | Guardrail: where the fix breaks |
+| auto_topup_offered / accepted / declined | The top-up offer after an in-chat fix; Set it up; Not now | Whether people want the agent to act next time |
 
 At the top of the tab, a running summary: **time to fix** and **fixed: yes/no**. Reset (key 0) clears the log.
 
@@ -244,6 +245,7 @@ Limits shown in the UI: never over the cap, never from credit, never twice in a 
 - **Logic trace:** part of step 4 (see section 7). **Events log:** section 7b.
 - **No Modal** transition.
 - **Pay another way (28 Nov, replaces "on every decline screen", BUILD-NOTES 33):** Pay another way shows where it's the free alternative to credit or a way out of a dead end (credit only, assistant off, E1, E2, E4, handover), not on the normal decline screen, so there's one clear fix at the till.
+- **Fix inside the chat, and automatic top-ups (28 Nov, BUILD-NOTES 55):** the Move chip in the chat shows a confirm card in the conversation (same parts and rules as the Confirm screen, labelled Clarium, not the assistant); Face ID, the PIN fallback and E1 work as from the Confirm screen. After the move, a Clarium message (not AI) shows the result and Undo, then the assistant offers automatic top-ups once (Set it up → the G rule screen; Not now). The decline screen's Move button still opens the full Confirm screen. The fix happens where she asked. She still confirms with Face ID. The agent only acts later, inside a rule she sets.
 - **Transactions (28 Nov):** Back on the decline screen opens a Transactions list: the declined payment and the pending one, from the data only. Tapping the declined payment opens the decline screen again. Talk to us at the bottom.
 - **Repo:** private GitHub repo clarium-prototype; .claude/skills/ gitignored.
 

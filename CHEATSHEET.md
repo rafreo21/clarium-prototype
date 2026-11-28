@@ -9,20 +9,20 @@
 | **D** | Show / hide the demo panel (logic trace on the left, scenarios on the right) |
 | **1** | Happy path: push → decline (Move €25 · Ask Clarium Assistant · Talk to us) → Move €25 → Face ID → "€25 moved." |
 | **2** | Credit only (no savings): Pay another way first, overdraft with its cost. In chat, "I have money" says: pay with cash, another card or your phone wallet (nothing from us), or the overdraft (has a cost) |
-| **3** | "Why? I have money!": thinking states, then the facts (C1) |
+| **3** | "Why? I have money!": thinking states, then the facts (C1). Tap **Move €25 (free)**: a Clarium confirm card in the chat → Face ID → "€25 moved." → the assistant offers automatic top-ups (Set it up / Not now) |
 | **4** | "I didn't make this": freeze the card (C6) → "Your card is frozen." with three ticked lines |
 | **5** | AI unsure: two unclear messages ("hmm", "what does that mean") → offers a person (C12) |
 | **6** | Transfer fails once (E1): "The transfer didn't go through." with a "No money moved" pill; Try again works |
 | **7** | Face ID fails → PIN ("To move €25 from Savings", tries left, Cancel) → 3 wrong PINs → "paused for security" with "No money moved" (E2) |
 | **8** | Reason not stated (E4): Try again, Pay another way, Ask Clarium Assistant (C14) · **9** SMS only (tap "Open Clarium" under the text) · **0** Reset |
-| **F** / **G** | Backup: fraud block ("Was this you?") / delegated recovery (top-up rule) |
+| **F** / **G** | Backup: fraud block ("Was this you?") / delegated recovery (top-up rule). G is also reached live from key 3: "Set it up" after the in-chat move |
 | **H** / **I** | Optional: gambling block she set (no fix, helpline) / repeated shortfalls ("Money feeling tight?", never credit) |
 
 **Back** on the decline screen opens Transactions; tap the Lidl row to return. **Close (X)** on Done, Card frozen and E2 goes to Transactions. **Demo PIN: 1234** (shown in the panel). The Errors tab switches on E3 (offline banner) and E5 (data can't load). The Events tab shows time to fix.
 
 **Slide 8 (not the happy path).** Open the panel, then:
 1. **2**: tap the push. Point out that Pay another way comes first, the overdraft shows its cost, and "You don't have to use credit."
-2. **3**: the chat opens by itself. Point at the thinking lines, then the trace on the left: intent, context, checks.
+2. **3**: the chat opens by itself. Point at the thinking lines, then the trace on the left: intent, context, checks. Tap Move €25 (free): the card is labelled Clarium, not the assistant, and the trace says "The AI did not act." After Face ID, the offer bridges to G: the agent only acts later, inside a rule she sets.
 3. **4**: "I didn't make this payment" → Freeze with Face ID → card frozen. Mention "It was me after all" (never a dead end).
 4. If there's time, **5**: two unclear messages → offers a person.
 5. If there's time, **6**: Move → Face ID → "The transfer didn't go through." (No money moved) → Try again → Done.

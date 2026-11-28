@@ -3,6 +3,7 @@ import { buttonLabel } from '../useChat.js';
 import { decline, feedback as fbCopy, fix48, pass46, settings, thinking as thinkingCopy, trust, ui } from '../copy.js';
 import { eur } from '../format.js';
 import { CloseIcon, LockIcon, Logo } from './Icons.jsx';
+import { ConfirmCard, MovedCard } from './ChatMoveCard.jsx';
 import { cssMs, StreamText, ThinkingLine, useOpened } from './Motion.jsx';
 
 // Screen 8: the chat, as a bottom sheet over the decline screen.
@@ -11,7 +12,7 @@ import { cssMs, StreamText, ThinkingLine, useOpened } from './Motion.jsx';
 // name, Talk to us under it), a sender label on every reply (the safety step
 // has its own), the chips and the message box on a white dock, the send arrow
 // inside the field, and a taller sheet.
-export default function ChatSheet({ data, chat, onClose, onTalk }) {
+export default function ChatSheet({ data, chat, onClose, onTalk, onCard, onUndo, scanning }) {
   const [draft, setDraft] = useState('');
   const listRef = useRef(null);
   const headingRef = useRef(null);
@@ -98,7 +99,7 @@ export default function ChatSheet({ data, chat, onClose, onTalk }) {
         <div className="chat-list" ref={listRef} aria-live="polite">
           <p className="chat-ai-off">{fix48.aiOff}</p>
           {chat.messages.map((m) => (
-            <Message key={m.id} m={m} data={data} onFeedback={chat.feedback} onTag={chat.feedbackTag} />
+            <Message key={m.id} m={m} data={data} onFeedback={chat.feedback} onTag={chat.feedbackTag} onCard={onCard} onUndo={onUndo} scanning={scanning} />
           ))}
           {chat.thinking && (
             <p className="chat-thinking" role="status">
@@ -162,7 +163,16 @@ function Unfold({ children }) {
   );
 }
 
-function Message({ m, data, onFeedback, onTag }) {
+function Message({ m, data, onFeedback, onTag, onCard, onUndo, scanning }) {
+  if (m.kind === 'confirm') return <ConfirmCard m={m} data={data} onCard={onCard} scanning={scanning} />;
+  if (m.kind === 'moved') return <MovedCard m={m} onUndo={onUndo} />;
+  if (m.kind === 'system') {
+    return (
+      <p className="chat-system" role="status">
+        {m.text}
+      </p>
+    );
+  }
   if (m.kind === 'user') {
     return (
       <div className="bubble bubble-user">
@@ -218,9 +228,10 @@ function Message({ m, data, onFeedback, onTag }) {
           {settings.assistant}
         </span>
       )}
-      {m.kind === 'assistant' ? <StreamText text={m.text} /> : <p>{m.text}</p>}
+      {/* Only a new reply streams in; reopening the chat shows the old ones at once. */}
+      {m.kind === 'assistant' && Date.now() - (m.at || 0) < m.text.split(' ').length * 60 + 600 ? <StreamText text={m.text} /> : <p>{m.text}</p>}
       {/* What it used, and when: under any reply that shows a figure. */}
-      {m.kind === 'assistant' && m.text.includes('€') && <span className="reply-source">{pass46.source(data)}</span>}
+      {m.kind === 'assistant' && m.text.includes('€') && m.intent !== 'autoTopUp' && <span className="reply-source">{pass46.source(data)}</span>}
       {m.kind === 'assistant' && (
         <div className="feedback">
           {m.feedback === 'no' && !m.feedbackTag ? (

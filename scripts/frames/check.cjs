@@ -15,7 +15,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
 
 (async () => {
   const names = fs.readdirSync(dir).filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4)).sort();
-  check('14 frames', names.length === 14, String(names.length));
+  check('15 frames', names.length === 15, String(names.length));
   for (const n of names) {
     const svg = fs.readFileSync(path.join(dir, `${n}.svg`), 'utf8');
     const uri = 'data:image/svg+xml;base64,'.length + Math.ceil(Buffer.byteLength(svg) / 3) * 4;
@@ -83,7 +83,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   const page = await b.newPage({ reducedMotion: 'no-preference', viewport: { width: 1560, height: 1100 } });
   await page.goto('http://localhost:8765/index.html');
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
-  check('index.html: all 14 frames load in <img> tags', (await page.evaluate(() => [...document.images].filter((i) => i.naturalWidth > 0).length)) === 14);
+  check('index.html: all 15 frames load in <img> tags', (await page.evaluate(() => [...document.images].filter((i) => i.naturalWidth > 0).length)) === 15);
   await page.close();
   console.log(results.join('\n'));
   if (results.some((r) => r.startsWith('FAIL'))) process.exitCode = 1;

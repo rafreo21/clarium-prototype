@@ -15,7 +15,7 @@ export function buttonLabel(id, d) {
 }
 
 let nextId = 1;
-const msg = (m) => ({ id: nextId++, ...m });
+const msg = (m) => ({ id: nextId++, at: Date.now(), ...m });
 
 // Chat state and behaviour. `actions` are the app's own moves:
 // startMove, payOther, handover, freeze. Money never moves from here.
@@ -114,8 +114,19 @@ export function useChat({ data, events, actions, mode = null }) {
     switch (id) {
       case 'move':
       case 'moveFree':
+        // The fix happens where she asked: a confirm card in the chat (decision 55).
+        a.startMoveInChat();
+        break;
       case 'moveMoney':
         a.startMove();
+        break;
+      case 'setUpTopUp':
+        a.topUp(true);
+        break;
+      case 'notNowTopUp':
+        push({ kind: 'user', text: label });
+        setQuick([]);
+        a.topUp(false);
         break;
       case 'fixNow':
         if (d.savings.balance <= 0) {
@@ -172,5 +183,13 @@ export function useChat({ data, events, actions, mode = null }) {
     );
   };
 
-  return { messages, quick, thinking, busy, open, reset, send, button, feedback, feedbackTag };
+  // For the app's own moves in the chat (decision 55): add a message, change
+  // one (the confirm card's state), set the quick replies.
+  const update = (id, patch) => setMessages((list) => list.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+  const add = (m) => {
+    const made = msg(m);
+    setMessages((list) => [...list, made]);
+    return made.id;
+  };
+  return { messages, quick, thinking, busy, open, reset, send, button, feedback, feedbackTag, add, update, setQuick };
 }

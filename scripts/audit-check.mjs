@@ -17,7 +17,7 @@ const script = norm(fs.readFileSync(root + '/docs/02-conversation-script.md', 'u
 
 const dir = path.join(root, 'notes', 'audit');
 const lines = new Set();
-for (const f of ['happy-path', 'chat', 'panel', 'errors', 'backup', 'extras'].map((s) => s + '.json')) {
+for (const f of ['happy-path', 'chat', 'panel', 'errors', 'backup', 'extras', 'chatmove'].map((s) => s + '.json')) {
   for (const l of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))) lines.add(norm(l));
 }
 
@@ -63,7 +63,7 @@ const numbersIn = (l) =>
 
 // Ama's own words: what the tests and scenarios type into the chat (not app copy).
 const typed = norm(
-  ['scripts/e2e-chat.cjs', 'scripts/e2e-panel.cjs', 'scripts/e2e-errors.cjs', 'scripts/e2e-happy-path.cjs', 'src/scenarios.js']
+  ['scripts/e2e-chat.cjs', 'scripts/e2e-chatmove.cjs', 'scripts/e2e-panel.cjs', 'scripts/e2e-errors.cjs', 'scripts/e2e-happy-path.cjs', 'src/scenarios.js']
     .map((f) => fs.readFileSync(path.join(root, f), 'utf8'))
     .join('\n')
 );
@@ -111,7 +111,7 @@ for (const l of [...lines].sort()) {
   if (bad.length) report.badNumbers.push(`${l}  ← ${bad.join(', ')}`);
 }
 
-console.log(`${lines.size} different lines seen on the phone across the six browser suites`);
+console.log(`${lines.size} different lines seen on the phone across the seven browser suites`);
 const nWhy = Object.values(why).flat().length;
 console.log(`${lines.size - report.notInScript.length - report.chrome.length - nWhy} found word for word in the script`);
 for (const [reason, ls] of Object.entries(why)) console.log(`${ls.length} ${reason}: ${ls.join(' | ')}`);

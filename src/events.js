@@ -23,6 +23,9 @@ export const EVENTS = [
   'card_frozen',
   'undo',
   'error_shown',
+  'auto_topup_offered',
+  'auto_topup_accepted',
+  'auto_topup_declined',
 ];
 
 // fix_tapped types (build spec 7b: move, unfreeze, activate, overdraft, pay another way).
@@ -41,7 +44,8 @@ export function createEventLog(now = () => Date.now()) {
 
   function log(name, detail) {
     if (!EVENTS.includes(name)) throw new Error(`Unknown event: ${name}`);
-    if (name === 'fix_tapped' && !FIX_TYPES.includes(detail)) throw new Error(`Unknown fix type: ${detail}`);
+    // A fix tapped in the chat carries its source: "move (chat)" (decision 55).
+    if (name === 'fix_tapped' && !FIX_TYPES.includes(String(detail).replace(/ \(chat\)$/, ''))) throw new Error(`Unknown fix type: ${detail}`);
     if (name === 'decline_shown') start = now();
     const t = secondsSinceDecline();
     entries = [...entries, { name, detail: detail ?? null, t }];

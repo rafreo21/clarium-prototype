@@ -336,3 +336,15 @@ Small labels on screens, not said by the assistant.
 > Next time you're short at a till, should we top up from Savings automatically? Choose a limit: €25 · €50 · €100. You can change or turn this off any time.
 
 *After it acts:* We moved €25 from Savings so your €42.60 Lidl payment went through. Undo · Change your rule
+
+## Fix inside the chat, and automatic top-ups (decision 55)
+
+*When Ama taps "Move €25 (free)" in the chat, a confirm card appears in the conversation. It is labelled Clarium (with the logo), not the assistant: the rules move the money, the AI only suggested it. Same parts as the Confirm screen.*
+
+- **Card:** Move €25 from Savings to Current? · From Savings €620.00 → To Current · Available €18.20 · You need €24.40. · Free · Instant (pills) · Confirm with Face ID (primary) · Change amount (opens the full Confirm screen) · Cancel
+- **Cancel:** Cancelled. No money moved.
+- **Face ID fails:** the PIN screen, then back to the chat. **Transfer fails (E1), inside the card:** The transfer didn't go through. · No money moved (pill) · Try again · Talk to us
+- **After Face ID (a Clarium message, not the assistant, so no "Was this helpful?"):** the card closes to "Confirmed with Face ID", then: €25 moved. You can try your card again now. · Available in Current: €43.20 · Undo (caption: Available for 10 minutes). *After Undo:* Move undone. €25 is back in Savings.
+- **Then the assistant asks once (only after a successful move, never when the assistant is off, never pre-selected):** Want me to do this automatically next time you're short, up to €50? You can change or turn it off any time. *Chips:* Set it up · Not now
+- **Set it up:** opens Automatic top-ups (the G rule screen). After she confirms with Face ID, back in the chat: Done. Next time you're short at a till, I'll move up to €50 from Savings and tell you straight after.
+- **Not now:** the offer closes and isn't asked again in this session. On the chat path this replaces the low-balance heads-up offer; the heads-up stays on the Done screen for the button path.

@@ -3,8 +3,9 @@ import PhoneFrame from './components/PhoneFrame.jsx';
 import ChatSheet from './components/ChatSheet.jsx';
 import { freshData, checkNumbers, availableAfter } from './data.js';
 import { useChat, REPLY_MS } from './useChat.js';
-import { decline as declineCopy, done as doneCopy, errors as errorCopy, fix48 as fixCopy } from './copy.js';
+import { chatMove as chatMoveCopy, decline as declineCopy, done as doneCopy, errors as errorCopy, fix48 as fixCopy, panel as panelCopy } from './copy.js';
 import { DEMO_PIN } from './scenarios.js';
+import { eur } from './format.js';
 import LockScreen from './screens/LockScreen.jsx';
 import DeclineScreen from './screens/DeclineScreen.jsx';
 import ConfirmScreen, { stepperRange } from './screens/ConfirmScreen.jsx';
@@ -89,6 +90,11 @@ export default function Prototype({
   const [notice, setNotice] = useState(null);
   const [lockNotice, setLockNotice] = useState(null);
   const [offerAsked, setOfferAsked] = useState(false);
+  // In-chat fix (decision 55): the confirm card's message id, and whether the
+  // top-up offer was answered (asked once per session).
+  const [chatCard, setChatCard] = useState(null);
+  const [topUpAsked, setTopUpAsked] = useState(false);
+  const [ruleFrom, setRuleFrom] = useState(null); // 'chat' when the G rule screen was opened from the chat
   const [lowBalanceAlert, setLowBalanceAlert] = useState(false);
   const [backStack, setBackStack] = useState([]);
   const [navBack, setNavBack] = useState(false); // the last screen change was a step back
@@ -158,6 +164,113 @@ export default function Prototype({
     go('confirm');
   };
 
+  // The Move chip in the chat: a confirm card in the conversation, built from
+  // the same parts and rules as the Confirm screen. Nothing moves until Face ID.
+  const startMoveInChat = () => {
+    events.log('fix_tapped', 'move (chat)');
+    setNotice(null);
+    const amt = stepperRange(data).start;
+    setAmount(amt);
+    chat.setQuick([]);
+    setChatCard(chat.add({ kind: 'confirm', amount: amt, state: 'open' }));
+  };
+  const chatCardAction = (what) => {
+    if (what === 'confirm' || what === 'retry') scanFor('chatmove');
+    else if (what === 'cancel') {
+      chat.update(chatCard, { state: 'cancelled' });
+      chat.setQuick(['move', 'payOther', 'person']);
+    } else if (what === 'change') {
+      chat.update(chatCard, { state: 'handed' });
+      setChatOpen(false);
+      go('confirm');
+    } else if (what === 'talk') talk('decline');
+  };
+  // The money moved inside the chat: the card closes, Clarium (not the AI)
+  // says what happened, then the assistant asks once about automatic top-ups.
+  const chatMoved = () => {
+    const amt = amount;
+    const before = baseData;
+    setData(moveIn(baseData, amt, 'savings'));
+    setMoved({ amount: amt, before, via: 'savings', source: 'chat' });
+    events.log('fix_done', 'move (chat)');
+    events.log('retry_success', 'simulated');
+    chat.update(chatCard, { state: 'done' });
+    chat.add({
+      kind: 'moved',
+      amount: amt,
+      available: availableAfter(before, amt),
+      undone: false,
+      trace: { action: panelCopy.traceChatMove(amt) },
+    });
+    if (!topUpAsked && assistantOn) {
+      setTimeout(() => {
+        events.log('auto_topup_offered');
+        const limit = backupCopy.ruleLimits[1];
+        chat.add({
+          kind: 'assistant',
+          replyId: 'Offer',
+          intent: 'autoTopUp',
+          text: chatMoveCopy.offer(limit),
+          feedback: null,
+          trace: {
+            intent: 'none (offered after a successful move)',
+            context: `moved ${eur(amt)} with Face ID · savings ${eur(before.savings.balance - amt)}`,
+            guidance: 'ask once; never pre-selected',
+            action: `none until she sets the rule (Face ID); then only up to ${eur(limit)}`,
+            escalation: 'none',
+            checks: 'only after a successful move ✓ · assistant on ✓ · asked once ✓',
+          },
+        });
+        chat.setQuick(['setUpTopUp', 'notNowTopUp']);
+      }, REPLY_MS);
+    }
+  };
+  const chatUndo = (id) => {
+    events.log('undo');
+    setData(moved.before);
+    chat.update(id, { undone: true });
+    chat.add({ kind: 'system', text: doneCopy.afterUndo(moved.amount) });
+    setNotice(doneCopy.afterUndo(moved.amount));
+    setMoved(null);
+    chat.setQuick(['move', 'payOther', 'person']);
+  };
+  const topUp = (yes) => {
+    setTopUpAsked(true);
+    if (!yes) {
+      events.log('auto_topup_declined');
+      return;
+    }
+    events.log('auto_topup_accepted');
+    chat.setQuick([]);
+    setRuleLimit(backupCopy.ruleLimits[1]);
+    setRuleFrom('chat');
+    setChatOpen(false);
+    goFrom('decline', 'goffer');
+  };
+  // Back to the chat from the rule screen (saved, Not now, or Close).
+  const backToChat = (saved) => {
+    setRuleFrom(null);
+    if (saved) {
+      chat.add({
+        kind: 'assistant',
+        replyId: 'Rule set',
+        intent: 'autoTopUp',
+        text: chatMoveCopy.ruleDone(ruleLimit),
+        feedback: null,
+        trace: {
+          intent: 'none (rule saved by Ama with Face ID)',
+          context: `limit ${eur(ruleLimit)} · from Savings`,
+          guidance: 'say what the rule will do, and that she will be told',
+          action: `rule on: up to ${eur(ruleLimit)}, never from credit`,
+          escalation: 'none',
+          checks: 'set by Ama ✓ · Face ID ✓ · can be turned off in Settings ✓',
+        },
+      });
+    } else events.log('auto_topup_declined');
+    setChatOpen(true);
+    go('decline', true, true);
+  };
+
   const startOverdraft = () => {
     events.log('fix_tapped', 'overdraft');
     setChatOpen(false);
@@ -173,6 +286,24 @@ export default function Prototype({
 
   // Face ID (or the correct PIN) confirmed: do what it was for.
   const verified = () => {
+    if (faceIdFor === 'chatmove') {
+      setScanning(false);
+      if (screen !== 'decline') go('decline', true, true); // back from the PIN screen
+      if (transferFailsLeft > 0) {
+        setTransferFailsLeft((n) => n - 1);
+        events.log('fix_failed', 'move (chat)');
+        events.log('error_shown', 'E1');
+        chat.update(chatCard, { state: 'failed' });
+        return;
+      }
+      chatMoved();
+      return;
+    }
+    if (faceIdFor === 'rule' && ruleFrom === 'chat') {
+      setRuleOn(true);
+      backToChat(true);
+      return;
+    }
     if (faceIdFor === 'fraudYes') {
       go('fchecking'); // the risk rules decide, not the AI
       return;
@@ -306,6 +437,8 @@ export default function Prototype({
     events,
     actions: {
       startMove,
+      startMoveInChat,
+      topUp,
       payOther,
       freeze,
       closeChat: () => setChatOpen(false),
@@ -412,9 +545,9 @@ export default function Prototype({
           limit={ruleLimit}
           onLimit={setRuleLimit}
           onConfirm={() => scanFor('rule')}
-          onNotNow={() => go('gnone')}
+          onNotNow={() => (ruleFrom === 'chat' ? backToChat(false) : go('gnone'))}
           onTalk={() => talk('goffer')}
-          onClose={() => go('gnone', false, true)}
+          onClose={() => (ruleFrom === 'chat' ? backToChat(false) : go('gnone', false, true))}
         />
       );
       break;
@@ -486,7 +619,19 @@ export default function Prototype({
             inert={chatOpen}
           />
           {chatOpen && (
-            <ChatSheet data={declineData} chat={chat} onClose={() => setChatOpen(false)} onTalk={() => talk('decline')} />
+            <ChatSheet
+              data={declineData}
+              chat={chat}
+              onClose={() => {
+                setChatOpen(false);
+                // After a move in the chat, closing it shows where things stand: Done.
+                if (moved?.source === 'chat') go('done');
+              }}
+              onTalk={() => talk('decline')}
+              onCard={chatCardAction}
+              onUndo={chatUndo}
+              scanning={scanning}
+            />
           )}
         </>
       );
@@ -533,7 +678,7 @@ export default function Prototype({
           pin={DEMO_PIN}
           onOk={pinOk}
           onWrong={pinWrong}
-          purpose={faceIdFor === 'move' ? fixCopy.pinFor.move(amount) : fixCopy.pinFor[faceIdFor]}
+          purpose={faceIdFor === 'move' || faceIdFor === 'chatmove' ? fixCopy.pinFor.move(amount) : fixCopy.pinFor[faceIdFor]}
           triesLeft={3 - wrongPins}
           onCancel={() => go(pinFrom, false, true)}
           onTalk={() => talk(faceIdFor === 'overdraft' ? 'odconfirm' : faceIdFor === 'freeze' ? 'decline' : 'confirm')}
@@ -561,7 +706,7 @@ export default function Prototype({
           available={dataDown ? null : availableAfter(moved.before, moved.amount)}
           availableBefore={moved.before.current.available}
           viaOverdraft={moved.via === 'overdraft'}
-          showOffer
+          showOffer={moved?.source !== 'chat'}
           offerAnswered={offerAsked}
           headsUp={lowBalanceAlert}
           onHeadsUp={setLowBalanceAlert}

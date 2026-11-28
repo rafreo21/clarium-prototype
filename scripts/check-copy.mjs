@@ -51,6 +51,8 @@ const TEMPLATES = {
   'fix48.triesLeft': () => `${C.fix48.triesLeft(2)} · ${C.fix48.triesLeft(1)}`,
   'fix48.pinFor.move': () => C.fix48.pinFor.move(25),
   'fix48.openPayment': () => C.fix48.openPayment(d.payment.merchant),
+  'chatMove.offer': () => C.chatMove.offer(50),
+  'chatMove.ruleDone': () => C.chatMove.ruleDone(50),
 };
 const DERIVED = ['chat.C3notEligible', 'chatCredit.C1notEligible', 'chatCredit.C2notEligible', 'chatCredit.C3notEligible', 'chatCredit.C4notEligible', 'done.available'];
 const labelMiss = [];

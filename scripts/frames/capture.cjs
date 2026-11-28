@@ -201,17 +201,51 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await page.waitForSelector('.bubble-ai[data-reply="C1"]');
   await page.waitForTimeout(1800); // the reply has streamed in
   await cap('reply');
-  // Only the parts that change are embedded again (keeps slide 8 under 240 KB):
-  // the reply (where the thinking line was) and the new quick replies.
   const replyBox = await box(['.bubble-ai[data-reply="C1"]']);
   const quickBox = await box(['.quick']);
+  // Decision 55: the Move chip keeps her in the chat. The confirm card opens.
+  // (The thinking lines and the reply are in the live demo; the frame shows
+  // the card arriving in the chat, to stay under 65 KB.)
+  await page.getByRole('button', { name: 'Move €25 (free)' }).click();
+  await page.locator('.move-card[data-state="open"]').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(500);
+  await cap('card');
+  const cardBox = await box(['.move-card']);
+  await setVis(['.move-card'], 'hidden');
+  await cap('base');
   write({
     slide: '8 Not the happy path',
     layers: [
-      { img: 'think1' },
-      { img: 'think2', crop: thinkBox, at: 1100, out: 2100 },
-      { img: 'reply', crop: { ...replyBox, h: Math.max(replyBox.h, thinkBox.y + thinkBox.h - replyBox.y) }, at: 2100 },
-      { img: 'reply', crop: quickBox, at: 2100 },
+      { img: 'base' },
+      { img: 'card', crop: cardBox, at: 700, rise: 12 },
+    ],
+  });
+
+  // ---- 08d The fix in the chat: Face ID → "€25 moved." → the top-up offer ----
+  await start('08d-chat-moved', '3');
+  await page.waitForSelector('.bubble-ai[data-reply="C1"]');
+  await page.waitForTimeout(1800);
+  await page.getByRole('button', { name: 'Move €25 (free)' }).click();
+  await page.locator('.move-card[data-state="open"]').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(500);
+  await cap('card');
+  const tapOk = await center('.move-card .btn-primary');
+  await page.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await page.waitForTimeout(400);
+  const hudD = await box(['.faceid-hud', '.faceid-talk']);
+  await cap('scan');
+  await page.locator('.bubble-ai', { hasText: 'Want me to do this automatically' }).waitFor({ timeout: 6000 });
+  await page.waitForTimeout(2200); // the offer has streamed in
+  await cap('end');
+  const listD = await box(['.chat-list', '.chat-footer']);
+  write({
+    slide: '8b The fix in the chat',
+    taps: [{ ...tapOk, at: 700 }],
+    layers: [
+      { img: 'card' },
+      { dim: 0.72, at: 1000, out: 2000 },
+      { img: 'scan', crop: hudD, at: 1000, out: 2000 },
+      { img: 'end', crop: listD, at: 2000, rise: 8 },
     ],
   });
 

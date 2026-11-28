@@ -106,6 +106,9 @@ export const chatButtons = {
   // C6 (fraud): never a dead end
   freeze: 'Freeze with Face ID',
   itWasMe: 'It was me after all',
+  // After an in-chat move (decision 55)
+  setUpTopUp: 'Set it up',
+  notNowTopUp: 'Not now',
 };
 
 // Under every assistant reply.
@@ -295,6 +298,18 @@ export const fix48 = {
   txFromOverdraft: 'From your overdraft',
 };
 
+// The fix inside the chat, and the bridge to automatic top-ups (decision 55).
+// The card and the result come from Clarium's rules, not the assistant.
+export const chatMove = {
+  changeAmount: 'Change amount',
+  cancelled: 'Cancelled. No money moved.',
+  confirmed: 'Confirmed with Face ID',
+  offer: (limit) =>
+    `Want me to do this automatically next time you're short, up to ${eur(limit)}? You can change or turn it off any time.`,
+  ruleDone: (limit) =>
+    `Done. Next time you're short at a till, I'll move up to ${eur(limit)} from Savings and tell you straight after.`,
+};
+
 // Hierarchy, typography and trust pass (decision 46).
 export const pass46 = {
   declined: 'Declined', // pill beside the struck-through payment amount
@@ -431,6 +446,8 @@ export const ui = {
 // ---------- Demo panel (presenter only, never in the phone) ----------
 
 export const panel = {
+  traceSystem: 'Clarium (rules)',
+  traceChatMove: (amount) => `Move ${eur(amount)} (Ama confirmed with Face ID). The AI did not act.`,
   title: 'Demo panel',
   hint: 'D hides this panel. Keys 1–9, 0 and F to I switch scenarios while it is open.',
   extraNote: 'Optional: H and I',
