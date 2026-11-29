@@ -306,9 +306,9 @@ export const chatMove = {
   cancelled: 'Cancelled. No money moved.',
   confirmed: 'Confirmed with Face ID',
   offer: (limit) =>
-    `Want me to do this automatically next time you're short, up to ${eur(limit)}? You can change or turn it off any time.`,
+    `Want Clarium to top up automatically next time you're short, up to ${eur(limit)}? You can change or turn it off any time.`,
   ruleDone: (limit) =>
-    `Done. Next time you're short at a till, I'll move up to ${eur(limit)} from Savings and tell you straight after.`,
+    `Done. Next time you're short at a till, we'll move up to ${eur(limit)} from Savings and tell you straight after.`,
 };
 
 // Hierarchy, typography and trust pass (decision 46).

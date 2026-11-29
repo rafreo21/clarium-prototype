@@ -67,7 +67,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('Events: fix_tapped move (chat), faceid_ok, fix_done move (chat)', ev1.includes('fix_tapped:move (chat)') && ev1.includes('faceid_ok') && ev1.includes('fix_done:move (chat)'), ev1.join(', '));
   const tr = (await p.locator('.trace-card', { hasText: 'Clarium (rules)' }).first().innerText()).replace(/\s+/g, ' ');
   check('Logic trace: "Action: Move €25 (Ama confirmed with Face ID). The AI did not act."', tr.includes('Clarium (rules)') && tr.includes('Move €25 (Ama confirmed with Face ID). The AI did not act.'), tr);
-  await p.locator('.bubble-ai', { hasText: 'Want me to do this automatically' }).waitFor({ timeout: 4000 });
+  await p.locator('.bubble-ai', { hasText: 'Want Clarium to top up automatically' }).waitFor({ timeout: 4000 });
   check('Then the assistant asks once: up to €50, change or turn off any time', await has(C.chatMove.offer(50)));
   check('Offer chips: Set it up · Not now (neither pre-selected)', (await chips()).join(' · ') === 'Set it up · Not now' && (await p.locator('.quick .chip-primary').count()) === 0, (await chips()).join(' · '));
   check('auto_topup_offered logged', (await events()).includes('auto_topup_offered'));
@@ -101,7 +101,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await p.locator('.moved-card').nth(1).waitFor({ timeout: 6000 });
   await p.waitForTimeout(1200);
-  check('Asked once per session: no second offer', (await p.locator('.bubble-ai', { hasText: 'Want me to do this automatically' }).count()) === 1);
+  check('Asked once per session: no second offer', (await p.locator('.bubble-ai', { hasText: 'Want Clarium to top up automatically' }).count()) === 1);
 
   // ---- Cancel and Change amount ----
   await toCard('1');
@@ -137,7 +137,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   // ---- Only after a success; never with the assistant off; key 1 unchanged ----
   await toCard('1');
   await p.waitForTimeout(800);
-  check('No offer before a successful move', !(await has('Want me to do this automatically')));
+  check('No offer before a successful move', !(await has('Want Clarium to top up automatically')));
   await key('1');
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();

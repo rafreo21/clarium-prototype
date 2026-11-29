@@ -234,7 +234,7 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   await page.waitForTimeout(400);
   const hudD = await box(['.faceid-hud', '.faceid-talk']);
   await cap('scan');
-  await page.locator('.bubble-ai', { hasText: 'Want me to do this automatically' }).waitFor({ timeout: 6000 });
+  await page.locator('.bubble-ai', { hasText: 'Want Clarium to top up automatically' }).waitFor({ timeout: 6000 });
   await page.waitForTimeout(2200); // the offer has streamed in
   await cap('end');
   const listD = await box(['.chat-list', '.chat-footer']);
