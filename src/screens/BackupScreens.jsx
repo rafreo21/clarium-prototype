@@ -125,8 +125,18 @@ export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk, o
       }
     >
       <p className="body-text">{ruleParts.question}</p>
-      <div role="radiogroup" aria-labelledby="g-limit-label" className="limit-group">
-        <span id="g-limit-label" className="setting-label">
+      <RuleFields id="g-limit-label" limit={limit} onLimit={onLimit} />
+    </AppScreen>
+  );
+}
+
+// The rule's parts: the limit, the note, the three limits as ticked lines.
+// Shared by this screen and the in-chat card (decision 56).
+export function RuleFields({ id, limit, onLimit }) {
+  return (
+    <>
+      <div role="radiogroup" aria-labelledby={id} className="limit-group">
+        <span id={id} className="setting-label">
           {ruleParts.choose}
         </span>
         <div className="segmented segmented-wide">
@@ -146,7 +156,7 @@ export function RuleOfferScreen({ limit, onLimit, onConfirm, onNotNow, onTalk, o
       </div>
       <p className="free-line">{ruleParts.note}</p>
       <TickList items={guardrails} />
-    </AppScreen>
+    </>
   );
 }
 

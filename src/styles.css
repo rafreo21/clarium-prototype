@@ -2691,3 +2691,139 @@ body {
   font-size: var(--meta);
   color: var(--ink);
 }
+
+/* Cards in the chat (decisions 55–56): smaller buttons, still 48px to tap. */
+.move-card .btn,
+.moved-card .btn {
+  min-height: var(--tap);
+  padding: 0 18px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.move-card .segment {
+  min-height: var(--tap);
+  font-size: 15px;
+}
+.move-card .setting-label {
+  font-size: var(--meta);
+}
+.move-card .free-line {
+  font-size: var(--meta);
+}
+.move-card .tick-list li {
+  font-size: 15px;
+}
+.move-card .tick-list {
+  gap: 8px;
+}
+.move-card-links-center {
+  justify-content: center;
+}
+.move-card .limit-group {
+  gap: 6px;
+}
+
+/* Chat cards, quieter (the user: "not too big, simplicity is key").
+   Smaller type and tighter spacing; the tap areas stay 48px. */
+.move-card,
+.moved-card {
+  padding: 12px 14px 12px;
+}
+.move-card .pill-secure {
+  background: transparent;
+  padding: 0;
+  color: var(--body);
+  font-size: 13px;
+}
+.move-card-body {
+  gap: 10px;
+  padding-top: 8px;
+}
+.move-card-title,
+.moved-title {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.move-card .transfer {
+  padding: 0 12px;
+  border-radius: 10px;
+}
+.move-card .transfer-row {
+  gap: 10px;
+  padding: 8px 0;
+}
+.move-card .acct-icon {
+  width: 28px;
+  height: 28px;
+}
+.move-card .acct-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.move-card .acct-name {
+  font-size: 15px;
+  line-height: 19px;
+}
+.move-card .acct-meta {
+  font-size: 13px;
+  line-height: 17px;
+}
+.move-card .acct-value {
+  font-size: 15px;
+}
+.move-card .transfer-arrow {
+  width: 22px;
+  height: 22px;
+}
+.move-card .transfer-arrow svg {
+  width: 11px;
+  height: 11px;
+}
+.move-card .need-line {
+  font-size: 15px;
+}
+.move-card .pill-row {
+  gap: 6px;
+}
+.move-card .pill-accent {
+  font-size: 13px;
+  line-height: 20px;
+  padding: 0 8px;
+}
+.move-card-links .btn-link {
+  font-size: 15px;
+}
+.move-card .tick-list li {
+  font-size: 15px;
+  gap: 8px;
+}
+.move-card .tick-list .tick {
+  width: 20px;
+  height: 20px;
+}
+.move-card .tick-list {
+  gap: 4px;
+}
+.move-card .free-line,
+.move-card .setting-label {
+  font-size: 13px;
+}
+.moved-head {
+  gap: 10px;
+  margin-top: 8px;
+}
+.moved-line {
+  font-size: 15px;
+}
+.moved-row {
+  margin-top: 10px;
+  padding: 8px 12px;
+  font-size: 15px;
+}
+.moved-undo {
+  margin-top: 8px;
+}
+.moved-undo-note {
+  font-size: 13px;
+}

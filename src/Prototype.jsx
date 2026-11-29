@@ -94,7 +94,8 @@ export default function Prototype({
   // top-up offer was answered (asked once per session).
   const [chatCard, setChatCard] = useState(null);
   const [topUpAsked, setTopUpAsked] = useState(false);
-  const [ruleFrom, setRuleFrom] = useState(null); // 'chat' when the G rule screen was opened from the chat
+  const [ruleFrom, setRuleFrom] = useState(null); // 'chat' when the rule is set up from the chat
+  const [ruleCard, setRuleCard] = useState(null); // the in-chat rule card's message id (decision 56)
   const [lowBalanceAlert, setLowBalanceAlert] = useState(false);
   const [backStack, setBackStack] = useState([]);
   const [navBack, setNavBack] = useState(false); // the last screen change was a step back
@@ -244,13 +245,23 @@ export default function Prototype({
     chat.setQuick([]);
     setRuleLimit(backupCopy.ruleLimits[1]);
     setRuleFrom('chat');
-    setChatOpen(false);
-    goFrom('decline', 'goffer');
+    // Set up inside the chat (decision 56): a Clarium card, not a new page.
+    setRuleCard(chat.add({ kind: 'rule', state: 'open' }));
   };
-  // Back to the chat from the rule screen (saved, Not now, or Close).
+  const ruleCardAction = (what, v) => {
+    if (what === 'limit') setRuleLimit(v);
+    else if (what === 'confirm') scanFor('rule');
+    else if (what === 'notNow') {
+      chat.update(ruleCard, { state: 'declined' });
+      setRuleFrom(null);
+      events.log('auto_topup_declined');
+    }
+  };
+  // The rule was saved (or not) from the chat.
   const backToChat = (saved) => {
     setRuleFrom(null);
     if (saved) {
+      chat.update(ruleCard, { state: 'done', limit: ruleLimit });
       chat.add({
         kind: 'assistant',
         replyId: 'Rule set',
@@ -267,8 +278,8 @@ export default function Prototype({
         },
       });
     } else events.log('auto_topup_declined');
-    setChatOpen(true);
-    go('decline', true, true);
+    setScanning(false);
+    if (screen !== 'decline') go('decline', true, true); // back from the PIN screen
   };
 
   const startOverdraft = () => {
@@ -630,6 +641,8 @@ export default function Prototype({
               onTalk={() => talk('decline')}
               onCard={chatCardAction}
               onUndo={chatUndo}
+              onRule={ruleCardAction}
+              ruleLimit={ruleLimit}
               scanning={scanning}
             />
           )}

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { LockIcon, Logo, TickIcon, TransferStopIcon } from './Icons.jsx';
 import { cssMs, useOpened, SuccessCheck } from './Motion.jsx';
 import { FreeInstantPills, TransferCard } from './MoveParts.jsx';
-import { backup, chatMove, confirm, decline, done, fix48, ui } from '../copy.js';
+import { alertOffer, backup, chatMove, confirm, decline, done, fix48, ui } from '../copy.js';
+import { RuleFields } from '../screens/BackupScreens.jsx';
 import { eur } from '../format.js';
 
 // The fix inside the chat (decision 55). A Clarium card, not an assistant
@@ -112,7 +113,7 @@ export function MovedCard({ m, onUndo }) {
         {ui.wordmark}
       </span>
       <div className="moved-head">
-        <SuccessCheck size={40} />
+        <SuccessCheck size={30} />
         <div>
           <p className="moved-title">{title}</p>
           <p className="moved-line">{line}</p>
@@ -129,6 +130,70 @@ export function MovedCard({ m, onUndo }) {
           </button>
           <span className="moved-undo-note">{fix48.undoNote}</span>
         </div>
+      )}
+    </section>
+  );
+}
+
+// Automatic top-ups, set up inside the chat (decision 56). A Clarium card with
+// the same parts as the G rule screen. Nothing is on until Face ID.
+export function RuleCard({ m, limit, onRule, scanning }) {
+  const ref = useRef(null);
+  const headRef = useRef(null);
+  const shown = useOpened(ref);
+  const live = m.state === 'open';
+  useEffect(() => {
+    if (live) headRef.current?.focus();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [kept, setKept] = useState(true);
+  useEffect(() => {
+    if (live) return undefined;
+    const t = setTimeout(() => setKept(false), cssMs('--acc-collapse', 200) + 50);
+    return () => clearTimeout(t);
+  }, [live]);
+  return (
+    <section className="move-card" aria-labelledby={`rule-${m.id}`} data-state={m.state}>
+      <span className="sender sender-clarium">
+        <Logo size={16} />
+        {ui.wordmark}
+        <span className="pill pill-secure">
+          <LockIcon size={12} /> {ui.faceId}
+        </span>
+      </span>
+      {kept && (
+        <div ref={ref} className="t-acc" data-open={shown && live ? 'true' : 'false'}>
+          <div className="t-acc-panel">
+            <div className="t-acc-panel-inner" inert={live ? undefined : ''}>
+              <div className="move-card-body">
+                <h3 id={`rule-${m.id}`} className="move-card-title" tabIndex={-1} ref={headRef}>
+                  {backup.topUpsTitle}
+                </h3>
+                <RuleFields id={`rule-limit-${m.id}`} limit={limit} onLimit={(v) => onRule('limit', v)} />
+                <button type="button" className="btn btn-primary" onClick={() => onRule('confirm')} disabled={scanning}>
+                  {confirm.button}
+                </button>
+                <div className="move-card-links move-card-links-center">
+                  <button type="button" className="btn-link" onClick={() => onRule('notNow')}>
+                    {alertOffer.notNow}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {!live && (
+        <p className="move-card-summary">
+          {m.state === 'done' ? (
+            <>
+              <TickIcon /> {backup.topUpsTitle} · {backup.limitLabel} {eur(m.limit)} · {chatMove.confirmed}
+            </>
+          ) : (
+            <>
+              {backup.topUpsTitle} · {alertOffer.notNow}
+            </>
+          )}
+        </p>
       )}
     </section>
   );

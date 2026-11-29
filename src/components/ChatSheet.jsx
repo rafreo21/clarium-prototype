@@ -3,7 +3,7 @@ import { buttonLabel } from '../useChat.js';
 import { decline, feedback as fbCopy, fix48, pass46, settings, thinking as thinkingCopy, trust, ui } from '../copy.js';
 import { eur } from '../format.js';
 import { CloseIcon, LockIcon, Logo } from './Icons.jsx';
-import { ConfirmCard, MovedCard } from './ChatMoveCard.jsx';
+import { ConfirmCard, MovedCard, RuleCard } from './ChatMoveCard.jsx';
 import { cssMs, StreamText, ThinkingLine, useOpened } from './Motion.jsx';
 
 // Screen 8: the chat, as a bottom sheet over the decline screen.
@@ -12,7 +12,7 @@ import { cssMs, StreamText, ThinkingLine, useOpened } from './Motion.jsx';
 // name, Talk to us under it), a sender label on every reply (the safety step
 // has its own), the chips and the message box on a white dock, the send arrow
 // inside the field, and a taller sheet.
-export default function ChatSheet({ data, chat, onClose, onTalk, onCard, onUndo, scanning }) {
+export default function ChatSheet({ data, chat, onClose, onTalk, onCard, onUndo, onRule, ruleLimit, scanning }) {
   const [draft, setDraft] = useState('');
   const listRef = useRef(null);
   const headingRef = useRef(null);
@@ -99,7 +99,7 @@ export default function ChatSheet({ data, chat, onClose, onTalk, onCard, onUndo,
         <div className="chat-list" ref={listRef} aria-live="polite">
           <p className="chat-ai-off">{fix48.aiOff}</p>
           {chat.messages.map((m) => (
-            <Message key={m.id} m={m} data={data} onFeedback={chat.feedback} onTag={chat.feedbackTag} onCard={onCard} onUndo={onUndo} scanning={scanning} />
+            <Message key={m.id} m={m} data={data} onFeedback={chat.feedback} onTag={chat.feedbackTag} onCard={onCard} onUndo={onUndo} onRule={onRule} ruleLimit={ruleLimit} scanning={scanning} />
           ))}
           {chat.thinking && (
             <p className="chat-thinking" role="status">
@@ -163,7 +163,8 @@ function Unfold({ children }) {
   );
 }
 
-function Message({ m, data, onFeedback, onTag, onCard, onUndo, scanning }) {
+function Message({ m, data, onFeedback, onTag, onCard, onUndo, onRule, ruleLimit, scanning }) {
+  if (m.kind === 'rule') return <RuleCard m={m} limit={ruleLimit} onRule={onRule} scanning={scanning} />;
   if (m.kind === 'confirm') return <ConfirmCard m={m} data={data} onCard={onCard} scanning={scanning} />;
   if (m.kind === 'moved') return <MovedCard m={m} onUndo={onUndo} />;
   if (m.kind === 'system') {

@@ -240,12 +240,12 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   const listD = await box(['.chat-list', '.chat-footer']);
   write({
     slide: '8b The fix in the chat',
+    // The tap on Confirm, then the result and the offer (the Face ID scan is
+    // left out to stay under 65 KB; it's in 07b and the live demo).
     taps: [{ ...tapOk, at: 700 }],
     layers: [
       { img: 'card' },
-      { dim: 0.72, at: 1000, out: 2000 },
-      { img: 'scan', crop: hudD, at: 1000, out: 2000 },
-      { img: 'end', crop: listD, at: 2000, rise: 8 },
+      { img: 'end', crop: listD, at: 1300, rise: 8 },
     ],
   });
 
