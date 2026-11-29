@@ -449,6 +449,7 @@ export const ui = {
 export const panel = {
   traceSystem: 'Clarium (rules)',
   traceChatMove: (amount) => `Move ${eur(amount)} (Ama confirmed with Face ID). The AI did not act.`,
+  traceChatOverdraft: (amount) => `Use ${eur(amount)} of the overdraft (Ama confirmed with Face ID). The AI did not act.`,
   title: 'Demo panel',
   hint: 'D hides this panel. Keys 1–9, 0 and F to I switch scenarios while it is open.',
   extraNote: 'Optional: H and I',

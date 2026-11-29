@@ -94,6 +94,7 @@ export default function Prototype({
   // top-up offer was answered (asked once per session).
   const [chatCard, setChatCard] = useState(null);
   const [topUpAsked, setTopUpAsked] = useState(false);
+  const [chatCardVia, setChatCardVia] = useState('savings'); // 'savings' | 'overdraft'
   const [ruleFrom, setRuleFrom] = useState(null); // 'chat' when the rule is set up from the chat
   const [ruleCard, setRuleCard] = useState(null); // the in-chat rule card's message id (decision 56)
   const [lowBalanceAlert, setLowBalanceAlert] = useState(false);
@@ -169,17 +170,29 @@ export default function Prototype({
   // the same parts and rules as the Confirm screen. Nothing moves until Face ID.
   const startMoveInChat = () => {
     events.log('fix_tapped', 'move (chat)');
+    setChatCardVia('savings');
     setNotice(null);
     const amt = stepperRange(data).start;
     setAmount(amt);
     chat.setQuick([]);
     setChatCard(chat.add({ kind: 'confirm', amount: amt, state: 'open' }));
   };
-  const chatCardAction = (what) => {
-    if (what === 'confirm' || what === 'retry') scanFor('chatmove');
+  // Use your overdraft, from the details card in the chat (decision 59): the
+  // same kind of Clarium card, with the cost first. Never first, never pre-selected.
+  const startOverdraftInChat = (detailsId) => {
+    events.log('fix_tapped', 'overdraft (chat)');
+    chat.update(detailsId, { used: true });
+    chat.setQuick([]);
+    setChatCardVia('overdraft');
+    setChatCard(chat.add({ kind: 'confirm', via: 'overdraft', amount: data.suggested_move, state: 'open' }));
+  };
+  const chatCardAction = (what, id) => {
+    const od = chatCardVia === 'overdraft';
+    if (what === 'od') startOverdraftInChat(id);
+    else if (what === 'confirm' || what === 'retry') scanFor(od ? 'chatod' : 'chatmove');
     else if (what === 'cancel') {
       chat.update(chatCard, { state: 'cancelled' });
-      chat.setQuick(['move', 'payOther', 'person']);
+      chat.setQuick(od ? ['payOther', 'person'] : ['move', 'payOther', 'person']);
     } else if (what === 'change') {
       chat.update(chatCard, { state: 'handed' });
       setChatOpen(false);
@@ -189,21 +202,25 @@ export default function Prototype({
   // The money moved inside the chat: the card closes, Clarium (not the AI)
   // says what happened, then the assistant asks once about automatic top-ups.
   const chatMoved = () => {
-    const amt = amount;
+    const via = chatCardVia;
+    const amt = via === 'overdraft' ? data.suggested_move : amount;
     const before = baseData;
-    setData(moveIn(baseData, amt, 'savings'));
-    setMoved({ amount: amt, before, via: 'savings', source: 'chat' });
-    events.log('fix_done', 'move (chat)');
+    setData(moveIn(baseData, amt, via));
+    setMoved({ amount: amt, before, via, source: 'chat' });
+    events.log('fix_done', `${via === 'overdraft' ? 'overdraft' : 'move'} (chat)`);
+    if (via === 'overdraft') events.log('overdraft_used');
     events.log('retry_success', 'simulated');
     chat.update(chatCard, { state: 'done' });
     chat.add({
       kind: 'moved',
+      via,
       amount: amt,
       available: availableAfter(before, amt),
       undone: false,
-      trace: { action: panelCopy.traceChatMove(amt) },
+      trace: { action: via === 'overdraft' ? panelCopy.traceChatOverdraft(amt) : panelCopy.traceChatMove(amt) },
     });
-    if (!topUpAsked && assistantOn) {
+    // Automatic top-ups move from Savings, so they're offered only after a move from Savings.
+    if (via === 'savings' && !topUpAsked && assistantOn) {
       setTimeout(() => {
         events.log('auto_topup_offered');
         const limit = backupCopy.ruleLimits[1];
@@ -297,12 +314,12 @@ export default function Prototype({
 
   // Face ID (or the correct PIN) confirmed: do what it was for.
   const verified = () => {
-    if (faceIdFor === 'chatmove') {
+    if (faceIdFor === 'chatmove' || faceIdFor === 'chatod') {
       setScanning(false);
       if (screen !== 'decline') go('decline', true, true); // back from the PIN screen
       if (transferFailsLeft > 0) {
         setTransferFailsLeft((n) => n - 1);
-        events.log('fix_failed', 'move (chat)');
+        events.log('fix_failed', `${faceIdFor === 'chatod' ? 'overdraft' : 'move'} (chat)`);
         events.log('error_shown', 'E1');
         chat.update(chatCard, { state: 'failed' });
         return;
@@ -691,7 +708,7 @@ export default function Prototype({
           pin={DEMO_PIN}
           onOk={pinOk}
           onWrong={pinWrong}
-          purpose={faceIdFor === 'move' || faceIdFor === 'chatmove' ? fixCopy.pinFor.move(amount) : fixCopy.pinFor[faceIdFor]}
+          purpose={faceIdFor === 'move' || faceIdFor === 'chatmove' ? fixCopy.pinFor.move(amount) : faceIdFor === 'chatod' ? fixCopy.pinFor.overdraft : fixCopy.pinFor[faceIdFor]}
           triesLeft={3 - wrongPins}
           onCancel={() => go(pinFrom, false, true)}
           onTalk={() => talk(faceIdFor === 'overdraft' ? 'odconfirm' : faceIdFor === 'freeze' ? 'decline' : 'confirm')}

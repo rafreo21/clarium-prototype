@@ -8,7 +8,7 @@
 | --- | --- |
 | **D** | Show / hide the demo panel (logic trace on the left, scenarios on the right) |
 | **1** | Happy path: push → decline (Move €25 · Ask Clarium Assistant · Talk to us) → Move €25 → Face ID → "€25 moved." |
-| **2** | Credit only (no savings): Pay another way first, overdraft with its cost. In chat, "I have money" says: pay with cash, another card or your phone wallet (nothing from us), or the overdraft (has a cost) |
+| **2** | Credit only (no savings): Pay another way first, overdraft with its cost. In chat, "I have money" says: pay with cash, another card or your phone wallet (nothing from us), or the overdraft (has a cost). Overdraft details → Use your overdraft (credit) → a Clarium card with the cost → Face ID → "€25 from your overdraft." |
 | **3** | "Why? I have money!": thinking states, then the facts (C1). Tap **Move €25 (free)**: a Clarium confirm card in the chat → Face ID → "€25 moved." → the assistant offers automatic top-ups (Set it up opens a rule card in the chat / Not now) |
 | **4** | "I didn't make this": freeze the card (C6) → "Your card is frozen." with three ticked lines |
 | **5** | AI unsure: two unclear messages ("hmm", "what does that mean") → offers a person (C12) |

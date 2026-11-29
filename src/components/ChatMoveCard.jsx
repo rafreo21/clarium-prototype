@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LockIcon, Logo, TickIcon, TransferStopIcon } from './Icons.jsx';
 import { cssMs, useOpened, SuccessCheck } from './Motion.jsx';
-import { FreeInstantPills, TransferCard } from './MoveParts.jsx';
+import { FreeInstantPills, OverdraftFacts, TransferCard } from './MoveParts.jsx';
 import { alertOffer, backup, chatMove, confirm, decline, done, fix48, ui } from '../copy.js';
 import { RuleFields } from '../screens/BackupScreens.jsx';
 import { eur } from '../format.js';
@@ -15,6 +15,7 @@ export function ConfirmCard({ m, data, onCard, scanning }) {
   const headRef = useRef(null);
   const shown = useOpened(ref);
   const live = m.state === 'open' || m.state === 'failed';
+  const od = m.via === 'overdraft';
   useEffect(() => {
     if (live) headRef.current?.focus();
   }, [m.state]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -62,20 +63,33 @@ export function ConfirmCard({ m, data, onCard, scanning }) {
             ) : (
               <div className="move-card-body">
                 <h3 id={`card-${m.id}`} className="move-card-title" tabIndex={-1} ref={headRef}>
-                  {confirm.title(m.amount)}
+                  {od ? decline.useOverdraft : confirm.title(m.amount)}
                 </h3>
-                <TransferCard data={data} />
-                <div className="move-card-need">
-                  <p className="need-line">{confirm.need(data)}</p>
-                  <FreeInstantPills />
-                </div>
+                {od ? (
+                  <>
+                    {/* The cost first, as on the Overdraft confirm screen (decision 59). */}
+                    <OverdraftFacts data={data} />
+                    <p className="move-card-note">{decline.afterDays(data)}</p>
+                    <p className="need-line">{confirm.need(data)}</p>
+                  </>
+                ) : (
+                  <>
+                    <TransferCard data={data} />
+                    <div className="move-card-need">
+                      <p className="need-line">{confirm.need(data)}</p>
+                      <FreeInstantPills />
+                    </div>
+                  </>
+                )}
                 <button type="button" className="btn btn-primary" onClick={() => onCard('confirm')} disabled={scanning}>
                   {confirm.button}
                 </button>
-                <div className="move-card-links">
-                  <button type="button" className="btn-link" onClick={() => onCard('change')}>
-                    {chatMove.changeAmount}
-                  </button>
+                <div className={`move-card-links${od ? ' move-card-links-center' : ''}`}>
+                  {!od && (
+                    <button type="button" className="btn-link" onClick={() => onCard('change')}>
+                      {chatMove.changeAmount}
+                    </button>
+                  )}
                   <button type="button" className="btn-link" onClick={() => onCard('cancel')}>
                     {fix48.cancel}
                   </button>
@@ -90,12 +104,12 @@ export function ConfirmCard({ m, data, onCard, scanning }) {
         <p className="move-card-summary">
           {m.state === 'done' ? (
             <>
-              <TickIcon /> {confirm.title(m.amount)} · {chatMove.confirmed}
+              <TickIcon /> {od ? decline.useOverdraft : confirm.title(m.amount)} · {chatMove.confirmed}
             </>
           ) : m.state === 'cancelled' ? (
             chatMove.cancelled
           ) : (
-            confirm.title(m.amount)
+            od ? decline.useOverdraft : confirm.title(m.amount)
           )}
         </p>
       )}
@@ -105,9 +119,10 @@ export function ConfirmCard({ m, data, onCard, scanning }) {
 
 // The result, from Clarium (not the AI, so no "Was this helpful?").
 export function MovedCard({ m, onUndo }) {
-  const [title, line] = [done.title(m.amount).split('. ')[0] + '.', done.title(m.amount).split('. ').slice(1).join('. ')];
+  const full = m.via === 'overdraft' ? done.overdraft(m.amount) : done.title(m.amount);
+  const [title, line] = [full.split('. ')[0] + '.', full.split('. ').slice(1).join('. ')];
   return (
-    <section className="moved-card" aria-label={done.title(m.amount)}>
+    <section className="moved-card" aria-label={full}>
       <span className="sender sender-clarium">
         <Logo size={16} />
         {ui.wordmark}
@@ -123,7 +138,8 @@ export function MovedCard({ m, onUndo }) {
         <span>{done.available(m.available).replace(`: ${eur(m.available)}`, '')}</span>
         <strong>{eur(m.available)}</strong>
       </p>
-      {!m.undone && (
+      {/* No Undo for the overdraft, as on the Done screen (decision 59). */}
+      {!m.undone && m.via !== 'overdraft' && (
         <div className="moved-undo">
           <button type="button" className="btn btn-secondary btn-small" onClick={() => onUndo(m.id)}>
             {backup.undo}

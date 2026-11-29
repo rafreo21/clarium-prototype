@@ -1,5 +1,6 @@
 import AppScreen from '../components/AppScreen.jsx';
 import { SwapText } from '../components/Motion.jsx';
+import { OverdraftFacts } from '../components/MoveParts.jsx';
 import { confirm, decline, ui } from '../copy.js';
 import { eur } from '../format.js';
 
@@ -28,24 +29,7 @@ export default function OverdraftConfirmScreen({ data, onConfirm, onBack, onTalk
         </>
       }
     >
-      <dl className="od-facts">
-        <div>
-          <dt>{ui.overdraftAmount}</dt>
-          <dd>{eur(data.suggested_move)}</dd>
-        </div>
-        <div>
-          <dt>{ui.overdraftRate}</dt>
-          <dd>{data.overdraft.rate_text}</dd>
-        </div>
-        <div>
-          <dt>{ui.overdraftExample}</dt>
-          <dd>{data.overdraft.cost_example}</dd>
-        </div>
-        <div>
-          <dt>{decline.toRepay}</dt>
-          <dd>{decline.repayExample(data)}</dd>
-        </div>
-      </dl>
+      <OverdraftFacts data={data} />
       <p className="body-text">{decline.afterDays(data)}</p>
       <p className="free-line">{confirm.need(data)}</p>
     </AppScreen>

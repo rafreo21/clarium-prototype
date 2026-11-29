@@ -2827,3 +2827,26 @@ body {
 .moved-undo-note {
   font-size: 13px;
 }
+
+/* Use your overdraft from the chat (decision 59): one quiet button under the
+   details, and the cost card inside the Clarium card. */
+.od-chat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.od-use {
+  font-size: 15px;
+  padding: 0 16px;
+}
+.move-card .od-facts {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.move-card-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--body);
+}

@@ -198,6 +198,7 @@ function Message({ m, data, onFeedback, onTag, onCard, onUndo, onRule, ruleLimit
     const o = data.overdraft;
     return (
       <Unfold>
+      <div className="od-chat">
       <dl className="chat-card chat-card-list">
         <div>
           <dt>{ui.overdraftLimit}</dt>
@@ -212,6 +213,13 @@ function Message({ m, data, onFeedback, onTag, onCard, onUndo, onRule, ruleLimit
           <dd>{o.cost_example}</dd>
         </div>
       </dl>
+      {/* The whole flow in the chat (decision 59): never first, never pre-selected. */}
+      {onCard && !m.used && (
+        <button type="button" className="btn btn-secondary btn-small od-use" onClick={() => onCard('od', m.id)}>
+          {decline.useOverdraft}
+        </button>
+      )}
+      </div>
       </Unfold>
     );
   }

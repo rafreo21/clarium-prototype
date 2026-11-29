@@ -1,5 +1,5 @@
-import { confirm, moneyCard, pass46 } from '../copy.js';
-import { eurCents } from '../format.js';
+import { confirm, decline, moneyCard, pass46, ui } from '../copy.js';
+import { eur, eurCents } from '../format.js';
 
 // Shared by the Confirm screen and the in-chat confirm card (decision 55), so
 // both show the same From → To and the same "Free · Instant" (rules, not AI).
@@ -40,6 +40,31 @@ export function TransferCard({ data, dataDown = false }) {
       </div>
     </div>
     </>
+  );
+}
+
+// The overdraft's cost, one card: shared by the Overdraft confirm screen and
+// the in-chat overdraft card (decision 59).
+export function OverdraftFacts({ data }) {
+  return (
+    <dl className="od-facts">
+      <div>
+        <dt>{ui.overdraftAmount}</dt>
+        <dd>{eur(data.suggested_move)}</dd>
+      </div>
+      <div>
+        <dt>{ui.overdraftRate}</dt>
+        <dd>{data.overdraft.rate_text}</dd>
+      </div>
+      <div>
+        <dt>{ui.overdraftExample}</dt>
+        <dd>{data.overdraft.cost_example}</dd>
+      </div>
+      <div>
+        <dt>{decline.toRepay}</dt>
+        <dd>{decline.repayExample(data)}</dd>
+      </div>
+    </dl>
   );
 }
 

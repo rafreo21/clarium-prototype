@@ -12,6 +12,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
 (async () => {
   const root = path.resolve(__dirname, '..');
   const C = await import(path.join(root, 'src/copy.js'));
+  const { freshData } = await import(path.join(root, 'src/data.js'));
+  const credit = freshData(); credit.savings.balance = 0;
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const audit = await require('./audit.cjs').attach(p, 'chatmove');
@@ -133,6 +135,32 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Try again' }).click();
   await p.locator('.moved-card').waitFor({ timeout: 6000 });
   check('Try again → moved', (await events()).includes('fix_done:move (chat)'));
+
+  // ---- Credit only (key 2): the whole flow in the chat (decision 59) ----
+  await key('2');
+  await p.getByRole('button', { name: /Clarium notification/ }).click();
+  await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
+  await p.getByLabel('Type a message').fill('Why was it declined?');
+  await p.getByRole('button', { name: 'Send' }).click();
+  await p.waitForFunction(() => document.querySelectorAll('.bubble-ai[data-reply="C1"]').length === 1, null, { timeout: 8000 });
+  check('2: C1 names cash, another card or phone wallet first, then the overdraft with its cost', await has(C.chatCredit.C1(credit)));
+  check('2: quick replies keep Pay another way first', (await chips())[0] === 'Pay another way', (await chips()).join(' · '));
+  await p.getByRole('button', { name: 'Overdraft details' }).click();
+  await p.locator('.od-chat').waitFor();
+  const dlg = p.getByRole('dialog');
+  check('2: Overdraft details card, then one quiet "Use your overdraft (credit)" (not primary)', (await dlg.locator('.od-use').count()) === 1 && (await dlg.locator('.od-use.btn-primary').count()) === 0 && (await chips()).join(' · ') === 'Pay another way · Talk to a person');
+  await dlg.getByRole('button', { name: 'Use your overdraft (credit)' }).click();
+  await p.locator('.move-card[data-state="open"]').waitFor();
+  await p.waitForTimeout(350);
+  const odc = (await p.locator('.move-card[data-state="open"]').innerText()).replace(/\s+/g, ' ');
+  check('2: overdraft card shows the cost first: Amount, Interest, Example cost, To repay, After 30 days…', odc.includes('Use your overdraft (credit) Amount €25 Interest 19.9% a year Example cost about €0.40 if repaid in 30 days To repay about €25.40') && odc.includes('After 30 days') && odc.includes('Confirm with Face ID Cancel'), odc);
+  await dlg.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.locator('.moved-card').waitFor({ timeout: 6000 });
+  await p.waitForTimeout(1200);
+  const odm = (await p.locator('.moved-card').innerText()).replace(/\s+/g, ' ');
+  check('2: "€25 from your overdraft. You can try your card again now.", no Undo, no top-up offer', odm.includes('€25 from your overdraft. You can try your card again now.') && !odm.includes('Undo') && !(await has('Want Clarium to top up')), odm);
+  const ev2 = await events();
+  check('2: events fix_tapped / fix_done overdraft (chat), overdraft_used', ev2.includes('fix_tapped:overdraft (chat)') && ev2.includes('fix_done:overdraft (chat)') && ev2.includes('overdraft_used'), ev2.join(', '));
 
   // ---- Only after a success; never with the assistant off; key 1 unchanged ----
   await toCard('1');
