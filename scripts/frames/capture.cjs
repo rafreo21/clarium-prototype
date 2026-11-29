@@ -249,6 +249,42 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
     ],
   });
 
+  // ---- 08e Credit only, in the chat: C1, then Overdraft details (the cost) ----
+  await start('08e-credit-chat', '2');
+  await push();
+  await settle();
+  await page.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
+  await page.waitForTimeout(600);
+  await page.getByLabel('Type a message').fill('Why was it declined?');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await page.waitForSelector('.bubble-ai[data-reply="C1"]');
+  await page.waitForTimeout(2500); // the reply has streamed in
+  await page.getByRole('button', { name: 'Overdraft details' }).click();
+  await page.locator('.od-chat').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(900);
+  // The reply matters more than the header: scroll so all of C1 shows, with
+  // the cost card under it.
+  await page.evaluate(() => {
+    const list = document.querySelector('.chat-list');
+    const c1 = document.querySelector('.bubble-ai[data-reply="C1"]');
+    list.scrollTop += c1.getBoundingClientRect().top - list.getBoundingClientRect().top - 6;
+  });
+  await page.waitForTimeout(300);
+  await cap('end');
+  // The answer is there first; then "Overdraft details" and the cost card
+  // (with Use your overdraft) arrive. Drawn as one small layer, to stay
+  // under 65 KB.
+  const askBox = await box(['.bubble-user:last-of-type', '.od-chat']);
+  await setVis(['.bubble-user:last-of-type', '.od-chat'], 'hidden');
+  await cap('base');
+  write({
+    slide: '8 Not the happy path',
+    layers: [
+      { img: 'base' },
+      { img: 'end', crop: askBox, at: 900, rise: 8 },
+    ],
+  });
+
   // ---- 08c "I didn't make this payment", C6, freeze, card → lock ----
   await start('08c-fraud', '4');
   await page.waitForSelector('.bubble-ai[data-reply="C6"]');

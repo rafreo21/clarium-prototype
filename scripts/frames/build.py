@@ -45,6 +45,7 @@ FRAMES = [
     ('08a-credit-only', '8 Not the happy path', 'Pay another way first, overdraft cost, "You don\'t have to use credit."'),
     ('08b-have-money', '8 Not the happy path', '"Why? I have money!", thinking states, C1 reply, then the Move chip opens a Clarium confirm card in the chat'),
     ('08d-chat-moved', '8b The fix in the chat', 'Face ID in the chat → "€25 moved." (Clarium, not AI) → the automatic top-up offer'),
+    ('08e-credit-chat', '8 Not the happy path', 'Credit only in the chat: C1 (cash, another card or phone wallet, or the overdraft with its cost), then Overdraft details'),
     ('08c-fraud', '8 Not the happy path', '"I didn\'t make this payment", C6, freeze, card → lock'),
     ('11-settings', '11 Trust', 'Settings › Assistant: toggle, "What the assistant can see"'),
     ('b1a-was-this-you', 'Backup: fraud', '"Was this you?" Yes / No'),
@@ -54,7 +55,7 @@ FRAMES = [
     ('b2b-we-moved', 'Backup: delegated', '"We moved €25…" with Undo'),
     ('b2c-your-rules', 'Backup: delegated', 'Settings › Automatic top-ups'),
 ]
-BACKUP = []  # all 15 are made from the prototype now
+BACKUP = []  # all 16 are made from the prototype now
 
 
 def encode(img, quality):
