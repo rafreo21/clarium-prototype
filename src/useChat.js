@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { matchIntent, buildReply, BUTTON_REPLIES } from './chatRules.js';
 import { chat as chatCopy, chatButtons } from './copy.js';
 
-export const THINK_MS = 500; // each thinking line
+export const THINK_MS = 900; // each thinking line: long enough to read (decision 60)
 export const REPLY_MS = 250; // pause before a reply with no thinking line
 export const THEN_MS = 1200; // time to read a reply before its "Then" happens
 

@@ -93,9 +93,21 @@ export const BUTTON_REPLIES = {
 const noSavings = (d) => d.savings.balance <= 0;
 const eligible = (d) => d.overdraft.eligible === true;
 
-// Thinking lines (decision 12): balance before C1, C12, C13; pending as a
-// second line before C1; none for the others (C6 and C7 skip the AI).
-const THINKING = { C1: ['balance', 'pending'], C12: ['balance'], C13: ['balance'], C14: ['balance'] };
+// Thinking lines (decisions 12 and 60): every reply that looks at her money
+// shows what it's checking first. None for replies that don't use her data
+// (C5, C9, C10b, C11, C15), and none for C6 and C7 (they skip the AI).
+const THINKING = {
+  C1: ['balance', 'pending'],
+  C2: ['balance', 'savings'],
+  C4: ['balance'],
+  C8: ['balance'],
+  C10: ['balance'],
+  C12: ['balance'],
+  C13: ['balance'],
+  C14: ['balance'],
+};
+const thinkingFor = (id, d) =>
+  id === 'C3' ? (noSavings(d) ? ['overdraft', 'costs'] : ['savings', 'costs']) : THINKING[id] || [];
 
 // Build the reply for an intent. Returns
 // { id, intent, text, buttons, then, thinking, trace }.
@@ -220,7 +232,7 @@ export function buildReply(match, d, said, testText) {
     text,
     buttons,
     then,
-    thinking: THINKING[id] || [],
+    thinking: thinkingFor(id, d),
     trace: buildTrace(match, id, d, said, checks),
   };
 }

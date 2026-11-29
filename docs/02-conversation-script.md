@@ -283,7 +283,7 @@ Small labels on screens, not said by the assistant.
 - **Fraud block, "No" (key F):** If you need us now, call 0800 000 000.
 - **Delegated recovery (key G), rule offer and Settings:** Never over your limit. Never from credit. Never twice in a day without asking.
 - **Settings › Automatic top-ups (key G):** Automatic top-ups · Limit · Automatic moves
-- **Thinking lines (chat, build spec 2b):** Checking your balance… · Checking pending payments…
+- **Thinking lines (chat, build spec 2b; decision 60: every reply that looks at her money, 0.9 s each):** Checking your balance… · Checking pending payments… · Checking your Savings… · Checking your overdraft… · Checking the costs… *(C1: balance, pending · C2: balance, Savings · C3: Savings, costs, or with no savings: overdraft, costs · C4, C8, C10, C12, C13, C14: balance · none for C5, C6, C7, C9, C10b, C11, C15)*
 - **Use your overdraft (scenario 2), under the button and on the overdraft confirm:** Example cost: about €0.40 if repaid in 30 days (the data's example cost)
 - **Chat:** Type a message · Send · Close · Pending (on the pending-payment card) · Overdraft limit · Interest · Example cost (on the overdraft details card)
 - **Handover, what we'll share (the card Ama sees, about her, in the second person):** What we'll share · Reason · Amount · Merchant · Time · What you saw · Your chat so far · What you tried · What you want · Nothing yet · You (before her own lines in the chat)

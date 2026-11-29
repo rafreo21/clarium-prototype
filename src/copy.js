@@ -125,6 +125,9 @@ export const feedback = {
 export const thinking = {
   balance: 'Checking your balance…',
   pending: 'Checking pending payments…',
+  savings: 'Checking your Savings…',
+  overdraft: 'Checking your overdraft…',
+  costs: 'Checking the costs…',
 };
 
 const topicName = { mortgage: 'mortgages', loan: 'loans', investment: 'investments' };
