@@ -158,6 +158,7 @@ export const chat = {
   C12: (d) =>
     `I'm not sure, and I don't want to guess. Here's what I know: ${eur(d.current.available)} is available and you need ${eur(d.needed)} more. Would you like me to connect you to someone?`,
   C13: "I can't load your balance right now, so I won't guess. You can still move money yourself, pay another way, or talk to us.",
+  C15: "You're welcome. Anything else you'd like me to do for you?",
   C14: (d) =>
     `We can't see the exact reason for this one yet, so I won't guess. Here's what I can see: ${eur(d.current.available)} is available in Current. You can try again, pay another way, or talk to someone.`,
 };

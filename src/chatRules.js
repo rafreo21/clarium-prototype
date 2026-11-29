@@ -35,6 +35,8 @@ export const INTENTS = [
   { id: 'fix', reply: 'C2', test: W('fix|sort|sort it|move|transfer') },
   { id: 'otherWay', reply: 'C5', test: W('another card|cash|other way') },
   { id: 'offTopic', reply: 'C9', test: W('mortgage|mortgages|loan|loans|rate|rates|investment|investments|invest') },
+  // Last, so "thanks, but why?" still gets the real answer (decision 57).
+  { id: 'thanks', reply: 'C15', test: W('thanks|thank you|thank u|thx|ty|cheers') },
 ];
 
 // Short word lists (decision 10). Only French gets the French reply.
@@ -54,12 +56,14 @@ const OFF_TOPIC_NAME = (t) =>
 // 'dataDown' (E5). Then any question gets C14 / C13, but fraud, a person and
 // distress still win first.
 const FIRST_ALWAYS = ['fraud', 'person', 'distress'];
+const THANKS = INTENTS.find((i) => i.id === 'thanks').test;
 export function matchIntent(text, unclearInARow = 0, mode = null) {
   const t = text.toLowerCase().replace(/[’‘]/g, "'").trim();
   if (mode) {
     for (const it of INTENTS.filter((i) => FIRST_ALWAYS.includes(i.id))) {
       if (it.test instanceof RegExp ? it.test.test(t) : it.test(t)) return { intent: it.id, reply: it.reply, mode };
     }
+    if (THANKS.test(t) && !/\?/.test(t)) return { intent: 'thanks', reply: 'C15', mode };
     return mode === 'reasonUnknown'
       ? { intent: 'reasonUnknown', reply: 'C14', mode }
       : { intent: 'dataDown', reply: 'C13', mode };
@@ -142,6 +146,9 @@ export function buildReply(match, d, said, testText) {
         text = chat.C4(d);
         buttons = ['move', 'payOther'];
       }
+      break;
+    case 'C15':
+      text = chat.C15; // the quick replies stay as they were
       break;
     case 'C5':
       text = chat.C5;
@@ -277,6 +284,7 @@ const INTENT_NAMES = {
   unclearAgain: 'Unclear again',
   dataDown: "Data can't load",
   reasonUnknown: 'Question',
+  thanks: 'Thanks',
 };
 
 function buildTrace(match, id, d, said, checks) {
@@ -318,6 +326,7 @@ function buildTrace(match, id, d, said, checks) {
     C11: ['ask once, two buttons', 'Fix it now / Why it happened'],
     C12: [`fact first: ${eur(d.current.available)} available, ${eur(d.needed)} needed`, 'Offer a person'],
     C13: ["fact first: can't load the balance", 'Move money yourself, or a person'],
+    C15: ['polite: say you\'re welcome, ask what else', 'none; the options stay as they were'],
   };
   const escalation =
     id === 'C6'

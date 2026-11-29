@@ -238,6 +238,11 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   const small = await p.evaluate(() => [...document.querySelectorAll('.sheet button, .sheet input')].filter((el) => { const r = el.getBoundingClientRect(); return r.height < 48 || r.width < 48; }).map((el) => el.innerText || el.getAttribute('aria-label')));
   check('All chat controls at least 48 × 48', small.length === 0, small.join(', '));
 
+  // ---- Thanks (decision 57) ----
+  await freshChat();
+  await type('thank you');
+  await p.waitForTimeout(400);
+  check('"thank you" → "You\'re welcome. Anything else you\'d like me to do for you?"', (await lastAi().getAttribute('data-reply')) === 'C15' && (await lastAi().innerText()).includes("You're welcome. Anything else you'd like me to do for you?"));
   check('No requests outside localhost', external.length === 0, external.join(', '));
   check('No console errors or warnings', errors.length === 0, errors.join(' | '));
   console.log(results.join('\n'));

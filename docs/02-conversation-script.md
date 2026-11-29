@@ -227,6 +227,12 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 *In scenario 8 (E4), any question gets C14. Fraud, person and distress words still win first.*
 
+**C15. Thanks (decision 57)**
+
+> You're welcome. Anything else you'd like me to do for you?
+
+*When she types thanks or thank you (thx, ty, cheers). Matched last, so "thanks, but why?" still gets C1. The quick replies stay as they were. With E4 or E5, a plain thanks gets C15 too.*
+
 **Which channel does what** (each channel has one job)
 
 - **SMS:** the alert, the reason, and how to fix it (open the app, or a number to call). No link, no chat.

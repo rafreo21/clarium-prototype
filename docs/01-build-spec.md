@@ -109,6 +109,7 @@ Buttons go straight to their action. Only typed text is matched: lower-cased, on
 | 7 | Fix | "fix", "sort", "move", "transfer" | C2 | Go to screen 3 |
 | 8 | Other way | "another card", "cash", "other way" | C5 | Close, alert offer later |
 | 9 | Off topic | "mortgage", "loan", "rate", "investment" | C9 | Link out |
+| 9b | Thanks (decision 57) | "thanks", "thank you", "thx", "ty", "cheers" (only if nothing above matched) | C15 | None; the quick replies stay |
 | 10 | Other language | input has non-Latin letters or common words in French/Spanish/Portuguese | C10 | Reply in that language (one prepared example: French) |
 | 11 | Unclear | anything else, first time | C11 | Two buttons |
 | 12 | Unclear again | anything else, second time in a row | C12 | Handover offer |
