@@ -242,7 +242,10 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 ## Confirm and done
 
 - **Confirm:** Move €25 from Savings to Current? Free. Instant. You need €24.40.
-- **Done:** €25 moved. You can try your card again now.
+- **Confirm, main button (decision 61, the user asked):** Move €25 (the amount she chose). Then Face ID, then straight to Done (no "Moving…" / "€25 moved" on this button any more).
+- **Done:** €25 moved. You can try your card again now. *(The chat's result card keeps this line.)*
+- **Done screen, under the headline (decision 61, the user asked):** Now tap your card at the till again.
+- **Done screen, balance card (decision 61):** Available in Current: €43.20 on the left; on the right, an Undo link (screen readers: Undo moving €25). Shown for 10 minutes, then gone. Main button: Done. Then Talk to us.
 - **Undo:** Undo this move (available for 10 minutes). After undo: "Move undone. €25 is back in Savings." Back to the decline screen.
 - **After the win:** Want a heads-up when your balance gets low? Yes · Not now
 
@@ -312,7 +315,7 @@ Small labels on screens, not said by the assistant.
 - **Done, under Undo this move:** Available for 10 minutes
 - **Settings, two groups:** Assistant · Alerts. *Alerts row label:* Send alerts by. *What the assistant can see:* the three sentences as ticked lines.
 - **Credit only:** "You don't have to use credit." sits above the buttons, under the balances.
-- **Confirm button after Face ID:** Moving… then €25 moved (the amount she chose), then the Done screen. Build spec 2b ("Text states swap").
+- **Confirm button after Face ID:** Moving… then €25 moved (the amount she chose), then the Done screen. Build spec 2b ("Text states swap"). *(Since decision 61 only on the overdraft confirm; screen 2 goes straight to Done.)*
 - **Decline screen, money card:** In Current · Held for Netflix (with a Pending pill) · Available · Still needed. (Since decision 46 the payment itself leads the screen: the shop icon with a Declined pill, €42.60 struck through, and Lidl · Sat 11:42; the card holds the balances.) The figures beside them come from the data (€42.60 with "Lidl · Sat 11:42" under it, €48.20, −€30.00, €18.20, €24.40) and always show cents, so the column lines up. The credit-only screen uses the same card. When the data can't load (E5) or the reason isn't stated (E4), the card shows only the payment row.
 
 ## Optional scenarios H and I (keys H and I)

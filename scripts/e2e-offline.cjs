@@ -37,9 +37,9 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   const t0 = Date.now();
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor({ timeout: 6000 });
-  check('Offline: happy path push → Done', await has('€25 moved. You can try your card again now.'), `${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  check('Offline: happy path push → Done', await has('€25 moved. Now tap your card at the till again.'), `${((Date.now() - t0) / 1000).toFixed(1)} s`);
   await key('d');
   await key('3');
   await p.locator('.bubble-ai[data-reply="C1"]').waitFor({ timeout: 8000 });
@@ -59,7 +59,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await q.goto('file://' + path.resolve(__dirname, '..', 'artifact', 'clarium.html'));
   await q.getByRole('button', { name: /Clarium notification/ }).click();
   await q.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
-  await q.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await q.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await q.getByRole('heading', { name: /€\d+ moved/ }).waitFor({ timeout: 6000 });
   check('Offline: single-file build from disk, push → Done', true);
 

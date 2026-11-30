@@ -99,9 +99,9 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await shot('e-e3-decline');
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
   check('E3 banner on Confirm', await has(C.errors.E3));
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
-  check('E3 the fix still goes through: "€25 moved"', await has('€25 moved. You can try your card again now.') && await has(C.errors.E3));
+  check('E3 the fix still goes through: "€25 moved"', await has('€25 moved. Now tap your card at the till again.') && await has(C.errors.E3));
   await shot('e-e3-done');
   await sw('E3 Offline').click();
   check('E3 off: banner gone', !(await has(C.errors.E3)));
@@ -133,20 +133,20 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('E5 Confirm: amount editable, starts at €45 (payment rounded up), no "You need"', await has('Move €45 from Savings to Current?') && !(await has('You need')));
   await p.getByRole('button', { name: '€5 more' }).click();
   check('E5 Confirm: stepper works (€50)', await has('Move €50 from Savings to Current?'));
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
-  check('E5 Done: "€50 moved", no Available line (unknown)', await has('€50 moved. You can try your card again now.') && !(await has('Available in Current')));
+  check('E5 Done: "€50 moved", no Available line (unknown)', await has('€50 moved. Now tap your card at the till again.') && !(await has('Available in Current')));
   await sw("E5 Data can't load").click();
 
   // ---- error_shown for E1 and E2 ----
   await key('6'); await push();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: /didn't go through/ }).waitFor({ timeout: 4000 });
   check('E1 error_shown logged', (await events()).includes('error_shown:E1'));
   await key('7'); await push();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: 'Enter your PIN' }).waitFor({ timeout: 4000 });
   for (const c of '000000000000') await p.getByRole('button', { name: c, exact: true }).click();
   await p.getByRole('heading', { name: "For your security, we've paused this." }).waitFor({ timeout: 4000 });
@@ -170,7 +170,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: 'Pay with cash or another card.' }).waitFor({ timeout: 6000 }); await talkHere('payother');
   await p.getByRole('button', { name: 'Back' }).click();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await talkHere('confirm');
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click(); await p.waitForTimeout(200); await talkHere('faceid');
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click(); await p.waitForTimeout(200); await talkHere('faceid');
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400); await talkHere('done');
   await p.getByRole('button', { name: 'Talk to us' }).click();
   reach.handover = await has('Connecting you to our team.');
@@ -181,11 +181,11 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('heading', { name: 'Your card is frozen.' }).waitFor({ timeout: 4000 }); await talkHere('card frozen');
   await key('6'); await push();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: /didn't go through/ }).waitFor({ timeout: 4000 }); await talkHere('E1');
   await key('7'); await push();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: 'Enter your PIN' }).waitFor({ timeout: 4000 }); await talkHere('PIN');
   for (const c of '000000000000') await p.getByRole('button', { name: c, exact: true }).click();
   await p.getByRole('heading', { name: "For your security, we've paused this." }).waitFor({ timeout: 4000 }); await talkHere('E2');

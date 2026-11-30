@@ -2850,3 +2850,33 @@ body {
   font-size: 13px;
   color: var(--body);
 }
+
+/* Screen 3 (decision 61): the balance on the left, Undo as a link on the
+   right of the same card (48px to tap), gone after 10 minutes. */
+.available-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.available-row-bare {
+  width: 100%;
+  justify-content: flex-end;
+}
+.undo-link {
+  flex: none;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.available-row {
+  padding: 4px 8px 4px 16px;
+  min-height: 56px;
+}
+.available-row > span {
+  white-space: nowrap;
+}

@@ -91,7 +91,7 @@ const measure = () => {
   await hide.evaluate((n) => n.remove());
   await click(/Clarium notification/); await take('decline');
   await click('Move €25 from Savings (free)'); await click('€5 more'); await take('confirm');
-  await click('Confirm with Face ID'); await p.waitForTimeout(300); await take('Face ID scan');
+  await click(/^(Confirm with Face ID|Move €\d+)$/); await p.waitForTimeout(300); await take('Face ID scan');
   await p.waitForSelector('.faceid-glyph.is-ok'); await take('Face ID tick');
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await take('done');
   await key('d'); await take('demo panel');
@@ -100,9 +100,9 @@ const measure = () => {
   await key('2'); await click(/Clarium notification/); await take('decline, credit only');
   await key('4'); await p.locator('.bubble-ai[data-reply="C6"]').waitFor(); await p.waitForTimeout(1200);
   await click('Freeze with Face ID'); await p.getByRole('heading', { name: 'Your card is frozen.' }).waitFor({ timeout: 5000 }); await take('card frozen');
-  await key('6'); await click(/Clarium notification/); await click('Move €25 from Savings (free)'); await click('Confirm with Face ID');
+  await key('6'); await click(/Clarium notification/); await click('Move €25 from Savings (free)'); await click(/^(Confirm with Face ID|Move €\d+)$/);
   await p.getByRole('heading', { name: /didn't go through/ }).waitFor({ timeout: 5000 }); await take('E1');
-  await key('7'); await click(/Clarium notification/); await click('Move €25 from Savings (free)'); await click('Confirm with Face ID');
+  await key('7'); await click(/Clarium notification/); await click('Move €25 from Savings (free)'); await click(/^(Confirm with Face ID|Move €\d+)$/);
   await p.getByRole('heading', { name: 'Enter your PIN' }).waitFor({ timeout: 5000 }); await click('1'); await click('1'); await click('1'); await click('1'); await take('PIN, wrong');
   await p.locator('.scenario', { hasText: 'Reason not stated' }).click(); await p.waitForTimeout(300); // digit keys belong to the PIN pad here
   await click(/Clarium notification/); await take('reason not stated');

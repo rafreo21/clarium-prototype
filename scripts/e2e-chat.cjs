@@ -205,15 +205,15 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   const offBtns = await p.locator('.actions button').allInnerTexts();
   check('Assistant off: Move · Pay another way comes back · Talk to us (decision 51)', offBtns.join(' · ') === 'Move €25 from Savings (free) · Pay another way (no cost from us) · Talk to us', offBtns.join(' · '));
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
-  check('Assistant off: the fix still works with buttons', await has('€25 moved. You can try your card again now.'));
+  check('Assistant off: the fix still works with buttons', await has('€25 moved. Now tap your card at the till again.'));
 
   // ---- Regression (27 Nov): after a move, nothing leads back to the decline screen ----
   await p.goto(url, { waitUntil: 'networkidle' });
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   await p.getByRole('button', { name: 'Talk to us' }).click();
   check('After a move, handover offers no second move', !(await has('Move €25 from Savings (free)')));
@@ -221,8 +221,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Back' }).click();
   check('Done → Talk to us → Pay another way → Back returns to Talk to us, not the decline', (await (await settle(), p.locator('h1').innerText())) === 'Connecting you to our team.');
   await p.getByRole('button', { name: 'Back' }).click();
-  check('…and Back again returns to Done', await has('€25 moved. You can try your card again now.') && !(await has('Not enough money in Current')));
-  await p.getByRole('button', { name: /Undo this move/ }).click();
+  check('…and Back again returns to Done', await has('€25 moved. Now tap your card at the till again.') && !(await has('Not enough money in Current')));
+  await p.getByRole('button', { name: /^Undo moving €\d+$/ }).click();
   check('Undo still returns to the decline with the original numbers', await has('Move undone. €25 is back in Savings.') && await has('€42.60 Declined Lidl · Sat 11:42') && await has('In Current €48.20 Held for Netflix Pending −€30.00 Available €18.20 Still needed €24.40'));
   await p.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
   const afterUndo = await type('Why? I have money!');

@@ -82,7 +82,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('radio', { name: '€50' }).click();
   check('G1 choose €50', (await p.getByRole('radio', { name: '€50' }).getAttribute('aria-checked')) === 'true');
   await shot('b-g1-offer');
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('button', { name: /Clarium notification/ }).waitFor({ timeout: 4000 });
   check('G2 notification: "We moved €25 from Savings so your €42.60 Lidl payment went through."', await has(C.backup.ruleActed(d, 25)));
   await shot('b-g2-push');

@@ -3,7 +3,7 @@ import PhoneFrame from './components/PhoneFrame.jsx';
 import ChatSheet from './components/ChatSheet.jsx';
 import { freshData, checkNumbers, availableAfter } from './data.js';
 import { useChat, REPLY_MS } from './useChat.js';
-import { chatMove as chatMoveCopy, decline as declineCopy, done as doneCopy, errors as errorCopy, fix48 as fixCopy, panel as panelCopy } from './copy.js';
+import { EXAMPLES, chatMove as chatMoveCopy, decline as declineCopy, done as doneCopy, errors as errorCopy, fix48 as fixCopy, panel as panelCopy } from './copy.js';
 import { DEMO_PIN } from './scenarios.js';
 import { eur } from './format.js';
 import LockScreen from './screens/LockScreen.jsx';
@@ -360,7 +360,7 @@ export default function Prototype({
     const amt = via === 'overdraft' ? data.suggested_move : amount;
     const before = baseData;
     setData(moveIn(baseData, amt, via));
-    setMoved({ amount: amt, before, via });
+    setMoved({ amount: amt, before, via, at: Date.now() });
     events.log('fix_done', faceIdFor);
     if (via === 'overdraft') events.log('overdraft_used');
     go('done');
@@ -372,7 +372,8 @@ export default function Prototype({
   // the fix is never held up. A failed transfer goes straight to E1.
   const faceIdOk = () => {
     events.log('faceid_ok');
-    if (screen !== 'confirm' && screen !== 'odconfirm') {
+    // Screen 2 (Confirm): Face ID, then straight to Done (decision 61).
+    if (screen !== 'odconfirm') {
       verified();
       return;
     }
@@ -685,7 +686,6 @@ export default function Prototype({
           setAmount={setAmount}
           onConfirm={() => scanFor('move')}
           onBack={() => go('decline', false, true)}
-          phase={movePhase}
           onTalk={() => talk('confirm')}
           dataDown={dataDown}
         />
@@ -742,6 +742,8 @@ export default function Prototype({
           onHeadsUp={setLowBalanceAlert}
           onOffer={answerOffer}
           onUndo={undo}
+          undoUntil={(moved.at ?? Date.now()) + EXAMPLES.undoMinutes * 60000}
+          onDone={() => go('transactions', false, true)}
           onTalk={() => talk('done')}
           onClose={() => go('transactions', false, true)}
         />

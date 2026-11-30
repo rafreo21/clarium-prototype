@@ -53,6 +53,7 @@ const TEMPLATES = {
   'fix48.openPayment': () => C.fix48.openPayment(d.payment.merchant),
   'chatMove.offer': () => C.chatMove.offer(50),
   'chatMove.ruleDone': () => C.chatMove.ruleDone(50),
+  'done.undoName': () => C.done.undoName(25),
 };
 const DERIVED = ['chat.C3notEligible', 'chatCredit.C1notEligible', 'chatCredit.C2notEligible', 'chatCredit.C3notEligible', 'chatCredit.C4notEligible', 'done.available'];
 const labelMiss = [];

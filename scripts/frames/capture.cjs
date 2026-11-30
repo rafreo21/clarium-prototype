@@ -112,36 +112,23 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
       .t-success-check[data-state='in'] { animation: none !important; opacity: 1 !important; }
       .t-success-check svg path { animation: none !important; stroke-dashoffset: 0 !important; }`,
   });
-  await page.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  // Decision 61: "Move €25" → Face ID → Done (no button text swap any more).
+  // The frame ends back on screen 2, as the deck shows it.
+  await page.getByRole('button', { name: 'Move €25', exact: true }).click();
   await page.waitForTimeout(400);
   const hud7 = await box(['.faceid-hud', '.faceid-talk']);
   await cap('scan');
   await page.waitForSelector('.faceid-glyph.is-ok');
   await page.waitForTimeout(20);
   await cap('tick');
-  // Text states swap on the button: "Moving…", then "€25 moved".
-  await page.locator('.app-footer .btn-primary', { hasText: 'Moving…' }).waitFor({ timeout: 3000 });
-  await page.waitForTimeout(330);
-  await cap('moving');
-  // "€25 moved" (the button's next label, copy.js confirm.moved) lasts only a
-  // moment before Done opens, too short to capture reliably: write it into
-  // the button straight after "Moving…" and take just the button.
-  await page.evaluate(() => {
-    document.querySelector('.app-footer .btn-primary .t-text-swap').textContent = '€25 moved';
-  });
-  await page.locator('.app-footer .btn-primary').screenshot({ path: path.join(dir, 'moved-btn.png') });
   write({
     slide: '7 Happy path',
     tap: { ...tap7, at: 900 },
-    // Only the parts that change are embedded again (keeps the frame small).
-    // The overlay goes before the end: the frame ends on "€25 moved".
     layers: [
       { img: 'confirm' },
       { dim: 0.72, at: 1100, out: 2500 },
       { img: 'scan', crop: hud7, at: 1100, out: 2500 },
       { img: 'tick', crop: hud7, at: 2000, out: 2500 },
-      { img: 'moving', crop: btn7, at: 2500 },
-      { img: 'moved-btn', place: btn7, at: 3200 },
     ],
   });
 
@@ -149,12 +136,12 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
   dir = path.join(buildDir, '07c-done');
   fs.mkdirSync(dir, { recursive: true });
   await page.getByRole('heading', { name: /moved/ }).waitFor();
-  await settle(600);
+  await settle(900);
   await cap('end');
   const av = await box(['.available-card']);
   const ck = await box(['.done-check']);
   await page.evaluate(() => {
-    document.querySelector('.available-card').textContent = 'Available in Current: €18.20';
+    document.querySelector('.available-row > span').textContent = 'Available in Current: €18.20';
   });
   await cap('before');
   await setVis(['.available-card', '.done-check'], 'hidden');

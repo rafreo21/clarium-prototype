@@ -61,16 +61,20 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   check('You need €24.40.', await has('You need €24.40.'));
   check('Free and Instant as pills by the button', (await p.locator('.app-footer .pill').allInnerTexts()).map((t) => t.trim()).join(' · ') === 'Free · Instant');
   check('Stepper minus disabled at €25', await p.getByRole('button', { name: '€5 less' }).isDisabled());
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  check('Screen 2 main button reads "Move €25" (decision 61)', (await p.locator('.app-footer .btn-primary').innerText()) === 'Move €25');
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.waitForTimeout(300); await shot('4-faceid');
   check('Face ID shows scanning', await has('Face ID'));
+  const seen2 = new Set();
+  for (let i = 0; i < 12; i++) { seen2.add(await p.locator('.page:not([aria-hidden]) .app-footer .btn-primary').first().innerText().catch(() => '')); await p.waitForTimeout(100); }
+  check('Screen 2 never shows "€25 moved" or "Moving…": Face ID, then Done', ![...seen2].some((t) => /moved|Moving/.test(t)), [...seen2].join(' | '));
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   const faceMs = Date.now();
   await shot('5-done');
   const elapsed = (Date.now() - t0) / 1000;
-  check('Done title', await has('€25 moved. You can try your card again now.'));
+  check('Done title', await has('€25 moved. Now tap your card at the till again.'));
   check('Available in Current: €43.20', await has('Available in Current: €43.20'));
-  check('Undo line', await has('Undo this move Available for 10 minutes'));
+  check('Undo: a link on the balance card, named "Undo moving €25", 48px; Done is the main button (decision 61)', (await p.locator('.available-row .undo-link').getAttribute('aria-label')) === 'Undo moving €25' && (await p.locator('.undo-link').boundingBox()).height >= 48 && (await p.locator('.page:not([aria-hidden]) .app-footer .btn-primary').innerText()) === 'Done' && !(await has('Undo this move')));
   check('After-the-win offer', await has('Want a heads-up when your balance gets low?'));
   check(`Happy path under 30 s`, elapsed < 30, `${elapsed.toFixed(1)} s from push tap to Done, with human pauses`);
 
@@ -92,7 +96,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await shot('6-done-after-offer');
 
   // Undo
-  await p.getByRole('button', { name: /Undo this move/ }).click(); await pause();
+  await p.getByRole('button', { name: /^Undo moving €\d+$/ }).click(); await pause();
   await shot('7-after-undo');
   check('Undo notice', await has('Move undone. €25 is back in Savings.'));
   check('Balances reset after undo', await has('€42.60 Declined Lidl · Sat 11:42') && await has('In Current €48.20 Held for Netflix Pending −€30.00 Available €18.20 Still needed €24.40'));
@@ -103,9 +107,9 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
   for (let i = 0; i < 3; i++) await p.getByRole('button', { name: '€5 more' }).click();
   check('Stepper €5 steps → €40', await has('Move €40 from Savings to Current?'));
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
-  check('Done follows amount', await has('€40 moved. You can try your card again now.'));
+  check('Done follows amount', await has('€40 moved. Now tap your card at the till again.'));
   check('Available after €40 = €58.20', await has('Available in Current: €58.20'));
   check('Offer asked only once (the switch shows instead)', !(await has('Want a heads-up')) && (await headsUp().count()) === 1);
 
@@ -129,7 +133,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
     talkFrom[name] = await has('Connecting you to our team.');
     await p.getByRole('button', { name: 'Back' }).click();
   }
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.waitForTimeout(200);
   talkFrom.faceid = await p.locator('.faceid').getByRole('button', { name: 'Talk to us' }).isVisible();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
@@ -150,7 +154,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.reload({ waitUntil: 'networkidle' });
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   await p.getByRole('button', { name: 'Move €25 from Savings (free)' }).click(); await pause();
-  await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await p.getByRole('button', { name: /^(Confirm with Face ID|Move €\d+)$/ }).click();
   await p.getByRole('heading', { name: /€\d+ moved/ }).waitFor(); await p.waitForTimeout(400);
   await p.getByRole('button', { name: 'Close' }).click(); await pause();
   check('Done → Close → Transactions, the move on top', (await (await settle(), p.locator('h1').innerText())) === 'Transactions' && await has('From Savings Sat 11:42 +€25.00 Lidl'));
@@ -170,6 +174,23 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   const small = await p.evaluate(() => [...document.querySelectorAll('.phone button')].filter(b => { const r = b.getBoundingClientRect(); return r.height < 48 || r.width < 48; }).map(b => b.innerText || b.getAttribute('aria-label')));
   check('All buttons at least 48 × 48', small.length === 0, small.join(', '));
 
+  // ---- Undo is offered for 10 minutes, then the link goes (decision 61) ----
+  {
+    const q = await b.newPage({ viewport: { width: 1440, height: 900 } });
+    await q.clock.install();
+    await q.goto(url, { waitUntil: 'networkidle' });
+    await q.getByRole('button', { name: /Clarium notification/ }).click();
+    await q.getByRole('button', { name: 'Move €25 from Savings (free)' }).click();
+    await q.getByRole('button', { name: 'Move €25', exact: true }).click();
+    await q.getByRole('heading', { name: '€25 moved.' }).waitFor({ timeout: 8000 });
+    check('Undo link there just after the move', (await q.locator('.undo-link').count()) === 1);
+    await q.clock.fastForward('09:50');
+    check('…still there at 9 min 50 s', (await q.locator('.undo-link').count()) === 1);
+    await q.clock.fastForward('00:15');
+    await q.waitForTimeout(100);
+    check('…gone after 10 minutes; the balance card stays', (await q.locator('.undo-link').count()) === 0 && (await q.locator('.available-row').innerText()).includes('Available in Current: €43.20'));
+    await q.close();
+  }
   check('No requests outside localhost', external.length === 0, external.join(', '));
   check('No console errors or warnings', errors.length === 0, errors.join(' | '));
   console.log(results.join('\n'));

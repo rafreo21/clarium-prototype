@@ -193,6 +193,8 @@ export const confirm = {
   freeInstant: 'Free. Instant.',
   need: (d) => `You need ${eur(d.needed)}.`,
   button: 'Confirm with Face ID',
+  // Screen 2's main button (decision 61, the user asked): what it does, before she confirms.
+  move: (amount) => `Move ${eur(amount)}`,
   savingsAfter: (d, amount) => `Savings after this: €${(d.savings.balance - amount).toFixed(2)}`,
   // The button after Face ID (text states swap, build spec 2b).
   moving: 'Moving…',
@@ -203,6 +205,12 @@ export const done = {
   title: (amount) => `${eur(amount)} moved. You can try your card again now.`,
   available: (n) => `Available in Current: ${eur(n)}`,
   undo: `Undo this move (available for ${EXAMPLES.undoMinutes} minutes)`,
+  // Screen 3 (decision 61, the user asked): the next step at the till, Undo as
+  // a link on the balance card (gone after 10 minutes), and Done.
+  tapAgain: 'Now tap your card at the till again.',
+  undoLink: 'Undo',
+  undoName: (amount) => `Undo moving ${eur(amount)}`,
+  doneButton: 'Done',
   afterUndo: (amount) => `Move undone. ${eur(amount)} is back in Savings.`,
   overdraft: (amount) => `${eur(amount)} from your overdraft. You can try your card again now.`,
 };

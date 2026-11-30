@@ -1,5 +1,5 @@
 import AppScreen from '../components/AppScreen.jsx';
-import { PopNumber, SwapText } from '../components/Motion.jsx';
+import { PopNumber } from '../components/Motion.jsx';
 import { MinusIcon, PlusIcon } from '../components/Icons.jsx';
 import { FreeInstantPills, TransferCard } from '../components/MoveParts.jsx';
 import { confirm, decline, ui } from '../copy.js';
@@ -20,9 +20,8 @@ export function stepperRange(d, dataDown = false) {
 }
 
 // Screen 3: confirm the move, with the amount stepper.
-export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBack, onTalk, dataDown = false, phase = null }) {
+export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBack, onTalk, dataDown = false }) {
   const { min, max } = stepperRange(data, dataDown);
-  const movedAmount = amount;
   const down = () => setAmount(Math.max(min, amount - STEP));
   const up = () => setAmount(Math.min(max, amount + STEP));
 
@@ -34,13 +33,9 @@ export default function ConfirmScreen({ data, amount, setAmount, onConfirm, onBa
       footer={
         <>
           <FreeInstantPills />
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={phase ? undefined : onConfirm}
-            aria-busy={phase === 'moving' ? 'true' : undefined}
-          >
-            <SwapText text={phase === 'moving' ? confirm.moving : phase === 'moved' ? confirm.moved(movedAmount) : confirm.button} />
+          {/* "Move €25": what the button does. Face ID, then straight to Done (decision 61). */}
+          <button type="button" className="btn btn-primary" onClick={onConfirm}>
+            {confirm.move(amount)}
           </button>
           <button type="button" className="btn btn-quiet" onClick={onTalk}>
             {decline.talk}
