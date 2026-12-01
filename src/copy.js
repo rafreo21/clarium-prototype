@@ -137,7 +137,8 @@ export const chat = {
     `Hi ${d.customer.name}, I'm Clarium Assistant (AI). I can explain what happened and help you fix it. What would you like to know?`,
 
   C1: (d) =>
-    `You have ${eur(d.current.balance)}, but ${eur(pend(d).amount)} is held for a pending payment to ${pend(d).merchant}. That leaves ${eur(d.current.available)}, and this payment is ${eur(pay(d).amount)}. The quickest fix is to move ${eur(move(d))} from Savings. It's free and instant.`,
+    // Shorter (decision 63, the user asked): every number and the meaning kept.
+    `${eur(d.current.balance)} minus ${eur(pend(d).amount)} held for ${pend(d).merchant} (pending) leaves ${eur(d.current.available)} for this ${eur(pay(d).amount)} payment. Quickest fix: ${eur(move(d))} from Savings, free and instant.`,
   C2: (d) => `Moving ${eur(move(d))} from Savings to Current. It's free and instant. You'll confirm with Face ID.`,
   C3: (d) => {
     const { cost, days } = overdraftParts(d);
@@ -147,7 +148,8 @@ export const chat = {
   C4: (d) =>
     `I can't approve a payment when there isn't enough money in the account. I can move ${eur(move(d))} from Savings for free, so you can try your card again.`,
   C5: 'No problem. Nothing else to do here.',
-  C6: "Thanks for telling us. Let's freeze your card now to protect your money. Confirm with Face ID.",
+  // Decision 63 (the user asked): it says it stops and hands over to a person, and offers the freeze.
+  C6: "Thanks for telling us. I'll stop here: this needs a person on our fraud team. First, let's freeze your card to protect your money.",
   // C6 after the freeze: fix48.frozenTitle and its ticked lines (decision 48).
   C7: `Of course. I'm connecting you to our team now. They'll see everything we've talked about, so you won't need to repeat yourself. Expected wait: about ${EXAMPLES.waitMinutes} minutes (example).`,
   C8: (d) =>
@@ -169,9 +171,9 @@ export const chat = {
 // Scenario 2 (no savings). `notEligible` versions drop every overdraft mention.
 export const chatCredit = {
   C1: (d) =>
-    `You have ${eur(d.current.balance)}, but ${eur(pend(d).amount)} is held for a pending payment to ${pend(d).merchant}. That leaves ${eur(d.current.available)}, and this payment is ${eur(pay(d).amount)}. You can pay with cash, another card or your phone wallet, which costs nothing from us. Or use your overdraft, which has a cost.`,
+    `${eur(d.current.balance)} minus ${eur(pend(d).amount)} held for ${pend(d).merchant} (pending) leaves ${eur(d.current.available)} for this ${eur(pay(d).amount)} payment. Free ways first: cash, another card or phone wallet. Or the overdraft, which has a cost.`,
   C1notEligible: (d) =>
-    `You have ${eur(d.current.balance)}, but ${eur(pend(d).amount)} is held for a pending payment to ${pend(d).merchant}. That leaves ${eur(d.current.available)}, and this payment is ${eur(pay(d).amount)}. You can pay with cash, another card or your phone wallet, which costs nothing from us.`,
+    `${eur(d.current.balance)} minus ${eur(pend(d).amount)} held for ${pend(d).merchant} (pending) leaves ${eur(d.current.available)} for this ${eur(pay(d).amount)} payment. Free ways first: cash, another card or phone wallet.`,
   C2: "There's no money in Savings to move. You can pay another way, or use your overdraft. The cost is shown first.",
   C2notEligible: "There's no money in Savings to move. You can pay another way.",
   C3: (d) => {
@@ -318,6 +320,8 @@ export const chatMove = {
   confirmed: 'Confirmed with Face ID',
   offer: (limit) =>
     `Want Clarium to top up automatically next time you're short, up to ${eur(limit)}? You can change or turn it off any time.`,
+  // The chat's result card (decision 63): the next step at the till, and Undo as a small link.
+  undoWithin: `within ${EXAMPLES.undoMinutes} minutes`,
   ruleDone: (limit) =>
     `Done. Next time you're short at a till, we'll move up to ${eur(limit)} from Savings and tell you straight after.`,
 };

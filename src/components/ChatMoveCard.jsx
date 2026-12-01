@@ -120,9 +120,10 @@ export function ConfirmCard({ m, data, onCard, scanning }) {
 // The result, from Clarium (not the AI, so no "Was this helpful?").
 export function MovedCard({ m, onUndo }) {
   const full = m.via === 'overdraft' ? done.overdraft(m.amount) : done.title(m.amount);
-  const [title, line] = [full.split('. ')[0] + '.', full.split('. ').slice(1).join('. ')];
+  // The next step at the till, as on the Done screen (decision 63).
+  const [title, line] = [full.split('. ')[0] + '.', done.tapAgain];
   return (
-    <section className="moved-card" aria-label={full}>
+    <section className="moved-card" aria-label={`${title} ${line}`}>
       <span className="sender sender-clarium">
         <Logo size={16} />
         {ui.wordmark}
@@ -141,10 +142,11 @@ export function MovedCard({ m, onUndo }) {
       {/* No Undo for the overdraft, as on the Done screen (decision 59). */}
       {!m.undone && m.via !== 'overdraft' && (
         <div className="moved-undo">
-          <button type="button" className="btn btn-secondary btn-small" onClick={() => onUndo(m.id)}>
-            {backup.undo}
+          {/* A small Undo link, as on the Done screen (decision 63). */}
+          <button type="button" className="btn-link undo-link" onClick={() => onUndo(m.id)} aria-label={done.undoName(m.amount)}>
+            {done.undoLink}
           </button>
-          <span className="moved-undo-note">{fix48.undoNote}</span>
+          <span className="moved-undo-note">{chatMove.undoWithin}</span>
         </div>
       )}
     </section>

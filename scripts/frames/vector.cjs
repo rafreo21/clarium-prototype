@@ -43,9 +43,13 @@ function serialize(rootSel, groups) {
     return { fill: `rgb(${r},${g},${b})`, a: parseFloat(a) };
   };
   const groupOf = (el) => {
-    for (const [sel, name] of groups) if (el.closest(sel)) return name;
-    return 'rest';
+    for (const [sel, name] of groups) {
+      const hit = sel.startsWith('LAST:') ? [...document.querySelectorAll(sel.slice(5))].pop() : null;
+      if (hit ? hit.contains(el) : el.closest(sel)) return name;
+    }
+    return el.closest('.chat-list') ? 'list' : 'rest';
   };
+  const boxes = {};
   const opacityOf = (el) => {
     let o = 1;
     for (let e = el; e && e !== phone.parentElement; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity);
@@ -76,6 +80,8 @@ function serialize(rootSel, groups) {
     if (o < 0.01) continue;
     const g = groupOf(el);
     const x = X(r.left), y = Y(r.top), w = S(r.width), h = S(r.height);
+    const bx = (boxes[g] = boxes[g] || { x1: x, y1: y, x2: x + w, y2: y + h });
+    bx.x1 = Math.min(bx.x1, x); bx.y1 = Math.min(bx.y1, y); bx.x2 = Math.max(bx.x2, x + w); bx.y2 = Math.max(bx.y2, y + h);
     const tag = el.tagName.toLowerCase();
     if (tag === 'svg') {
       const c = el.cloneNode(true);
@@ -116,6 +122,23 @@ function serialize(rootSel, groups) {
         const box = { Top: [x, y, w, q.w], Bottom: [x, y + h - q.w, w, q.w], Left: [x, y, q.w, h], Right: [x + w - q.w, y, q.w, h] }[q.sd];
         add(g, `<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" fill="${q.c.fill}"${op}/>`);
       }
+    }
+    // A drawn ::before (the chips' pill): its own box inside the element.
+    const pb = getComputedStyle(el, '::before');
+    if (pb.content && pb.content !== 'none' && pb.position === 'absolute') {
+      const pbg = rgba(pb.backgroundColor);
+      const t = parseFloat(pb.top) / k || 0, l = parseFloat(pb.left) / k || 0, rr = parseFloat(pb.right) / k || 0, bb = parseFloat(pb.bottom) / k || 0;
+      const px = x + l, py = y + t, pw = w - l - rr, ph = h - t - bb;
+      const prx = Math.min(parseFloat(pb.borderTopLeftRadius) || 0, ph / 2);
+      if (pbg && pbg.a > 0.001 && pw > 0 && ph > 0) add(g, `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${prx}" fill="${pbg.fill}"${pbg.a * o < 0.999 ? ` fill-opacity="${(pbg.a * o).toFixed(3)}"` : ''}/>`);
+      const pbw = parseFloat(pb.borderTopWidth) / k, pbc = rgba(pb.borderTopColor);
+      if (pbw > 0 && pb.borderTopStyle !== 'none' && pbc && pbc.a > 0.001) add(g, `<rect x="${px + pbw / 2}" y="${py + pbw / 2}" width="${pw - pbw}" height="${ph - pbw}" rx="${Math.max(0, prx - pbw / 2)}" fill="none" stroke="${pbc.fill}" stroke-width="${pbw}"/>`);
+    }
+    // An empty text box shows its placeholder.
+    if ((tag === 'input' || tag === 'textarea') && !el.value && el.placeholder) {
+      const pc = rgba(getComputedStyle(el, '::placeholder').color) || rgba(cs.color);
+      const fs0 = parseFloat(cs.fontSize) / k;
+      add(g, `<text x="${(x + parseFloat(cs.paddingLeft) / k).toFixed(2)}" y="${(y + h / 2 + fs0 * 0.35).toFixed(2)}" font-size="${fs0}" font-weight="${cs.fontWeight}" fill="${pc.fill}"${pc.a < 0.999 ? ` fill-opacity="${pc.a.toFixed(3)}"` : ''}>${esc(el.placeholder)}</text>`);
     }
     // Text: one <text> per rendered line, pinned to its measured width.
     for (const t of el.childNodes) {
@@ -160,7 +183,12 @@ function serialize(rootSel, groups) {
     const r = b.getBoundingClientRect();
     if (r.width) marks[b.innerText.trim().replace(/\s+/g, ' ')] = { x: X(r.left + r.width / 2), y: Y(r.top + r.height / 2) };
   }
-  return { groups: out, marks };
+  const list = document.querySelector('.chat-list');
+  if (list) {
+    const L = list.getBoundingClientRect();
+    marks.__list = { x: X(L.left), y: Y(L.top), w: S(L.width), h: S(L.height) };
+  }
+  return { groups: out, marks, boxes };
 }
 
 // ---------- SVG assembly ----------
@@ -334,7 +362,132 @@ const g = (cls, parts) => `<g class="${cls}">${(parts || []).join('')}</g>`;
     fs.writeFileSync(path.join(OUT, 'happy-path.svg'), doc('Clarium: the happy path', 'Decline → tap Move €25 from Savings (free) → confirm → tap Move €25 → Face ID → €25 moved. Loops. With reduced motion it shows the done screen.', statics + css, motion, body));
     console.log(`happy-path loop ${(T / 1000).toFixed(2)} s`);
   }
-  for (const f of ['decline', 'confirm', 'done', 'happy-path']) {
+  // ---- Slide 8 chat frames (decision 63): question, the AI typing, the answer, the action ----
+  {
+    const b2 = await chromium.launch();
+    const pg = await b2.newPage({ viewport: { width: 1440, height: 900 } });
+    // Motion on, as in the PNG frames; each capture waits until everything has settled.
+    const grab2 = (root, groups) => pg.evaluate(serialize.toString().replace(/^function serialize/, '(function serialize') + `)(${JSON.stringify(root)}, ${JSON.stringify(groups)})`);
+    const scenario = async (k) => {
+      await pg.goto(url, { waitUntil: 'networkidle' });
+      await pg.keyboard.press('d'); await pg.keyboard.press(k); await pg.keyboard.press('d');
+      await pg.waitForTimeout(300);
+    };
+    const settled = async () => {
+      await pg.locator('.sheet-layer[data-open="true"]').waitFor({ timeout: 5000 });
+      await pg.locator('.faceid').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+      await pg.waitForTimeout(900);
+    };
+    // Ama's message first under the chat header (room added only if needed, picture only).
+    const scrollTo = async (sel) => {
+      await pg.evaluate((sel) => {
+        const list = document.querySelector('.chat-list');
+        list.style.scrollBehavior = 'auto';
+        const el = [...document.querySelectorAll(sel)].pop();
+        const need = el.getBoundingClientRect().top - list.getBoundingClientRect().top - 12;
+        const room = list.scrollHeight - list.clientHeight - list.scrollTop;
+        if (room < need) list.style.paddingBottom = `${need - room + 16}px`;
+      }, sel);
+      await pg.waitForTimeout(400);
+      await pg.evaluate((sel) => {
+        const list = document.querySelector('.chat-list');
+        const el = [...document.querySelectorAll(sel)].pop();
+        list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top - 12;
+      }, sel);
+      await pg.waitForTimeout(300);
+    };
+    const chrome2 = async () => (await grab2('.status-bar', [])).groups.rest.join('') + (await grab2('.home-indicator', [])).groups.rest.join('');
+    // steps: [group, selector, at, typing?]; a typing bubble shows before an AI step.
+    const writeChat = async (name, title, desc, steps) => {
+      const shot = await grab2('.phone .page:not([aria-hidden])', steps.map(([gname, sel]) => [sel, gname]));
+      const ch = await chrome2();
+      const L = shot.marks.__list;
+      const last = Math.max(...steps.map((st) => st[2]));
+      const T = last + 250 + 3000 + 300;
+      let css = '', motion = '', typing = '';
+      steps.forEach(([gname, , at, typ], i) => {
+        css += kf2(`s${i}`, T, [[0, 'opacity:0;transform:translateY(8px)'], [at, 'opacity:0;transform:translateY(8px)'], [at + 250, 'opacity:1;transform:none'], [T - 300, 'opacity:1;transform:none'], [T, 'opacity:0;transform:none']]);
+        motion += `.c-${gname}{animation:s${i} ${T}ms ${ease} infinite}`;
+        if (typ) {
+          // The AI typing: three dots in a small bubble where the answer will be, until it lands.
+          const bx = shot.boxes[gname];
+          const tx = bx.x1, ty = Math.max(bx.y1, L.y + 4);
+          css += kf(`ty${i}`, T, 'opacity', [[0, 0], [at - 650, 0], [at - 450, 1], [at - 50, 1], [at, 0], [T, 0]]);
+          motion += `.t-${i}{animation:ty${i} ${T}ms ${ease} infinite}`;
+          typing += `<g class="t-${i}" opacity="0"><rect x="${tx}" y="${ty}" width="64" height="36" rx="18" fill="#f0efeb"/>` +
+            [0, 1, 2].map((d) => `<circle class="d${d}" cx="${tx + 20 + d * 12}" cy="${ty + 18}" r="3.5" fill="#6b6a66"/>`).join('') + '</g>';
+        }
+      });
+      // Dots pulse while typing (stagger, opacity only).
+      css += '@keyframes dot{0%,100%{opacity:.35}50%{opacity:1}}';
+      motion += '.d0,.d1,.d2{animation:dot 600ms ease-in-out infinite}.d1{animation-delay:150ms}.d2{animation-delay:300ms}';
+      const clip = `<clipPath id="list"><rect x="${L.x}" y="${L.y}" width="${L.w}" height="${L.h}"/></clipPath>`;
+      const inList = (gname) => steps.find((st) => st[0] === gname && st[1] !== '.quick' && st[1] !== 'LAST:.quick');
+      const body =
+        (shot.groups.rest || []).join('') +
+        `<g clip-path="url(#list)">${(shot.groups.list || []).join('')}${steps.filter((st) => inList(st[0])).map(([gname]) => g(`c-${gname}`, shot.groups[gname])).join('')}${typing}</g>` +
+        steps.filter((st) => !inList(st[0])).map(([gname]) => g(`c-${gname}`, shot.groups[gname])).join('') +
+        ch;
+      const svg = doc(title, desc, '', css + motion, body).replace('<defs>', `<defs>${clip}`);
+      fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
+    };
+
+    // Frame 1: scenario 3.
+    await scenario('3');
+    await pg.waitForSelector('.bubble-ai[data-reply="C1"]');
+    await pg.waitForTimeout(2200);
+    await pg.getByRole('button', { name: 'Move €25 (free)' }).click();
+    await pg.locator('.move-card[data-state="open"] .t-acc[data-open="true"]').waitFor({ timeout: 5000 });
+    await settled();
+    await scrollTo('.bubble-user');
+    await writeChat('08b-have-money', 'Clarium: "Why? I have money!" in the chat', 'Ama asks why; the assistant gives the numbers and the quickest fix; a Clarium card offers Move €25 from Savings to Current with Confirm with Face ID. Static with reduced motion.',
+      [['q', 'LAST:.bubble-user', 300], ['a', '.bubble-ai[data-reply="C1"]', 1300, true], ['card', '.move-card', 1800]]);
+
+    // Frame 2: after Face ID.
+    await scenario('3');
+    await pg.waitForSelector('.bubble-ai[data-reply="C1"]');
+    await pg.waitForTimeout(2200);
+    await pg.getByRole('button', { name: 'Move €25 (free)' }).click();
+    await pg.locator('.move-card[data-state="open"]').waitFor({ timeout: 5000 });
+    await pg.waitForTimeout(500);
+    await pg.getByRole('dialog').getByRole('button', { name: 'Confirm with Face ID' }).click();
+    await pg.locator('.bubble-ai', { hasText: 'Want Clarium to top up' }).waitFor({ timeout: 8000 });
+    await pg.waitForTimeout(2600);
+    await settled();
+    await scrollTo('.move-card');
+    await writeChat('08d-chat-moved', 'Clarium: €25 moved, in the chat', 'Confirmed with Face ID; a Clarium card: €25 moved, now tap your card at the till again, Available in Current €43.20, Undo within 10 minutes; the assistant offers automatic top-ups up to €50 (Set it up / Not now). Static with reduced motion.',
+      [['conf', '.move-card', 300], ['moved', '.moved-card', 800], ['offer', '.bubble-ai[data-reply="Offer"]', 1800, true], ['chips', '.quick', 2200]]);
+
+    // Frame 3: scenario 2.
+    await scenario('2');
+    await pg.getByRole('button', { name: /Clarium notification/ }).click();
+    await pg.waitForTimeout(800);
+    await pg.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
+    await pg.waitForTimeout(600);
+    await pg.getByLabel('Type a message').fill('Why? I have money!');
+    await pg.getByRole('button', { name: 'Send' }).click();
+    await pg.waitForSelector('.bubble-ai[data-reply="C1"]');
+    await pg.waitForTimeout(2600);
+    await pg.getByRole('button', { name: 'Overdraft details' }).click();
+    await pg.locator('.od-chat').waitFor({ timeout: 5000 });
+    await settled();
+    await pg.evaluate(() => document.querySelectorAll('.bubble-user').forEach((e, i) => e.classList.add(`u${i}`)));
+    await scrollTo('.bubble-user.u0');
+    await writeChat('08e-credit-chat', 'Clarium: credit only, in the chat', 'No savings: Ama asks why; the assistant gives the numbers, the free ways first, then the overdraft with its cost; she asks for Overdraft details: €500 limit, 19.9% a year, about €0.40 if repaid in 30 days. Static with reduced motion.',
+      [['q', '.bubble-user.u0', 300], ['a', '.bubble-ai[data-reply="C1"]', 1300, true], ['q2', '.bubble-user.u1', 1800], ['card', '.od-chat', 2300], ['chips', '.quick', 2300]]);
+
+    // Frame 4: scenario 4.
+    await scenario('4');
+    await pg.waitForSelector('.bubble-ai[data-reply="C6"]');
+    await pg.waitForTimeout(1800);
+    await settled();
+    await scrollTo('.bubble-user');
+    await writeChat('08c-fraud', 'Clarium: "I didn\'t make this payment" in the chat', 'Ama says she did not make the payment; the safety step stops and hands over to a person on the fraud team, and offers to freeze the card: Freeze with Face ID / Talk to a person. Static with reduced motion.',
+      [['q', 'LAST:.bubble-user', 300], ['a', '.bubble-ai[data-reply="C6"]', 1300, true], ['chips', '.quick', 1800]]);
+    await b2.close();
+  }
+
+  for (const f of ['decline', 'confirm', 'done', 'happy-path', '08b-have-money', '08d-chat-moved', '08e-credit-chat', '08c-fraud']) {
     const s = fs.readFileSync(path.join(OUT, `${f}.svg`), 'utf8');
     console.log(`${f}.svg  ${(s.length / 1000).toFixed(1)} KB  images: ${(s.match(/<image|data:/g) || []).length}  text lines: ${(s.match(/<text /g) || []).length}`);
   }

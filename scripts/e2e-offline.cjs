@@ -43,7 +43,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await key('d');
   await key('3');
   await p.locator('.bubble-ai[data-reply="C1"]').waitFor({ timeout: 8000 });
-  check('Offline: chat reply (scenario 3, C1)', await has('You have €48.20, but €30 is held'));
+  check('Offline: chat reply (scenario 3, C1)', await has('€48.20 minus €30 held for Netflix (pending) leaves €18.20 for this €42.60 payment.'));
   await key('2');
   await p.getByRole('button', { name: /Clarium notification/ }).click();
   check('Offline: scenario 2 (credit only)', await has('Pay another way (no cost from us)'));

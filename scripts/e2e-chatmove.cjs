@@ -60,8 +60,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.locator('.moved-card').waitFor({ timeout: 6000 });
   await p.waitForTimeout(300);
   const moved = (await p.locator('.moved-card').innerText()).replace(/\s+/g, ' ');
-  check('After Face ID: Clarium says "€25 moved. You can try your card again now."', moved.includes('€25 moved. You can try your card again now.'), moved);
-  check('…"Available in Current €43.20" and Undo (Available for 10 minutes)', moved.includes('Available in Current €43.20') && moved.includes('Undo Available for 10 minutes'), moved);
+  check('After Face ID: Clarium says "€25 moved. Now tap your card at the till again."', moved.includes('€25 moved. Now tap your card at the till again.'), moved);
+  check('…"Available in Current €43.20", then a small Undo link "within 10 minutes" (decision 63)', moved.includes('Available in Current €43.20') && moved.includes('Undo within 10 minutes') && (await p.locator('.moved-card .undo-link').getAttribute('aria-label')) === 'Undo moving €25', moved);
   check('The result is not an AI message (no "Was this helpful?")', !moved.includes('Was this helpful?'));
   check('The card closes to one line: confirmed with Face ID', (await p.locator('.move-card-summary').innerText()).includes('Confirmed with Face ID'));
   check('The result is announced (inside the live chat list)', (await p.locator('.chat-list[aria-live="polite"] .moved-card').count()) === 1);
@@ -84,8 +84,8 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
   await p.locator('.bubble-ai', { hasText: 'Done. Next time' }).waitFor({ timeout: 6000 });
   check('Saved: the card closes to "Automatic top-ups · Limit €50 · Confirmed with Face ID", then "Done. Next time…"', (await p.locator('.move-card-summary').last().innerText()).includes('Automatic top-ups · Limit €50 · Confirmed with Face ID') && await has(C.chatMove.ruleDone(50)));
-  const btnH = await p.$$eval('.move-card .btn, .moved-card .btn', (bs) => bs.map((b) => b.getBoundingClientRect().height));
-  check('Card buttons: smaller, still at least 48px to tap', btnH.length > 0 && btnH.every((h) => h >= 48 && h < 52), btnH.join(','));
+  const btnH = await p.$$eval('.move-card .btn, .moved-card .btn, .moved-card .undo-link', (bs) => bs.map((b) => b.getBoundingClientRect().height));
+  check('Card buttons and the Undo link: smaller, still at least 48px to tap', btnH.length > 0 && btnH.every((h) => h >= 48 && h < 52), btnH.join(','));
   await p.getByRole('button', { name: 'Close' }).first().click();
   await p.getByRole('heading', { name: '€25 moved.' }).waitFor({ timeout: 3000 });
   const doneH = await h1();
@@ -97,7 +97,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.getByRole('button', { name: 'Not now' }).waitFor({ timeout: 6000 });
   await p.getByRole('button', { name: 'Not now' }).click();
   check('Not now: the offer closes', (await chips()).length === 0 && (await events()).includes('auto_topup_declined'));
-  await p.getByRole('button', { name: 'Undo', exact: true }).click();
+  await p.getByRole('button', { name: 'Undo moving €25' }).click();
   check('Undo in the chat: "Move undone. €25 is back in Savings."', await has('Move undone. €25 is back in Savings.') && (await events()).includes('undo'));
   await p.getByRole('button', { name: 'Move €25 (free)' }).click();
   await p.getByRole('button', { name: 'Confirm with Face ID' }).click();
@@ -158,7 +158,7 @@ const check = (label, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  
   await p.locator('.moved-card').waitFor({ timeout: 6000 });
   await p.waitForTimeout(1200);
   const odm = (await p.locator('.moved-card').innerText()).replace(/\s+/g, ' ');
-  check('2: "€25 from your overdraft. You can try your card again now.", no Undo, no top-up offer', odm.includes('€25 from your overdraft. You can try your card again now.') && !odm.includes('Undo') && !(await has('Want Clarium to top up')), odm);
+  check('2: "€25 from your overdraft. Now tap your card at the till again.", no Undo, no top-up offer', odm.includes('€25 from your overdraft. Now tap your card at the till again.') && !odm.includes('Undo') && !(await has('Want Clarium to top up')), odm);
   const ev2 = await events();
   check('2: events fix_tapped / fix_done overdraft (chat), overdraft_used', ev2.includes('fix_tapped:overdraft (chat)') && ev2.includes('fix_done:overdraft (chat)') && ev2.includes('overdraft_used'), ev2.join(', '));
 

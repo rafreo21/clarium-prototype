@@ -177,132 +177,107 @@ const NO_FRAME = `.phone { border-radius: 0 !important; box-shadow: none !import
     ],
   });
 
-  // ---- 08b "Why? I have money!", thinking states, C1 reply ----
-  await start('08b-have-money', '3');
-  await page.locator('.chat-thinking', { hasText: 'Checking your balance…' }).waitFor({ timeout: 5000 });
-  await cap('think1');
-  const thinkBox = await box(['.chat-thinking']);
-  await page.locator('.chat-thinking', { hasText: 'Checking pending payments…' }).waitFor({ timeout: 5000 });
-  await page.waitForTimeout(250);
-  await cap('think2');
-  await page.waitForSelector('.bubble-ai[data-reply="C1"]');
-  await page.waitForTimeout(1800); // the reply has streamed in
-  await cap('reply');
-  const replyBox = await box(['.bubble-ai[data-reply="C1"]']);
-  const quickBox = await box(['.quick']);
-  // Decision 55: the Move chip keeps her in the chat. The confirm card opens.
-  // (The thinking lines and the reply are in the live demo; the frame shows
-  // the card arriving in the chat, to stay under 65 KB.)
-  await page.getByRole('button', { name: 'Move €25 (free)' }).click();
-  await page.locator('.move-card[data-state="open"]').waitFor({ timeout: 5000 });
-  await page.waitForTimeout(500);
-  await cap('card');
-  const cardBox = await box(['.move-card']);
-  await setVis(['.move-card'], 'hidden');
-  await cap('base');
-  write({
-    slide: '8 Not the happy path',
-    layers: [
-      { img: 'base' },
-      { img: 'card', crop: cardBox, at: 700, rise: 12 },
-    ],
-  });
+  // ---- Slide 8 chat frames (decision 63): each shows the whole exchange on
+  // one screen, Ama's message first under the chat header, then the AI's
+  // answer, then the action. Captured only once the sheet, the cards and any
+  // Face ID moment have settled. Each step rises in, in order.
+  const sheetSettled = async () => {
+    await page.locator('.sheet-layer[data-open="true"]').waitFor({ timeout: 5000 });
+    await page.locator('.faceid').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(900);
+  };
+  // Scroll so `first` is the first thing under the chat header.
+  const scrollTo = async (first) => {
+    // A short exchange can't scroll that far: for the picture only, add room
+    // under the last message as padding (not a new element, so the chat
+    // doesn't scroll itself to the bottom). The app itself is unchanged.
+    await page.evaluate((sel) => {
+      const list = document.querySelector('.chat-list');
+      list.style.scrollBehavior = 'auto';
+      const el = [...document.querySelectorAll(sel)].pop();
+      const need = el.getBoundingClientRect().top - list.getBoundingClientRect().top - 12;
+      const room = list.scrollHeight - list.clientHeight - list.scrollTop;
+      if (room < need) list.style.paddingBottom = `${need - room + 16}px`;
+    }, first);
+    await page.waitForTimeout(400);
+    await page.evaluate((sel) => {
+      const list = document.querySelector('.chat-list');
+      const el = [...document.querySelectorAll(sel)].pop();
+      list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top - 12;
+    }, first);
+    await page.waitForTimeout(300);
+  };
+  // steps: [[selector, at ms], ...] in order; the last of each selector is used.
+  const chatFrame = async (steps) => {
+    await cap('end');
+    const boxes = [];
+    for (const [sel] of steps) {
+      boxes.push(await page.evaluate((sel) => {
+        const el = [...document.querySelectorAll(sel)].pop();
+        const P = document.querySelector('.phone').getBoundingClientRect();
+        const L = document.querySelector('.chat-list').getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        const top = Math.max(r.top, sel === '.quick' ? r.top : L.top);
+        const bottom = Math.min(r.bottom, sel === '.quick' ? r.bottom : L.bottom);
+        return { x: 0, y: top - P.top, w: 390, h: Math.max(1, bottom - top) };
+      }, sel));
+    }
+    await page.evaluate((sels) => sels.forEach((sel) => { const el = [...document.querySelectorAll(sel)].pop(); el.style.visibility = 'hidden'; }), steps.map(([sel]) => sel));
+    await cap('base');
+    write({
+      slide: '8 Not the happy path',
+      layers: [{ img: 'base' }, ...steps.map(([, at], i) => ({ img: 'end', crop: boxes[i], at, rise: 8 }))],
+    });
+  };
 
-  // ---- 08d The fix in the chat: Face ID → "€25 moved." → the top-up offer ----
+  // Frame 1 (08b), scenario 3: "Why? I have money!" → C1 → the Clarium confirm card.
+  await start('08b-have-money', '3');
+  await page.waitForSelector('.bubble-ai[data-reply="C1"]');
+  await page.waitForTimeout(2200);
+  await page.getByRole('button', { name: 'Move €25 (free)' }).click();
+  await page.locator('.move-card[data-state="open"] .t-acc[data-open="true"]').waitFor({ timeout: 5000 });
+  await sheetSettled();
+  await scrollTo('.bubble-user');
+  await chatFrame([['.bubble-user', 300], ['.bubble-ai[data-reply="C1"]', 900], ['.move-card', 1500]]);
+
+  // Frame 2 (08d): after Face ID: confirmed → "€25 moved." → the top-up offer.
   await start('08d-chat-moved', '3');
   await page.waitForSelector('.bubble-ai[data-reply="C1"]');
-  await page.waitForTimeout(1800);
+  await page.waitForTimeout(2200);
   await page.getByRole('button', { name: 'Move €25 (free)' }).click();
   await page.locator('.move-card[data-state="open"]').waitFor({ timeout: 5000 });
   await page.waitForTimeout(500);
-  await cap('card');
-  const tapOk = await center('.move-card .btn-primary');
-  await page.getByRole('button', { name: 'Confirm with Face ID' }).click();
-  await page.waitForTimeout(400);
-  const hudD = await box(['.faceid-hud', '.faceid-talk']);
-  await cap('scan');
-  await page.locator('.bubble-ai', { hasText: 'Want Clarium to top up automatically' }).waitFor({ timeout: 6000 });
-  await page.waitForTimeout(2200); // the offer has streamed in
-  await cap('end');
-  const listD = await box(['.chat-list', '.chat-footer']);
-  write({
-    slide: '8b The fix in the chat',
-    // The tap on Confirm, then the result and the offer (the Face ID scan is
-    // left out to stay under 65 KB; it's in 07b and the live demo).
-    taps: [{ ...tapOk, at: 700 }],
-    layers: [
-      { img: 'card' },
-      { img: 'end', crop: listD, at: 1300, rise: 8 },
-    ],
-  });
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm with Face ID' }).click();
+  await page.locator('.bubble-ai', { hasText: 'Want Clarium to top up' }).waitFor({ timeout: 8000 });
+  await page.waitForTimeout(2600); // the offer has streamed in
+  await sheetSettled();
+  await scrollTo('.move-card');
+  await chatFrame([['.move-card', 300], ['.moved-card', 900], ['.bubble-ai[data-reply="Offer"]', 1500], ['.quick', 1500]]);
 
-  // ---- 08e Credit only, in the chat: C1, then Overdraft details (the cost) ----
+  // Frame 3 (08e), scenario 2: "Why? I have money!" → credit-only C1 → Overdraft details.
   await start('08e-credit-chat', '2');
   await push();
   await settle();
   await page.getByRole('button', { name: 'Ask Clarium Assistant (AI)' }).click();
   await page.waitForTimeout(600);
-  await page.getByLabel('Type a message').fill('Why was it declined?');
+  await page.getByLabel('Type a message').fill('Why? I have money!');
   await page.getByRole('button', { name: 'Send' }).click();
   await page.waitForSelector('.bubble-ai[data-reply="C1"]');
-  await page.waitForTimeout(2500); // the reply has streamed in
+  await page.waitForTimeout(2600);
   await page.getByRole('button', { name: 'Overdraft details' }).click();
   await page.locator('.od-chat').waitFor({ timeout: 5000 });
-  await page.waitForTimeout(900);
-  // The reply matters more than the header: scroll so all of C1 shows, with
-  // the cost card under it.
-  await page.evaluate(() => {
-    const list = document.querySelector('.chat-list');
-    const c1 = document.querySelector('.bubble-ai[data-reply="C1"]');
-    list.scrollTop += c1.getBoundingClientRect().top - list.getBoundingClientRect().top - 6;
-  });
-  await page.waitForTimeout(300);
-  await cap('end');
-  // The answer is there first; then "Overdraft details" and the cost card
-  // (with Use your overdraft) arrive. Drawn as one small layer, to stay
-  // under 65 KB.
-  const askBox = await box(['.bubble-user:last-of-type', '.od-chat']);
-  await setVis(['.bubble-user:last-of-type', '.od-chat'], 'hidden');
-  await cap('base');
-  write({
-    slide: '8 Not the happy path',
-    layers: [
-      { img: 'base' },
-      { img: 'end', crop: askBox, at: 900, rise: 8 },
-    ],
-  });
+  await sheetSettled();
+  await page.evaluate(() => document.querySelectorAll('.bubble-user').forEach((e, i) => e.classList.add(`u${i}`)));
+  await scrollTo('.bubble-user.u0');
+  await chatFrame([['.bubble-user.u0', 300], ['.bubble-ai[data-reply="C1"]', 900], ['.bubble-user.u1', 1500], ['.od-chat', 1900], ['.quick', 1900]]);
 
-  // ---- 08c "I didn't make this payment", C6, freeze, card → lock ----
+  // Frame 4 (08c), scenario 4: "I didn't make this payment" → C6 → Freeze / Talk to a person.
   await start('08c-fraud', '4');
   await page.waitForSelector('.bubble-ai[data-reply="C6"]');
-  await page.waitForTimeout(1200);
-  await cap('c6');
-  const tapF = await center('.quick .chip:first-child');
-  await page.getByRole('button', { name: 'Freeze with Face ID' }).click();
-  await page.waitForTimeout(400);
-  const hudF = await box(['.faceid-hud', '.faceid-talk']);
-  await cap('scan');
-  await page.getByRole('heading', { name: 'Your card is frozen.' }).waitFor({ timeout: 5000 });
-  await settle(500);
-  await cap('frozen');
-  const icon = await box(['.frozen-card']);
-  // The same screen a moment earlier, with the card icon (card → lock).
-  await page.evaluate(() => {
-    document.querySelector('.frozen-card').innerHTML =
-      '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="13" width="44" height="30" rx="5"></rect><path d="M6 22h44M14 34h10"></path></svg>';
-  });
-  await cap('card');
-  write({
-    slide: '8 Not the happy path',
-    tap: { ...tapF, at: 1000 },
-    layers: [
-      { img: 'c6' },
-      { dim: 0.72, at: 1300, out: 2500 },
-      { img: 'scan', crop: hudF, at: 1300, out: 2500 },
-      { img: 'card', at: 2500 },
-      { img: 'frozen', crop: icon, at: 3100 },
-    ],
-  });
+  await page.waitForTimeout(1800);
+  await sheetSettled();
+  await scrollTo('.bubble-user');
+  await chatFrame([['.bubble-user', 300], ['.bubble-ai[data-reply="C6"]', 900], ['.quick', 1500]]);
 
   // ---- 11 Settings › Assistant: toggle, "What the assistant can see" ----
   await start('11-settings', '1');

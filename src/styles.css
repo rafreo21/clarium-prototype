@@ -2880,3 +2880,12 @@ body {
 .available-row > span {
   white-space: nowrap;
 }
+/* Chat result card: Undo as a small link (decision 63). */
+.moved-undo {
+  gap: 6px;
+  margin-top: 4px;
+}
+.moved-undo .undo-link {
+  font-size: 15px;
+  padding: 0 2px;
+}

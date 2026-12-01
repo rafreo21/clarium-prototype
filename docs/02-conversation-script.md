@@ -110,7 +110,7 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **Chat lines when there are no savings (scenario 2).** The assistant still helps here, because guiding a costly choice is where AI adds value. If she isn't eligible, drop every overdraft mention and button.
 
-- **C1:** You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. You can pay with cash, another card or your phone wallet, which costs nothing from us. Or use your overdraft, which has a cost. *(Not eligible: the overdraft sentence is dropped. Decision 51.)* *Buttons: Pay another way · Overdraft details · Talk to a person*
+- **C1:** €48.20 minus €30 held for Netflix (pending) leaves €18.20 for this €42.60 payment. Free ways first: cash, another card or phone wallet. Or the overdraft, which has a cost. *(Decision 63: shortened; not eligible: the last sentence is dropped.)* *Buttons: Pay another way · Overdraft details · Talk to a person*
 - **C2:** There's no money in Savings to move. You can pay another way, or use your overdraft. The cost is shown first. *Buttons: Pay another way · Overdraft details*
 - **C3:** Paying another way costs nothing from us. Using your overdraft would cost about €0.40 if you repay it within 30 days (example figure). You don't have to use credit. *Buttons: Pay another way · Overdraft details*
 - **C4:** I can't approve a payment when there isn't enough money in the account. You can pay another way, or use your overdraft. The cost is shown first. *Buttons: Pay another way · Overdraft details*
@@ -131,7 +131,9 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **C1. Why ("Why? I have money!")**
 
-> You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. The quickest fix is to move €25 from Savings. It's free and instant.
+> €48.20 minus €30 held for Netflix (pending) leaves €18.20 for this €42.60 payment. Quickest fix: €25 from Savings, free and instant.
+
+*Shortened (decision 63, the user asked) so the whole exchange fits one screen; every number and the meaning kept. Was: "You have €48.20, but €30 is held for a pending payment to Netflix. That leaves €18.20, and this payment is €42.60. The quickest fix is to move €25 from Savings. It's free and instant."*
 
 *Buttons: Move €25 · Show the pending payment · Something else*
 
@@ -165,7 +167,9 @@ The prototype is scripted. In a real build, this is how the model is set up and 
 
 **C6. Fraud ("I didn't make this payment")**
 
-> Thanks for telling us. Let's freeze your card now to protect your money. Confirm with Face ID.
+> Thanks for telling us. I'll stop here: this needs a person on our fraud team. First, let's freeze your card to protect your money.
+
+*Decision 63 (the user asked): it now says it stops and hands over to a person. Was: "Thanks for telling us. Let's freeze your card now to protect your money. Confirm with Face ID." The chips do the rest: Freeze with Face ID · Talk to a person · It was me after all.*
 
 *Above this reply, so she knows it's a fixed safety rule, not the AI:* Safety step from Clarium
 
@@ -353,7 +357,7 @@ Small labels on screens, not said by the assistant.
 - **Card:** Move €25 from Savings to Current? · From Savings €620.00 → To Current · Available €18.20 · You need €24.40. · Free · Instant (pills) · Confirm with Face ID (primary) · Change amount (opens the full Confirm screen) · Cancel
 - **Cancel:** Cancelled. No money moved.
 - **Face ID fails:** the PIN screen, then back to the chat. **Transfer fails (E1), inside the card:** The transfer didn't go through. · No money moved (pill) · Try again · Talk to us
-- **After Face ID (a Clarium message, not the assistant, so no "Was this helpful?"):** the card closes to "Confirmed with Face ID", then: €25 moved. You can try your card again now. · Available in Current: €43.20 · Undo (caption: Available for 10 minutes). *After Undo:* Move undone. €25 is back in Savings.
+- **After Face ID (a Clarium message, not the assistant, so no "Was this helpful?"):** the card closes to "Confirmed with Face ID", then: €25 moved. Now tap your card at the till again. · Available in Current: €43.20 · Undo (a small link, then: within 10 minutes). *(Decision 63, the user asked; was "You can try your card again now." and an Undo button with "Available for 10 minutes".)* *After Undo:* Move undone. €25 is back in Savings.
 - **Then the assistant asks once (only after a successful move, never when the assistant is off, never pre-selected):** Want Clarium to top up automatically next time you're short, up to €50? You can change or turn it off any time. *Chips:* Set it up · Not now
 - **Set it up (decision 56):** a Clarium card in the chat with the same parts as the G rule screen: Automatic top-ups (title) · Choose a limit: €25 · €50 · €100 (€50 chosen, as the offer said) · You can change or turn this off any time. · the three limits as ticked lines · Confirm with Face ID · Not now. Once saved, the card closes to: Automatic top-ups · Limit €50 · Confirmed with Face ID. Then: Done. Next time you're short at a till, we'll move up to €50 from Savings and tell you straight after.
 - **Not now:** the offer closes and isn't asked again in this session.
