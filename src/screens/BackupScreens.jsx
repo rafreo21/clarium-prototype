@@ -46,7 +46,8 @@ export function FraudAskScreen({ data, onYes, onNo, onTalk, onClose }) {
 export const RELEASE_MS = 2500; // the risk rules decide; in the demo they release it after a moment
 
 // F2 Yes → (Face ID) → "Thanks. We're checking it now…" The risk rules decide,
-// not the AI. If released: "You can try your card again now."
+// not the AI. If released: "You can try your card again now." and a Done
+// button (decision 66), the same way out as the ×.
 export function FraudCheckingScreen({ onTalk, onClose }) {
   const [released, setReleased] = useState(false);
   useEffect(() => {
@@ -65,9 +66,16 @@ export function FraudCheckingScreen({ onTalk, onClose }) {
         </span>
       }
       footer={
-        <button type="button" className="btn btn-quiet" onClick={onTalk}>
-          {decline.talk}
-        </button>
+        <>
+          {released && (
+            <button type="button" className="btn btn-primary" onClick={onClose}>
+              {done.doneButton}
+            </button>
+          )}
+          <button type="button" className="btn btn-quiet" onClick={onTalk}>
+            {decline.talk}
+          </button>
+        </>
       }
     >
       {!released && <p className="body-text">{backup.fraudYes}</p>}
