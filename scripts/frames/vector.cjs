@@ -223,6 +223,9 @@ function tap(id, total, at, p) {
   };
 }
 const g = (cls, parts) => `<g class="${cls}">${(parts || []).join('')}</g>`;
+// A layer hidden at rest: hidden by a presentation attribute too, so if a
+// host strips the <style> block the file still shows its still screen.
+const gHidden = (cls, parts) => `<g class="${cls}" opacity="0">${(parts || []).join('')}</g>`;
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -299,7 +302,7 @@ const g = (cls, parts) => `<g class="${cls}">${(parts || []).join('')}</g>`;
   // ---- confirm.svg: tap Move €25, a short Face ID moment ----
   const faceLayers = (cls) => {
     // The dim behind the HUD (the overlay's own background), then the HUD: scanning, then done.
-    return g(`${cls}-dim`, [J(scan, 'rest')]) + g(`${cls}-scan`, [J(scan, 'hud')]) + g(`${cls}-ok`, [J(ok, 'hud')]);
+    return gHidden(`${cls}-dim`, [J(scan, 'rest')]) + gHidden(`${cls}-scan`, [J(scan, 'hud')]) + gHidden(`${cls}-ok`, [J(ok, 'hud')]);
   };
   {
     const T = 4400;
@@ -355,9 +358,9 @@ const g = (cls, parts) => `<g class="${cls}">${(parts || []).join('')}</g>`;
       checkMotion(T) + ta.css + tb.css;
     const body =
       g('h-don', [withPathLength(donAll)]) +
-      g('h-con', [conAll]) +
-      g('h-dec', [decAll]) +
-      g('h-dim', [J(scan, 'rest')]) + g('h-scan', [J(scan, 'hud')]) + g('h-ok', [J(ok, 'hud')]) +
+      gHidden('h-con', [conAll]) +
+      gHidden('h-dec', [decAll]) +
+      gHidden('h-dim', [J(scan, 'rest')]) + gHidden('h-scan', [J(scan, 'hud')]) + gHidden('h-ok', [J(ok, 'hud')]) +
       ta.svg + tb.svg + chrome + home;
     fs.writeFileSync(path.join(OUT, 'happy-path.svg'), doc('Clarium: the happy path', 'Decline → tap Move €25 from Savings (free) → confirm → tap Move €25 → Face ID → €25 moved. Loops. With reduced motion it shows the done screen.', statics + css, motion, body));
     console.log(`happy-path loop ${(T / 1000).toFixed(2)} s`);

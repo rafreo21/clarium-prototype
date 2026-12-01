@@ -13,7 +13,8 @@
     "test:chat": "node scripts/test-chat.mjs",
     "frames": "node scripts/frames/capture.cjs && python3 scripts/frames/build.py && node scripts/frames/check.cjs",
     "test": "node scripts/check-copy.mjs && node scripts/test-events.mjs && node scripts/test-chat.mjs",
-    "frames:vector": "node scripts/frames/vector.cjs"
+    "frames:vector": "node scripts/frames/vector.cjs",
+    "frames:video": "node scripts/frames/video.cjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.1.0",
